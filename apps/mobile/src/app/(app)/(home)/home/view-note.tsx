@@ -23,14 +23,14 @@ import { Drawer, DrawerBackdrop, DrawerBody, DrawerCloseButton, DrawerContent, D
 import { HStack } from "@/components/ui/hstack";
 import { CloseIcon, Icon } from "@/components/ui/icon";
 import { VStack } from "@/components/ui/vstack";
-import { useAuthStore } from "@/stores/auth-store";
-import { useViewedNote } from "@/queries/notes/queries";
+import { useViewedNote } from "@/queries/notes/hooks";
 import { differenceInDays, format, intervalToDuration } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { ArrowLeft, CornerDownRight, PencilIcon, TrashIcon } from "lucide-react-native";
 import { useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { Text } from "@/components/ui/text";
+import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 function formatDifference(start: Date, end: Date): string {
   const days = differenceInDays(end, start)
@@ -58,8 +58,7 @@ export default function ViewNotePage() {
   const router = useRouter()
 
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
-  const userId = useAuthStore(e => e.user!.id);
-  const { note } = useViewedNote(userId, noteId);
+  const { note } = useViewedNote(noteId);
   const [open, setOpen] = useState(false);
 
   if (!note) {
@@ -96,13 +95,13 @@ export default function ViewNotePage() {
       <FlatList
         className="flex-1"
         data={note.thread}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={({ reply }) => String(reply.id)}
         contentContainerStyle={{ paddingBottom: insets.bottom + 72 }}
         ListHeaderComponent={
           <>
             <NoteShell note={note}>
               {note.fixed && <Fixed />}
-              {note.isRepost && <Repost />}
+              {note.noteType === "repost" && <Repost />}
               <NoteHeader>
                 <Author />
                 <Actions />
@@ -116,10 +115,7 @@ export default function ViewNotePage() {
                   <ReactionTags size="xs" />
                   <BehaviorTags size="xs" />
                 </NoteTagsShell>
-                {note.noteBehaviors.map(({ behavior }) => (
-                  behavior.content &&
-                  <BehaviorReportBlock key={behavior.id} text={behavior.content} />
-                ))}
+                {note.behaviorReport.length > 0 && <BehaviorReportBlock text={note.behaviorReport} />}
               </NoteBodyShell>
               <NoteFooterShell>
                 <HStack space="sm">
@@ -181,9 +177,7 @@ export default function ViewNotePage() {
                           <ReactionTags />
                           <BehaviorTags />
                         </NoteTagsShell>
-                        {reply.noteBehaviors.map(({ behavior }) => (
-                          behavior.content && <BehaviorReportBlock key={behavior.id} text={behavior.content} />
-                        ))}
+                        {reply.behaviorReport.length > 0 && <BehaviorReportBlock text={reply.behaviorReport} />}
                       </NoteBodyShell>
                     </VStack>
                   </NoteContextProvider>
@@ -232,7 +226,7 @@ export default function ViewNotePage() {
       >
         <Link href={`/home/reply-note/${note.id}`} push asChild>
           <Pressable className="bg-zinc-100 rounded-full px-4 py-2.5 flex-row notes-center justify-between active:opacity-75">
-            <Text className="text-xs text-zinc-500 font-subtitle">
+            <Text className="text-xs text-zinc-500 font-normal">
               Continuar esta nota...
             </Text>
             <CornerDownRight size={15} color="#18181B" />

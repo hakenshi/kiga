@@ -13,21 +13,16 @@ import {
 } from "@/components/ui/form-control";
 import { Input, InputField } from "@/components/ui/input";
 import { VStack } from "@/components/ui/vstack";
-import db from "@/lib/db";
-import { users } from "@/lib/db/schema";
 import { registerSchema } from "@/lib/db/zod/schemas/auth.schema";
-import { DatabaseException } from "@/lib/exceptions/database/index.exception";
-import { DatabaseExceptionFilter } from "@/lib/exceptions/database/filter.exception";
-import { validate } from "@/lib/validate";
-import { useAuthStore } from "@/stores/auth-store";
+import { authMutations } from "@/queries/auth/mutations";
 import { useRegisterStore } from "@/stores/register-store";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Check, DeleteIcon } from "lucide-react-native";
 import { Controller, useForm } from "react-hook-form";
 import { HStack } from "@/components/ui/hstack";
 import { View } from "react-native";
-import { safeParse } from "zod";
 
 const KEYPAD_ROWS = [
   [1, 2, 3],
@@ -38,13 +33,13 @@ const KEYPAD_ROWS = [
 
 export default function PinPage() {
   const router = useRouter();
-  const setUser = useAuthStore((s) => s.setUser);
+  const registerAccount = useMutation(authMutations.register());
   const {
     control,
     handleSubmit,
     setValue,
     watch,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<RegisterSchema["input"]>({
     resolver: zodResolver(registerSchema, {}, { raw: true }),
     defaultValues: {
@@ -52,63 +47,23 @@ export default function PinPage() {
     },
   });
 
-  const submit = async (formData: RegisterSchema["input"]) => {
-    const { data, success, error } = registerSchema.safeParse(formData)
-    if (!success) {
-      console.log("error", error)
-      return
-    }
-    const registerState = useRegisterStore.getState();
-    const { register } = registerState;
+  const submit = (formData: RegisterSchema["input"]) => {
+    const { register } = useRegisterStore.getState();
     if (
       !register.firstName ||
       !register.secondName ||
       !register.username ||
       !register.password ||
       !register.birthDate ||
-      !data.pin
+      !formData.pin
     ) {
       router.push("/");
       return;
     }
 
-    const [createdUser] = await db
-      .insert(users)
-      .values({
-        firstName: register.firstName,
-        secondName: register.secondName,
-        username: register.username,
-        password: register.password,
-        birthDate: register.birthDate,
-        gender: register.gender,
-        pronoun: register.pronoun,
-        pin: data.pin,
-      })
-      .returning()
-      .catch((err: unknown) => {
-        throw DatabaseExceptionFilter.from(err);
-      });
-
-    if (!createdUser) {
-      throw new DatabaseException("Falha ao registrar usuário.");
-    }
-
-    registerState.reset();
-
-    const sessionUser: User = {
-      id: createdUser.id,
-      firstName: createdUser.firstName,
-      secondName: createdUser.secondName,
-      username: createdUser.username,
-      birthDate: createdUser.birthDate,
-      gender: createdUser.gender,
-      pronoun: createdUser.pronoun,
-      createdAt: createdUser.createdAt,
-    };
-
-    setUser({ user: sessionUser, isAuthenticated: true });
-
-    router.replace("/home");
+    registerAccount.mutate(formData.pin, {
+      onSuccess: () => router.replace("/home"),
+    });
   };
 
   // oxlint-disable-next-line react/incompatible-library
@@ -226,7 +181,7 @@ export default function PinPage() {
         <Button
           testID="register-pin-submit-button"
           className="w-1/2 flex-row items-center justify-center gap-2"
-          disabled={isSubmitting}
+          disabled={registerAccount.isPending}
           onPress={handleSubmit(submit)}
         >
           <ButtonText>Concluir Cadastro</ButtonText>

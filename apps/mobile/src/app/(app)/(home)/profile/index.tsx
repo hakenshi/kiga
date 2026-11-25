@@ -17,65 +17,41 @@ import Fixed from "@/components/note/note-header/fixed";
 import Repost from "@/components/note/note-header/repost";
 import NoteLinkShell from "@/components/note/note-link-shell";
 import { RepostDrawer } from "@/components/note/repost-drawer";
-import { Avatar, AvatarFallbackText, AvatarImage } from "@/components/ui/avatar";
-import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
+import ProfileShell from "@/components/profile";
+import ProfileTabs from "@/components/profile/tabs";
+import ProfileUserShell from "@/components/profile/user";
+import ProfileActionButton from "@/components/profile/user/action";
+import ProfileUser from "@/components/profile/user/profile";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
-import { VStack } from "@/components/ui/vstack";
-import { getNoteBody, useNotes } from "@/queries/notes/queries";
-import { useAuthStore } from "@/stores/auth-store";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
-import { LinearGradient } from "expo-linear-gradient";
+import { useNotes, useNoteStats } from "@/queries/notes/hooks";
 import { Link, router } from "expo-router";
-import { PencilIcon } from "lucide-react-native";
-import { FlatList, View } from "react-native";
+import { FlatList } from "react-native";
 
 export default function ProfilePage() {
-  const user = useAuthStore((s) => s.user);
-  const { notes, loadMore } = useNotes("")
+  const { notes, loadMore } = useNotes();
+  const stats = useNoteStats();
 
   return (
     <FlatList
-      className="flex-1 bg-zinc-100"
+      className="flex-1 bg-zinc-50"
       data={notes}
       keyExtractor={item => String(item.id)}
       onEndReached={loadMore}
       ListHeaderComponent={
-        <VStack className="bg-white">
-          <LinearGradient
-            className="flex-1 h-30"
-            colors={["#18181B", "#27272A", "#3F3F46"]}
-          />
-          <HStack space="md" className="px-2 py-4 justify-between flex-1 border-t border-accent">
-            <HStack space="md">
-              <Avatar className="bg-black">
-                <AvatarFallbackText className="text-white">
-                  {user?.firstName}
-                </AvatarFallbackText>
-              </Avatar>
-              <View>
-                <Text className="font-semibold text-lg">
-                  {user?.firstName} {user?.secondName}
-                </Text>
-                <Text className="text-sm text-zinc-500">
-                  @{user?.username} - Desde {user ? format(user.createdAt, "MMM yyyy", { locale: ptBR }) : ""}
-                </Text>
-              </View>
-            </HStack>
+        <ProfileShell>
+          <ProfileUserShell>
+            <ProfileUser />
             <Link asChild href="/profile/edit">
-              <Button size="md" variant="secondary" rounding="full">
-                <ButtonIcon as={PencilIcon} />
-                <ButtonText>
-                  Editar Perfil
-                </ButtonText>
-              </Button>
+              <ProfileActionButton >
+                Editar
+              </ProfileActionButton>
             </Link>
-          </HStack>
-          <HStack space="md" className="items-center justify-evenly border-b border-accent px-2 py-4">
+          </ProfileUserShell>
+          <HStack space="md" className="items-center justify-evenly py-4">
             <HStack space="xs">
               <Text className="font-bold">
-                {notes.length}
+                {stats.notesCount}
               </Text>
               <Text className="font-normal text-zinc-500">
                 Notas
@@ -83,7 +59,7 @@ export default function ProfilePage() {
             </HStack>
             <HStack space="xs">
               <Text className="font-bold">
-                {notes.map(n => n.thread).length}
+                {stats.threadsCount}
               </Text>
               <Text className="font-normal text-zinc-500">
                 Threads
@@ -91,7 +67,7 @@ export default function ProfilePage() {
             </HStack>
             <HStack space="xs">
               <Text className="font-bold">
-                {notes.length}
+                {stats.likeCount}
               </Text>
               <Text className="font-normal text-zinc-500">
                 Guardadados
@@ -99,38 +75,35 @@ export default function ProfilePage() {
             </HStack>
             <HStack space="xs">
               <Text className="font-bold">
-                {notes.length}
+                {stats.mediaCount}
               </Text>
               <Text className="font-normal text-zinc-500">
                 Mídias
               </Text>
             </HStack>
           </HStack>
-        </VStack >
+          <ProfileTabs />
+        </ProfileShell>
       }
       renderItem={({ item }) => {
-
-        const { images, reports } = getNoteBody(item);
         return (
           <NoteLinkShell note={item} >
             {item.fixed && <Fixed />}
-            {item.isRepost && <Repost />}
+            {item.noteType === "repost" && <Repost />}
             <NoteHeader>
               <Author />
               <Actions />
             </NoteHeader>
             <NoteBodyShell>
               {item.content.length > 0 && <Content />}
-              <ImageCarousel images={images} />
+              <ImageCarousel images={item.noteImages} />
               <NoteTagsShell>
                 <ThoughtTags />
                 <EmotionTags />
                 <ReactionTags />
                 <BehaviorTags />
               </NoteTagsShell>
-              {reports.map(behavior => (
-                <BehaviorReportBlock key={behavior.id} text={behavior.content} />
-              ))}
+              {item.behaviorReport.length > 0 && <BehaviorReportBlock text={item.behaviorReport} />}
             </NoteBodyShell>
             <NoteFooterShell>
               <HStack space="sm">

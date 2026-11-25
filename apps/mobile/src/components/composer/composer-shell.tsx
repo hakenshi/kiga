@@ -6,7 +6,8 @@ import ThoughtsDrawer from "@/components/composer/drawers/thoughts-drawer";
 import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
 import { ImageIcon, Lock } from "lucide-react-native";
-import { KeyboardAvoidingView, Text } from "react-native";
+import { Text } from "@/components/ui/text";
+import { KeyboardAvoidingView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { selectDraftImageCount, selectDraftWordCount, type NoteDraftState } from "@/stores/note-draft";
@@ -14,25 +15,28 @@ import type { PropsWithChildren, ReactNode } from "react";
 import { useStore, type StoreApi } from "zustand";
 
 type DraftStore = Pick<StoreApi<NoteDraftState>, "getState" | "getInitialState" | "subscribe">;
+type ComposerDraft = Pick<NoteDraftState, "note" | "update" | "toggleResource" | "removeResources" | "addImages">;
 
 interface Props extends PropsWithChildren {
   draftStore: DraftStore;
+  draft?: ComposerDraft;
   header: ReactNode;
 }
 
 function WordCount({ wordCount }: { wordCount: number }) {
   return (
-    <Text className="text-xs font-subtitle text-zinc-400">
+    <Text className="text-xs font-normal text-zinc-400">
       {wordCount} {wordCount === 1 ? "palavra" : "palavras"}
     </Text>
   );
 }
 
-export default function ComposerShell({ draftStore, header, children }: Props) {
+export default function ComposerShell({ draftStore, draft, header, children }: Props) {
   const { bottom } = useSafeAreaInsets();
-  const { note, toggleResource, removeResources, addImages } = useStore(draftStore);
-  const wordCount = useStore(draftStore, selectDraftWordCount);
-  const imageCount = useStore(draftStore, selectDraftImageCount);
+  const storedDraft = useStore(draftStore);
+  const { note, update, toggleResource, removeResources, addImages } = draft ?? storedDraft;
+  const wordCount = useStore(draftStore, state => selectDraftWordCount(draft ?? state));
+  const imageCount = useStore(draftStore, state => selectDraftImageCount(draft ?? state));
 
   const pick = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -54,7 +58,7 @@ export default function ComposerShell({ draftStore, header, children }: Props) {
             <WordCount wordCount={wordCount} />
             <HStack className="items-center gap-1">
               <Lock size={11} color="#9AA0AA" />
-              <Text className="text-xs font-subtitle text-zinc-400">
+              <Text className="text-xs font-normal text-zinc-400">
                 Salvo só neste aparelho
               </Text>
             </HStack>
@@ -76,6 +80,8 @@ export default function ComposerShell({ draftStore, header, children }: Props) {
             />
             <BehaviorsDrawer
               selectedIds={note.noteBehaviors ?? []}
+              report={note.behaviorReport ?? ""}
+              onReportChange={(behaviorReport) => update({ behaviorReport })}
               onToggle={(id) => toggleResource("noteBehaviors", id)}
               onRemove={(ids) => removeResources("noteBehaviors", ids)}
             />

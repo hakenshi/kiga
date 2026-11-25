@@ -11,7 +11,7 @@ interface SummaryProps extends Props {
 }
 
 interface ExpandedProps extends Props {
-  behaviors: Behavior[];
+  behaviors: NoteReply["noteBehaviors"];
   onCollapse: () => void;
 }
 
@@ -30,7 +30,7 @@ function Summary({ size, count, onExpand }: SummaryProps) {
 function Expanded({ size, behaviors, onCollapse }: ExpandedProps) {
   return (
     <BadgeGroup wrap className="max-w-full">
-      {behaviors.map(behavior => (
+      {behaviors.map(({ behavior }) => (
         <Badge key={behavior.id} variant="behavior" size={size}>
           <BadgeIcon as={getBehaviorIcon(behavior.icon)} />
           <BadgeText className="font-medium">{behavior.content}</BadgeText>
@@ -47,9 +47,7 @@ function Expanded({ size, behaviors, onCollapse }: ExpandedProps) {
 export default function BehaviorTags({ size = "sm" }: Props) {
   const [expandedTags, setExpandedTags] = useState(false)
 
-  const { note: { noteBehaviors } } = useNote()
-
-  const behaviors = noteBehaviors.map(b => b.behavior)
+  const { note: { noteBehaviors: behaviors } } = useNote()
 
   if (behaviors.length === 0) return null;
   if (!expandedTags) {

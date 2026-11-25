@@ -18,7 +18,6 @@ import { useRouter } from "expo-router";
 import { Eye, EyeOff, KeyRound, Lock } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import * as Crypto from "expo-crypto";
 
 export default function SecurityPage() {
   const router = useRouter();
@@ -39,17 +38,15 @@ export default function SecurityPage() {
   });
 
   const submit = async (formData: RegisterSchema["input"]) => {
-    await validate<RegisterSchema>(registerSchema, formData, async (data) => {
+    await validate<RegisterSchema>(registerSchema, formData, (data) => {
       if (!data.password) {
         return;
       }
 
-      const hashedPassword = await Crypto.digestStringAsync(
-        Crypto.CryptoDigestAlgorithm.MD5,
-        data.password
-      );
-
-      useRegisterStore.getState().updateRegister({ password: hashedPassword });
+      useRegisterStore.getState().updateRegister({
+        password: data.password,
+        confirmPassword: data.confirmPassword,
+      });
       router.push("/(auth)/register/identity");
     });
   };

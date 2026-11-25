@@ -10,31 +10,27 @@ import {
 } from "@/components/ui/form-control";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { VStack } from "@/components/ui/vstack";
-import db from "@/lib/db";
-import { users } from "@/lib/db/schema";
 import { loginSchema } from "@/lib/db/zod/schemas/auth.schema";
-import { useAuthStore } from "@/stores/auth-store";
+import { authMutations } from "@/queries/auth/mutations";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { eq } from "drizzle-orm";
+import { useMutation } from "@tanstack/react-query";
 import { Link, useRouter } from "expo-router";
 import { AtSign, Eye, EyeOff, Lock } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Logo from "@/components/common/logo";
 import { View } from "react-native";
-import * as Crypto from "expo-crypto"
 
 export default function LoginPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState<boolean>(false);
-
-  const setUser = useAuthStore((s) => s.setUser);
+  const login = useMutation(authMutations.login());
 
   const {
     control,
     handleSubmit,
     setError,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -43,45 +39,16 @@ export default function LoginPage() {
     },
   });
 
-  const submit = async (data: LoginSchema) => {
-    const { data: userData, success } = loginSchema.safeParse(data);
-
-    if (!success) {
-      console.log("erro de validação");
-      return;
-    }
-
-    const user = await db.query.users.findFirst({
-      where: eq(users.username, userData.username),
-      with: {
-        emotions: true,
-        moods: true,
-        profileImages: true,
-        reactions: true,
-        thoughts: true
-      }
+  const submit = (data: LoginSchema) => {
+    login.mutate(data, {
+      onSuccess: () => router.navigate("/home"),
+      onError: (error) => {
+        setError("username", {
+          type: "manual",
+          message: error.message,
+        });
+      },
     });
-    if (!user) {
-      setError("username", {
-        type: "manual",
-        message: "Nome de usuário ou senha incorretos",
-      });
-      return;
-    }
-
-    const hash = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.MD5, data.password)
-    const isPasswordValid = hash === user.password
-
-    if (!isPasswordValid) {
-      setError("username", {
-        type: "manual",
-        message: "Nome de usuário ou senha incorretos",
-      });
-      return;
-    }
-
-    setUser({ user, isAuthenticated: true });
-    router.navigate("/home");
   };
 
   return (
@@ -95,14 +62,15 @@ export default function LoginPage() {
         <AuthSubtitle>Acesse sua conta para continuar no Kiga</AuthSubtitle>
       </VStack>
       <VStack space="lg" className=" flex-1 pt-20">
-
         <Controller
           control={control}
           name="username"
           render={({ field }) => (
             <FormControl isRequired isInvalid={Boolean(errors.username)}>
               <FormControlLabel>
-                <FormControlLabelText>Nome de Usuário</FormControlLabelText>
+                <FormControlLabelText>
+                  Nome de Usuário
+                </FormControlLabelText>
               </FormControlLabel>
               <Input>
                 <InputSlot>
@@ -177,7 +145,7 @@ export default function LoginPage() {
         <VStack space="md" className="w-full">
           <AuthButtonNext
             testId="login-button"
-            disabled={isSubmitting}
+            disabled={login.isPending}
             onPress={handleSubmit(submit)}
           >
             Entrar

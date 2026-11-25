@@ -10,7 +10,7 @@ interface SummaryProps extends Props {
 }
 
 interface ExpandedProps extends Props {
-  reactions: Note["noteReactions"];
+  reactions: NoteReply["noteReactions"];
   onCollapse: () => void;
 }
 

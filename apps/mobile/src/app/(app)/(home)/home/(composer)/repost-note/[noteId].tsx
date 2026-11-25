@@ -3,7 +3,7 @@ import ComposerTextArea from "@/components/composer/author-row";
 import { Avatar, AvatarFallbackText } from "@/components/ui/avatar";
 import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
-import { useComposerNote } from "@/queries/notes/queries";
+import { useViewedNote } from "@/queries/notes/hooks";
 import RepostNoteHeader from "@/components/composer/repost-note-header";
 import ComposerShell from "@/components/composer/composer-shell";
 import { useAuthStore } from "@/stores/auth-store";
@@ -13,8 +13,8 @@ import { ScrollView, View } from "react-native";
 
 export default function RepostNotePage() {
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
-  const userId = useAuthStore(s => s.user!.id);
-  const { context } = useComposerNote(userId, noteId);
+  const user = useAuthStore(s => s.user!);
+  const { note, formattedDate, mood } = useViewedNote(noteId);
   const draft = useRepostNoteCacheStore((s) => s.note);
   const update = useRepostNoteCacheStore((s) => s.update);
   const removeImage = useRepostNoteCacheStore((s) => s.removeImage);
@@ -32,50 +32,50 @@ export default function RepostNotePage() {
         onReplaceImage={replaceImage}
       />
 
-      {context ? (
+      {note ? (
         <VStack className="mx-5 mb-4 p-4 bg-zinc-50 border border-zinc-200 rounded-2xl gap-2.5">
           <HStack className="justify-between items-center">
             <HStack className="items-center gap-2">
               <Avatar className="w-6 h-6 bg-zinc-200">
                 <AvatarFallbackText className="text-zinc-700 text-xs font-semibold">
-                  {context.userName}
+                  {`${user.firstName} ${user.secondName}`}
                 </AvatarFallbackText>
               </Avatar>
-              <Text className="text-xs font-subtitle-semibold text-zinc-800">
-                {context.userName}
+              <Text className="text-xs font-semibold text-zinc-800">
+                {user.firstName} {user.secondName}
               </Text>
               <Text className="text-zinc-400 text-xs">·</Text>
-              <Text className="text-xs font-subtitle text-zinc-500">
-                {context.formattedDate}
+              <Text className="text-xs font-normal text-zinc-500">
+                {formattedDate}
               </Text>
             </HStack>
 
-            {context.mood && (
+            {mood && (
               <HStack
                 className="items-center px-2 py-0.5 rounded-full border gap-1"
-                style={{ backgroundColor: context.mood.bg, borderColor: context.mood.border }}
+                style={{ backgroundColor: mood.bg, borderColor: mood.border }}
               >
-                <context.mood.Icon size={10} color={context.mood.color} />
-                <Text className="text-xs font-medium" style={{ color: context.mood.color }}>
-                  {context.mood.label}
+                <mood.Icon size={10} color={mood.color} />
+                <Text className="text-xs font-medium" style={{ color: mood.color }}>
+                  {mood.label}
                 </Text>
               </HStack>
             )}
           </HStack>
 
           <Text numberOfLines={4} className="text-sm leading-5 text-zinc-700 font-body">
-            {context.note.content}
+            {note.content}
           </Text>
 
           <HStack className="gap-1.5 flex-wrap pt-0.5">
-            {context.thoughts.map((thought) => (
+            {note.noteThoughts.map(({ thought }) => (
               <View key={thought.id} className="bg-violet-100 border border-violet-200 px-2 py-0.5 rounded-md">
                 <Text numberOfLines={1} className="text-xs font-medium text-violet-900">
                   “{thought.name}”
                 </Text>
               </View>
             ))}
-            {context.emotions.map((emotion) => (
+            {note.noteEmotions.map(({ emotion }) => (
               <View key={emotion.id} className="bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md">
                 <Text numberOfLines={1} className="text-xs font-medium text-blue-900">
                   {emotion.name}
@@ -86,7 +86,7 @@ export default function RepostNotePage() {
         </VStack>
       ) : (
         <View className="py-6 items-center justify-center">
-          <Text className="text-sm font-subtitle text-zinc-500">Nota não encontrada</Text>
+          <Text className="text-sm font-normal text-zinc-500">Nota não encontrada</Text>
         </View>
       )}
     </ScrollView>

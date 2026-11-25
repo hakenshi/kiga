@@ -1,6 +1,6 @@
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import RevisitButton from "@/components/note/note-footer/revisit-button";
 import {
@@ -15,12 +15,11 @@ import { Icon, CloseIcon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { Pencil, RefreshCcw } from "lucide-react-native";
-import { noteMutations } from "@/queries/notes/queries";
+import { noteMutations } from "@/queries/notes/mutations";
 import { useNote } from "./note-context";
 
-function RevisitAction({ note, onClose }: { note: Note; onClose: () => void }) {
-  const client = useQueryClient();
-  const revisit = useMutation(noteMutations.revisit(client, note.userId));
+function RevisitAction({ note, onClose }: { note: NoteReply; onClose: () => void }) {
+  const revisit = useMutation(noteMutations.revisit());
 
   const handleSimpleRepost = () => {
     onClose();
@@ -36,10 +35,10 @@ function RevisitAction({ note, onClose }: { note: Note; onClose: () => void }) {
         <RefreshCcw size={18} color="#18181B" />
       </View>
       <VStack className="flex-1">
-        <Text className="text-sm font-subtitle-semibold text-zinc-900">
+        <Text className="text-sm font-semibold text-zinc-900">
           Revisitar
         </Text>
-        <Text className="text-xs font-subtitle text-zinc-500">
+        <Text className="text-xs font-normal text-zinc-500">
           Republica esta nota diretamente no feed
         </Text>
       </VStack>
@@ -64,10 +63,10 @@ function QuoteAction({ noteId, onClose }: { noteId: number; onClose: () => void 
         <Pencil size={18} color="#18181B" />
       </View>
       <VStack className="flex-1">
-        <Text className="text-sm font-subtitle-semibold text-zinc-900">
+        <Text className="text-sm font-semibold text-zinc-900">
           Citar nota
         </Text>
-        <Text className="text-xs font-subtitle text-zinc-500">
+        <Text className="text-xs font-normal text-zinc-500">
           Adicione uma reflexão sobre esta nota
         </Text>
       </VStack>

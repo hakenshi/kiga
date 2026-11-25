@@ -1,8 +1,9 @@
-import { getNoteBody, useNotes } from "@/queries/notes/queries";
+import { useNotes, useNoteSearch } from "@/queries/notes/hooks";
 import { useAuthStore } from "@/stores/auth-store";
 import { useFeedFilterStore } from "@/stores/feed-filter-store";
 import { useEffect } from "react";
-import { FlatList, View, Text } from "react-native";
+import { Text } from "@/components/ui/text";
+import { FlatList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import NoteBodyShell from "./note-body";
 import Content from "./note-body/content";
@@ -38,7 +39,7 @@ function EmptyList({ isSearching }: { isSearching: boolean }) {
       <Text className="text-base font-heading text-zinc-900 text-center">
         {isSearching ? "Nenhuma nota encontrada" : "Seu diário está em branco"}
       </Text>
-      <Text className="text-xs font-subtitle text-zinc-500 text-center max-w-65">
+      <Text className="text-xs font-normal text-zinc-500 text-center max-w-65">
         {isSearching
           ? "Tente buscar por outro texto."
           : "Registre como você está se sentindo ou um pensamento que passou pela sua cabeça."}
@@ -48,10 +49,12 @@ function EmptyList({ isSearching }: { isSearching: boolean }) {
 }
 export default function NoteList() {
   const user = useAuthStore(state => state.user!);
-  const search = useFeedFilterStore(state => state.query);
+  const query = useFeedFilterStore(state => state.query);
   const dateRange = useFeedFilterStore(state => state.dateRange);
   const syncFilters = useFeedFilterStore(state => state.sync);
-  const { notes, isSearching, loadMore } = useNotes(search, dateRange);
+  const search = useNoteSearch(query, dateRange);
+  const feed = useNotes({ enabled: !search.isSearching });
+  const { notes, loadMore } = search.isSearching ? search : feed;
   const { top, bottom } = useSafeAreaInsets()
 
   useEffect(() => {
@@ -62,7 +65,7 @@ export default function NoteList() {
 
   return (
     <FlatList
-      ListEmptyComponent={<EmptyList isSearching={isSearching || Boolean(dateRange)} />}
+      ListEmptyComponent={<EmptyList isSearching={search.isSearching} />}
       data={notes}
       keyExtractor={(n) => String(n.id)}
       contentContainerStyle={{ paddingTop: top, paddingBottom: bottom + 88 }}
@@ -74,28 +77,24 @@ export default function NoteList() {
       onEndReached={loadMore}
       onEndReachedThreshold={0.4}
       renderItem={({ item }) => {
-        const { images, reports } = getNoteBody(item);
-
         return (
           <NoteLinkShell note={item} >
             {item.fixed && <Fixed />}
-            {item.isRepost && <Repost />}
+            {item.noteType === "repost" && <Repost />}
             <NoteHeader>
               <Author />
               <Actions />
             </NoteHeader>
             <NoteBodyShell>
               {item.content.length > 0 && <Content />}
-              <ImageCarousel images={images} />
+              <ImageCarousel images={item.noteImages} />
               <NoteTagsShell>
                 <ThoughtTags />
                 <EmotionTags />
                 <ReactionTags />
                 <BehaviorTags />
               </NoteTagsShell>
-              {reports.map(behavior => (
-                <BehaviorReportBlock key={behavior.id} text={behavior.content} />
-              ))}
+              {item.behaviorReport.length > 0 && <BehaviorReportBlock text={item.behaviorReport} />}
             </NoteBodyShell>
             <NoteFooterShell>
               <HStack space="sm">

@@ -1,23 +1,22 @@
 import { Drawer, DrawerBackdrop, DrawerContent, DrawerHeader, DrawerCloseButton, DrawerBody } from "@/components/ui/drawer";
 import { HStack } from "@/components/ui/hstack";
 import { CloseIcon, Icon } from "@/components/ui/icon";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { loadEditNote, noteMutations } from "@/queries/notes/queries";
+import { useMutation } from "@tanstack/react-query";
+import { noteMutations } from "@/queries/notes/mutations";
 import { useRouter } from "expo-router";
 import { EllipsisVerticalIcon, Eye, ReplyIcon, HeartIcon, PinIcon, PencilIcon, TrashIcon } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "@/components/ui/text";
+import { Pressable } from "react-native";
 import { useNote } from "../note-context";
 export default function Actions() {
   const { note } = useNote()
-  const client = useQueryClient();
-  const update = useMutation(noteMutations.update(client, note.userId));
-  const remove = useMutation(noteMutations.remove(client, note.userId));
+  const update = useMutation(noteMutations.update());
+  const remove = useMutation(noteMutations.delete());
   const { id: noteId, liked, fixed } = note
   const [open, setOpen] = useState(false);
   const router = useRouter();
-  const navigate = async () => {
-    if (!await loadEditNote(client, note.userId, noteId)) return;
+  const navigate = () => {
     setOpen(false);
     router.push(`/home/edit-note/${noteId}`);
   }

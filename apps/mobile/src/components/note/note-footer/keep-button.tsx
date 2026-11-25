@@ -1,13 +1,13 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { noteMutations } from "@/queries/notes/queries";
+import { useMutation } from "@tanstack/react-query";
+import { noteMutations } from "@/queries/notes/mutations";
 import { HeartIcon } from "lucide-react-native";
-import { Pressable, Text, type PressableProps } from "react-native";
+import { Text } from "@/components/ui/text";
+import { Pressable, type PressableProps } from "react-native";
 import { useNote } from "../note-context";
 
 export default function KeepButton(rest: PressableProps) {
-  const { note: { id: noteId, userId, liked } } = useNote();
-  const client = useQueryClient();
-  const update = useMutation(noteMutations.update(client, userId));
+  const { note: { id: noteId, liked } } = useNote();
+  const update = useMutation(noteMutations.update());
   const likeNote = () => {
     update.mutate({ noteId, data: { liked: !liked } });
   };

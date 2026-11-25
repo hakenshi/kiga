@@ -4,7 +4,7 @@ import { Avatar, AvatarFallbackText } from "@/components/ui/avatar";
 import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
 import { useReplyNoteCacheStore } from "@/stores/reply-note-cache-store";
-import { useComposerNote } from "@/queries/notes/queries";
+import { useViewedNote } from "@/queries/notes/hooks";
 import ReplyNoteHeader from "@/components/composer/reply-note-header";
 import ComposerShell from "@/components/composer/composer-shell";
 import { useAuthStore } from "@/stores/auth-store";
@@ -30,8 +30,8 @@ import { ScrollView, TextInput, View } from "react-native";
 //
 export default function ReplyNotePage() {
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
-  const userId = useAuthStore(s => s.user!.id);
-  const { context } = useComposerNote(userId, noteId);
+  const user = useAuthStore(s => s.user!);
+  const { note, formattedDate, mood } = useViewedNote(noteId);
   const draft = useReplyNoteCacheStore((s) => s.note);
   const update = useReplyNoteCacheStore((s) => s.update);
   const removeImage = useReplyNoteCacheStore((s) => s.removeImage);
@@ -40,13 +40,13 @@ export default function ReplyNotePage() {
   return (
     <ComposerShell draftStore={useReplyNoteCacheStore} header={<ReplyNoteHeader />}>
     <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-      {context ? (
+      {note ? (
         <VStack className="px-4 pt-4 pb-2">
           <HStack className="gap-3 items-stretch">
             <VStack className="items-center">
               <Avatar className="w-8 h-8 bg-zinc-100 border border-zinc-200">
                 <AvatarFallbackText className="text-zinc-700 text-xs font-semibold">
-                  {context.userName}
+                  {`${user.firstName} ${user.secondName}`}
                 </AvatarFallbackText>
               </Avatar>
               <View className="w-0.5 bg-zinc-200 flex-1 my-1" />
@@ -55,41 +55,41 @@ export default function ReplyNotePage() {
             <VStack className="flex-1 pb-4 gap-2">
               <HStack className="justify-between items-center">
                 <HStack className="items-center gap-1.5 flex-wrap">
-                  <Text className="text-sm font-subtitle-semibold text-zinc-900">
-                    {context.userName}
+                  <Text className="text-sm font-semibold text-zinc-900">
+                    {user.firstName} {user.secondName}
                   </Text>
                   <Text className="text-zinc-400 text-xs">·</Text>
-                  <Text className="text-xs font-subtitle text-zinc-500">
-                    {context.formattedDate}
+                  <Text className="text-xs font-normal text-zinc-500">
+                    {formattedDate}
                   </Text>
                 </HStack>
 
-                {context.mood && (
+                {mood && (
                   <HStack
                     className="items-center px-2 py-0.5 rounded-full border gap-1"
-                    style={{ backgroundColor: context.mood.bg, borderColor: context.mood.border }}
+                    style={{ backgroundColor: mood.bg, borderColor: mood.border }}
                   >
-                    <context.mood.Icon size={11} color={context.mood.color} />
-                    <Text className="text-xs font-medium" style={{ color: context.mood.color }}>
-                      {context.mood.label}
+                    <mood.Icon size={11} color={mood.color} />
+                    <Text className="text-xs font-medium" style={{ color: mood.color }}>
+                      {mood.label}
                     </Text>
                   </HStack>
                 )}
               </HStack>
 
               <Text numberOfLines={3} className="text-sm leading-5 text-zinc-700 font-body">
-                {context.note.content}
+                {note.content}
               </Text>
 
               <HStack className="gap-1.5 flex-wrap pt-0.5">
-                {context.thoughts.map((thought) => (
+                {note.noteThoughts.map(({ thought }) => (
                   <View key={thought.id} className="bg-violet-100 border border-violet-200 px-2 py-0.5 rounded-md">
                     <Text numberOfLines={1} className="text-xs font-medium text-violet-900">
                       “{thought.name}”
                     </Text>
                   </View>
                 ))}
-                {context.emotions.map((emotion) => (
+                {note.noteEmotions.map(({ emotion }) => (
                   <View key={emotion.id} className="bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md">
                     <Text numberOfLines={1} className="text-xs font-medium text-blue-900">
                       {emotion.name}
@@ -100,8 +100,8 @@ export default function ReplyNotePage() {
 
               <HStack className="items-center gap-1.5 pt-0.5">
                 <CornerDownRight size={12} color="#71717A" />
-                <Text className="text-xs font-subtitle text-zinc-500">
-                  Respondendo à sua nota de {context.formattedDate}
+                <Text className="text-xs font-normal text-zinc-500">
+                  Respondendo à sua nota de {formattedDate}
                 </Text>
               </HStack>
             </VStack>
@@ -110,13 +110,13 @@ export default function ReplyNotePage() {
           <HStack className="gap-3 items-start pt-1">
             <Avatar className="w-8 h-8 bg-zinc-900">
               <AvatarFallbackText className="text-white text-xs font-semibold">
-                  {context.userName}
+                  {`${user.firstName} ${user.secondName}`}
               </AvatarFallbackText>
             </Avatar>
             <VStack className="flex-1 gap-2">
               <HStack className="items-center gap-2">
-                <Text className="text-sm font-subtitle-semibold text-zinc-900">
-                  {context.userName}
+                <Text className="text-sm font-semibold text-zinc-900">
+                  {user.firstName} {user.secondName}
                 </Text>
                 <View className="bg-zinc-100 border border-zinc-200 rounded-full px-2 py-0.5">
                   <Text className="text-xs font-semibold text-zinc-700">Reflexão</Text>
@@ -144,7 +144,7 @@ export default function ReplyNotePage() {
         </VStack>
       ) : (
         <View className="py-12 items-center justify-center">
-          <Text className="text-sm font-subtitle text-zinc-500">Nota não encontrada</Text>
+          <Text className="text-sm font-normal text-zinc-500">Nota não encontrada</Text>
         </View>
       )}
     </ScrollView>

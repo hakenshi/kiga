@@ -2,7 +2,7 @@ import { createContext, PropsWithChildren, useContext } from "react";
 
 
 interface NoteContextProps extends PropsWithChildren {
-  note: Note
+  note: NoteReply
 }
 const NoteContext = createContext<NoteContextProps | null>(null)
 
@@ -21,4 +21,3 @@ export default function NoteContextProvider({ note, children }: NoteContextProps
     </NoteContext>
   )
 }
-

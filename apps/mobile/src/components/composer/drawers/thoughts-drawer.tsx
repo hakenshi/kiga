@@ -8,10 +8,10 @@ import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { thoughtCreateFormSchema } from "@/lib/db/zod/schemas/thought/index.schema";
-import { thoughtMutations, thoughtQueries } from "@/queries/thoughts/queries";
-import { useAuthStore } from "@/stores/auth-store";
+import { thoughtMutations } from "@/queries/thoughts/mutations";
+import { thoughtQueries } from "@/queries/thoughts/queries";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable } from "react-native";
@@ -26,10 +26,8 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
   const { top, bottom } = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const userId = useAuthStore((s) => s.user!.id);
-  const client = useQueryClient();
-  const { data: thoughts = [] } = useQuery({ ...thoughtQueries.list(userId, searchQuery), enabled: open });
-  const createThought = useMutation(thoughtMutations.create(client, userId));
+  const { data: thoughts = [] } = useQuery({ ...thoughtQueries.list(searchQuery), enabled: open });
+  const createThought = useMutation(thoughtMutations.create());
   const {
     control,
     handleSubmit,
@@ -74,7 +72,7 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
               <Text className="text-lg font-heading text-zinc-900">
                 Pensamentos automáticos
               </Text>
-              <Text className="text-xs font-subtitle text-zinc-600">
+              <Text className="text-xs font-normal text-zinc-600">
                 O que passou pela sua mente neste momento?
               </Text>
             </VStack>
@@ -83,7 +81,7 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
             space="xs"
             className="mb-3 p-3.5 rounded-xl bg-gray-100 border border-gray-200"
           >
-            <Text className="text-xs font-subtitle-medium text-zinc-600">
+            <Text className="text-xs font-medium text-zinc-600">
               Novo pensamento desta nota:
             </Text>
             <Controller
@@ -161,7 +159,7 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
                 );
               })}
               {thoughts.length === 0 && (
-                <Text className="text-sm font-subtitle text-zinc-600">
+                <Text className="text-sm font-normal text-zinc-600">
                   Nenhum pensamento encontrado.
                 </Text>
               )}

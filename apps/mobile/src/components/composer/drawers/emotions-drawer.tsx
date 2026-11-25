@@ -18,11 +18,12 @@ import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { categoryCreateFormSchema } from "@/lib/db/zod/schemas/category/index.schema";
 import { toggleSelectedId } from "@/lib/utils";
-import { categoryMutations, categoryQueries } from "@/queries/categories/queries";
-import { emotionMutations, emotionQueries, hasEmotion } from "@/queries/emotions/queries";
-import { useAuthStore } from "@/stores/auth-store";
+import { categoryMutations } from "@/queries/categories/mutations";
+import { categoryQueries } from "@/queries/categories/queries";
+import { emotionMutations } from "@/queries/emotions/mutations";
+import { emotionQueries, hasEmotion } from "@/queries/emotions/queries";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { Pressable, View } from "react-native";
@@ -62,13 +63,11 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const userId = useAuthStore((s) => s.user!.id);
-  const client = useQueryClient();
-  const { data: emotions = [] } = useQuery({ ...emotionQueries.list(userId, searchQuery), enabled: open });
-  const { data: categories = [] } = useQuery({ ...categoryQueries.list(userId, "", "emotion"), enabled: open });
-  const createCategory = useMutation(categoryMutations.create(client, userId));
-  const deleteCategory = useMutation(categoryMutations.remove(client, userId));
-  const deleteEmotions = useMutation(emotionMutations.remove(client, userId));
+  const { data: emotions = [] } = useQuery({ ...emotionQueries.list(searchQuery), enabled: open });
+  const { data: categories = [] } = useQuery({ ...categoryQueries.list("", "emotion"), enabled: open });
+  const createCategory = useMutation(categoryMutations.create());
+  const deleteCategory = useMutation(categoryMutations.remove());
+  const deleteEmotions = useMutation(emotionMutations.remove());
 
   const itemForm = useForm<{ name: string; categoryName: string }>({
     defaultValues: { name: "", categoryName: "" },
@@ -145,7 +144,7 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
               <Text className="text-lg font-heading text-zinc-900">
                 O que você está sentindo?
               </Text>
-              <Text className="text-xs font-subtitle text-zinc-600">
+              <Text className="text-xs font-normal text-zinc-600">
                 Selecione ou crie emoções para esta nota
               </Text>
             </VStack>
@@ -253,7 +252,7 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                 name="categoryName"
                 render={({ field }) => (
                   <VStack space="xs">
-                    <Text className="text-xs font-subtitle-medium text-zinc-600">
+                    <Text className="text-xs font-medium text-zinc-600">
                       Categoria (opcional):
                     </Text>
                     <HStack className="flex-wrap gap-1.5">
@@ -338,7 +337,7 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
             {searchQuery.length > 0 && !hasEmotion(emotions, searchQuery) && (
               <VStack space="sm" className="mb-5">
                 {emotions.length === 0 && (
-                  <Text className="text-sm font-subtitle text-zinc-600">
+                  <Text className="text-sm font-normal text-zinc-600">
                     Nenhuma emoção com esse nome ainda.
                   </Text>
                 )}
@@ -353,7 +352,7 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                     <Text className="text-base font-heading text-zinc-900">
                       Criar “{searchQuery}”
                     </Text>
-                    <Text className="text-xs font-subtitle text-zinc-600">
+                    <Text className="text-xs font-normal text-zinc-600">
                       Adicionar às suas emoções
                     </Text>
                   </VStack>
@@ -365,13 +364,13 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
             {uncategorizedCustom.length > 0 && (
               <VStack className="mb-5" space="sm">
                 <HStack className="justify-between items-end">
-                  <Text className="text-sm font-subtitle-medium text-zinc-600">
+                  <Text className="text-sm font-medium text-zinc-600">
                     Sem categoria
                   </Text>
                   <Text
-                    className={`text-xs font-subtitle ${isSelectionMode
-                      ? "text-destructive font-subtitle-medium"
-                      : "text-zinc-400"
+                    className={`text-xs ${isSelectionMode
+                      ? "text-destructive font-medium"
+                      : "text-zinc-400 font-normal"
                       }`}
                   >
                     {isSelectionMode
@@ -411,12 +410,12 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
               {emotions.map((cat) => (
                 <VStack key={cat.id} space="sm">
                   <HStack className="justify-between items-center">
-                    <Text className="text-sm font-subtitle-medium text-zinc-600">
+                    <Text className="text-sm font-medium text-zinc-600">
                       {cat.name}
                     </Text>
                     {cat.userId !== null && (
                       <HStack space="sm" className="items-center">
-                        <Text className="text-xs font-subtitle text-zinc-400">
+                        <Text className="text-xs font-normal text-zinc-400">
                           Criada por você
                         </Text>
                         <Pressable

@@ -9,11 +9,11 @@ import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { categoryCreateFormSchema } from "@/lib/db/zod/schemas/category/index.schema";
 import { toggleSelectedId } from "@/lib/utils";
-import { categoryMutations } from "@/queries/categories/queries";
-import { reactionMutations, reactionQueries } from "@/queries/reactions/queries";
-import { useAuthStore } from "@/stores/auth-store";
+import { categoryMutations } from "@/queries/categories/mutations";
+import { reactionMutations } from "@/queries/reactions/mutations";
+import { reactionQueries } from "@/queries/reactions/queries";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable } from "react-native";
@@ -50,12 +50,10 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
   const [searchQuery, setSearchQuery] = useState("");
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
-  const userId = useAuthStore((s) => s.user!.id);
-  const client = useQueryClient();
-  const { data: reactions = [] } = useQuery({ ...reactionQueries.list(userId, searchQuery), enabled: open });
-  const createCategory = useMutation(categoryMutations.create(client, userId));
-  const deleteCategory = useMutation(categoryMutations.remove(client, userId));
-  const deleteReactions = useMutation(reactionMutations.remove(client, userId));
+  const { data: reactions = [] } = useQuery({ ...reactionQueries.list(searchQuery), enabled: open });
+  const createCategory = useMutation(categoryMutations.create());
+  const deleteCategory = useMutation(categoryMutations.remove());
+  const deleteReactions = useMutation(reactionMutations.remove());
   const isSelectionMode = deletingIds.length > 0;
   const categoryForm = useForm<{ name: string }>({
     resolver: zodResolver(categoryCreateFormSchema),
@@ -119,7 +117,7 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
               <Text className="text-lg font-heading text-zinc-900">
                 Reações e sensações
               </Text>
-              <Text className="text-xs font-subtitle text-zinc-600">
+              <Text className="text-xs font-normal text-zinc-600">
                 Registre sensações físicas ou reações do momento
               </Text>
             </VStack>
@@ -190,7 +188,7 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
               {reactions.map(category => (
                 <VStack key={category.id} space="sm">
                   <HStack className="justify-between items-center">
-                    <Text className="text-sm font-subtitle-medium text-zinc-600">
+                    <Text className="text-sm font-medium text-zinc-600">
                       {category.name}
                     </Text>
                     {category.userId !== null && (
@@ -229,7 +227,7 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
                 </VStack>
               ))}
               {reactions.length === 0 && (
-                <Text className="text-sm font-subtitle text-zinc-600">
+                <Text className="text-sm font-normal text-zinc-600">
                   Nenhuma reação encontrada.
                 </Text>
               )}
@@ -491,7 +489,7 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
   //             <Text className="text-lg font-heading text-zinc-900">
   //               Reações e sensações
   //             </Text>
-  //             <Text className="text-xs font-subtitle text-zinc-600">
+  //             <Text className="text-xs font-normal text-zinc-600">
   //               Registre sensações físicas ou reações do momento
   //             </Text>
   //           </VStack>
@@ -603,7 +601,7 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
   //               name="categoryName"
   //               render={({ field }) => (
   //                 <VStack space="xs">
-  //                   <Text className="text-xs font-subtitle-medium text-zinc-600">
+  //                   <Text className="text-xs font-medium text-zinc-600">
   //                     Categoria (opcional):
   //                   </Text>
   //                   <HStack className="flex-wrap gap-1.5">
@@ -694,7 +692,7 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
   //           {trimmedQuery.length > 0 && !exactMatchExists && (
   //             <VStack space="sm" className="mb-5">
   //               {!hasAnyMatch && (
-  //                 <Text className="text-sm font-subtitle text-zinc-600">
+  //                 <Text className="text-sm font-normal text-zinc-600">
   //                   Nenhuma reação com esse nome ainda.
   //                 </Text>
   //               )}
@@ -709,7 +707,7 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
   //                   <Text className="text-base font-heading text-zinc-900">
   //                     Criar “{trimmedQuery}”
   //                   </Text>
-  //                   <Text className="text-xs font-subtitle text-zinc-600">
+  //                   <Text className="text-xs font-normal text-zinc-600">
   //                     Adicionar às suas reações
   //                   </Text>
   //                 </VStack>
@@ -721,13 +719,13 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
   //           {uncategorizedCustom.length > 0 && (
   //             <VStack className="mb-5" space="sm">
   //               <HStack className="justify-between items-end">
-  //                 <Text className="text-sm font-subtitle-medium text-zinc-600">
+  //                 <Text className="text-sm font-medium text-zinc-600">
   //                   Sem categoria
   //                 </Text>
   //                 <Text
-  //                   className={`text-xs font-subtitle ${
+  //                   className={`text-xs font-normal ${
   //                     isSelectionMode
-  //                       ? "text-destructive font-subtitle-medium"
+  //                       ? "text-destructive font-medium"
   //                       : "text-zinc-400"
   //                   }`}
   //                 >
@@ -792,12 +790,12 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
   //             {combinedCategories.map((cat) => (
   //               <VStack key={cat.name} space="sm">
   //                 <HStack className="justify-between items-center">
-  //                   <Text className="text-sm font-subtitle-medium text-zinc-600">
+  //                   <Text className="text-sm font-medium text-zinc-600">
   //                     {cat.name}
   //                   </Text>
   //                   {cat.isUserCreated && (
   //                     <HStack space="sm" className="items-center">
-  //                       <Text className="text-xs font-subtitle text-zinc-400">
+  //                       <Text className="text-xs font-normal text-zinc-400">
   //                         Criada por você
   //                       </Text>
   //                       {cat.userCategoryId !== undefined && (

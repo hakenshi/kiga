@@ -10,14 +10,14 @@ import { VStack } from "@/components/ui/vstack";
 import { getBehaviorIcon } from "@/lib/behavior-icons";
 import { categoryCreateFormSchema } from "@/lib/db/zod/schemas/category/index.schema";
 import { toggleSelectedId } from "@/lib/utils";
-import { behaviorMutations, behaviorQueries } from "@/queries/behaviors/queries";
-import { categoryMutations } from "@/queries/categories/queries";
-import { useAuthStore } from "@/stores/auth-store";
+import { behaviorMutations } from "@/queries/behaviors/mutations";
+import { behaviorQueries } from "@/queries/behaviors/queries";
+import { categoryMutations } from "@/queries/categories/mutations";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Pressable } from "react-native";
+import { Pressable, TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 function getBehaviorItemClasses(isSelected: boolean, isMarkedForDelete: boolean) {
@@ -41,22 +41,22 @@ function getBehaviorItemClasses(isSelected: boolean, isMarkedForDelete: boolean)
 
 interface Props {
   selectedIds: number[];
+  report: string;
+  onReportChange: (text: string) => void;
   onToggle: (id: number) => void;
   onRemove: (ids: number[]) => void;
 }
 
-export default function BehaviorsDrawer({ selectedIds: selectedBehaviors, onToggle: toggleBehavior, onRemove }: Props) {
+export default function BehaviorsDrawer({ selectedIds: selectedBehaviors, report, onReportChange, onToggle: toggleBehavior, onRemove }: Props) {
   const { top, bottom } = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
-  const userId = useAuthStore((s) => s.user!.id);
-  const client = useQueryClient();
-  const { data: behaviors = [] } = useQuery({ ...behaviorQueries.list(userId, searchQuery), enabled: open });
-  const createCategory = useMutation(categoryMutations.create(client, userId));
-  const deleteCategory = useMutation(categoryMutations.remove(client, userId));
-  const deleteBehaviors = useMutation(behaviorMutations.remove(client, userId));
+  const { data: behaviors = [] } = useQuery({ ...behaviorQueries.list(searchQuery), enabled: open });
+  const createCategory = useMutation(categoryMutations.create());
+  const deleteCategory = useMutation(categoryMutations.remove());
+  const deleteBehaviors = useMutation(behaviorMutations.remove());
   const isSelectionMode = deletingIds.length > 0;
   const categoryForm = useForm<{ name: string }>({
     resolver: zodResolver(categoryCreateFormSchema),
@@ -120,7 +120,7 @@ export default function BehaviorsDrawer({ selectedIds: selectedBehaviors, onTogg
               <Text className="text-lg font-heading text-zinc-900">
                 O que você fez naquela hora?
               </Text>
-              <Text className="text-xs font-subtitle text-zinc-600">
+              <Text className="text-xs font-normal text-zinc-600">
                 Registre suas ações e comportamentos
               </Text>
             </VStack>
@@ -188,10 +188,24 @@ export default function BehaviorsDrawer({ selectedIds: selectedBehaviors, onTogg
           )}
           <DrawerBody className="flex-1 mt-2 mb-2" showsVerticalScrollIndicator={false}>
             <VStack space="lg" className="pb-4">
+              <VStack space="sm">
+                <Text className="text-sm font-medium text-zinc-600">
+                  Conte o que você fez
+                </Text>
+                <TextInput
+                  accessibilityLabel="Relato do comportamento"
+                  value={report}
+                  onChangeText={onReportChange}
+                  placeholder="Descreva suas ações nesta nota..."
+                  multiline
+                  textAlignVertical="top"
+                  className="min-h-28 rounded-xl border border-gray-200 bg-white px-3.5 py-3 font-sans text-sm text-foreground"
+                />
+              </VStack>
               {behaviors.map(category => (
                 <VStack key={category.id} space="sm">
                   <HStack className="justify-between items-center">
-                    <Text className="text-sm font-subtitle-medium text-zinc-600">
+                    <Text className="text-sm font-medium text-zinc-600">
                       {category.name}
                     </Text>
                     {category.userId !== null && (
@@ -233,7 +247,7 @@ export default function BehaviorsDrawer({ selectedIds: selectedBehaviors, onTogg
                 </VStack>
               ))}
               {behaviors.length === 0 && (
-                <Text className="text-sm font-subtitle text-zinc-600">
+                <Text className="text-sm font-normal text-zinc-600">
                   Nenhum comportamento encontrado.
                 </Text>
               )}
