@@ -3,9 +3,9 @@ import {
   loginSchema,
   registerSchema,
   userInsertSchema,
-  userSelectBaseSchema,
   userUpdateSchema,
 } from "../../src/lib/db/zod/schemas/auth.schema";
+import { userSelectBaseSchema } from "../../src/lib/db/zod/schemas/rows.schema";
 import { user, userInsert } from "../helpers/fixtures";
 
 afterEach(() => setSystemTime());

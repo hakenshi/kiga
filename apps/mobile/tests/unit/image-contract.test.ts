@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import type { ComponentProps } from "react";
 import type { ImageCarousel } from "../../src/components/image-carousel";
 import { getDraftImages } from "../../src/stores/note-draft";
-import { getNoteBody } from "../../src/queries/notes/queries";
 import { makeNote } from "../helpers/fixtures";
 
 type CarouselImages = ComponentProps<typeof ImageCarousel>["images"];
@@ -26,11 +25,11 @@ describe("imagens do composer e do feed", () => {
 
   test("entrega as imagens persistidas ao carrossel sem perder seus dados", () => {
     const note = makeNote({
-      noteImages: [{ id: 1, noteId: 42, imageUrl: "file:///salva.jpg" }],
+      noteImages: [{ id: 1, imageUrl: "file:///salva.jpg" }],
     });
-    const images: CarouselImages = getNoteBody(note).images;
+    const images: CarouselImages = note.noteImages;
 
     expect(images).toBe(note.noteImages);
-    expect(images).toMatchObject([{ id: 1, noteId: 42, imageUrl: "file:///salva.jpg" }]);
+    expect(images).toMatchObject([{ id: 1, imageUrl: "file:///salva.jpg" }]);
   });
 });

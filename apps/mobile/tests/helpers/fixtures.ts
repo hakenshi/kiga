@@ -25,6 +25,7 @@ export function makeNote(overrides: Partial<Note> = {}): Note {
     id: 42,
     userId: user.id,
     content: "Um registro do meu dia",
+    behaviorReport: "",
     noteType: "note",
     moodId: null,
     liked: false,
@@ -39,10 +40,7 @@ export function makeNote(overrides: Partial<Note> = {}): Note {
     noteReactions: [],
     noteThoughts: [],
     mood: null,
-    isRepost: false,
-    isPureRepost: false,
     thread: [],
-    reposts: [],
     ...overrides,
   };
 }

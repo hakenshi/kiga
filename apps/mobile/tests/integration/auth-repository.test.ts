@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { notes, profileImages, users } from "../../src/lib/db/schema";
@@ -6,8 +6,14 @@ import { NotFoundException } from "../../src/lib/exceptions/not-found/index.exce
 import { AuthRepository } from "../../src/repositories/auth-repository";
 import { resetDatabase, testDb } from "../helpers/database";
 import { userInsert } from "../helpers/fixtures";
+import { useAuthStore } from "../../src/stores/auth-store";
+import { ForbiddenException } from "../../src/lib/exceptions/forbidden/index.exception";
 
-beforeEach(resetDatabase);
+beforeEach(() => {
+  resetDatabase();
+  useAuthStore.getState().logout();
+});
+afterEach(() => useAuthStore.getState().logout());
 
 describe("AuthRepository com SQLite", () => {
   test("registra e consulta a conta local por nome e ID com suas relações", async () => {
@@ -43,16 +49,20 @@ describe("AuthRepository com SQLite", () => {
 
   test("atualiza somente os campos informados e normaliza o nome", async () => {
     const created = AuthRepository.register(userInsert);
-    const updated = AuthRepository.updateProfile(created.id, { firstName: "  Ana  " });
-    expect(updated).toMatchObject({ ...userInsert, firstName: "Ana" });
+    useAuthStore.getState().setUser({ user: created, isAuthenticated: true });
+    const updated = AuthRepository.updateProfile({ firstName: "  Ana  " });
+    expect(updated).toMatchObject({ id: created.id, firstName: "Ana", username: userInsert.username });
     expect(await AuthRepository.findById(created.id)).toMatchObject({ firstName: "Ana" });
   });
 
   test("não atualiza perfil inexistente nem persiste dados inválidos", () => {
     const created = AuthRepository.register(userInsert);
-    expect(() => AuthRepository.updateProfile(999, { firstName: "Ana" })).toThrow(NotFoundException);
-    expect(() => AuthRepository.updateProfile(created.id, { firstName: "" })).toThrow(z.ZodError);
+    expect(() => AuthRepository.updateProfile({ firstName: "Ana" })).toThrow(ForbiddenException);
+    useAuthStore.getState().setUser({ user: created, isAuthenticated: true });
+    expect(() => AuthRepository.updateProfile({ firstName: "" })).toThrow(z.ZodError);
     expect(testDb.select().from(users).where(eq(users.id, created.id)).get()?.firstName).toBe(userInsert.firstName);
+    testDb.delete(users).where(eq(users.id, created.id)).run();
+    expect(() => AuthRepository.updateProfile({ firstName: "Ana" })).toThrow(NotFoundException);
   });
 
   test("excluir uma conta remove suas notas e fotos sem excluir a outra conta", async () => {
@@ -62,7 +72,8 @@ describe("AuthRepository com SQLite", () => {
     testDb.insert(notes).values({ userId: owner.id, noteType: "note", content: "privado" }).run();
     testDb.insert(notes).values({ userId: other.id, noteType: "note", content: "preservar" }).run();
 
-    expect(await AuthRepository.deleteAccount(owner.id)).toHaveLength(1);
+    useAuthStore.getState().setUser({ user: owner, isAuthenticated: true });
+    expect(await AuthRepository.deleteAccount()).toHaveLength(1);
     expect(await AuthRepository.findById(owner.id)).toBeUndefined();
     expect(testDb.select().from(profileImages).all()).toEqual([]);
     expect(testDb.select().from(notes).all()).toMatchObject([{ userId: other.id, content: "preservar" }]);

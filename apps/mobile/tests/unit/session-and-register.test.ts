@@ -2,11 +2,19 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { useAuthStore } from "../../src/stores/auth-store";
 import { useRegisterStore } from "../../src/stores/register-store";
 import { storageValues } from "../helpers/storage";
-import { user } from "../helpers/fixtures";
+import { user, userInsert } from "../helpers/fixtures";
+import { resetDatabase, testDb } from "../helpers/database";
+import { sessions, users } from "../../src/lib/db/schema";
+import { AuthRepository } from "../../src/repositories/auth-repository";
 import { queryClient } from "../../src/lib/query-client";
-import { noteKeys } from "../../src/queries/notes/queries";
+import { noteKeys } from "../../src/queries/notes/keys";
 
 beforeEach(() => {
+  resetDatabase();
+  testDb.insert(users).values([
+    { ...userInsert, id: user.id },
+    { ...userInsert, id: user.id + 1, username: "outra_conta" },
+  ]).run();
   storageValues.clear();
   useAuthStore.getState().logout();
   useRegisterStore.getState().reset();
@@ -19,13 +27,12 @@ afterEach(() => {
 });
 
 describe("sessão local", () => {
-  test("autentica, persiste e restaura a sessão sem substituir suas ações", async () => {
+  test("autentica, persiste e restaura a sessão sem substituir suas ações", () => {
     useAuthStore.getState().setUser({ user, isAuthenticated: true });
-    const saved = storageValues.get("auth-session");
-    if (!saved) throw new Error("A sessão deveria ser persistida");
-    useAuthStore.getState().logout();
-    storageValues.set("auth-session", saved);
-    await useAuthStore.persist.rehydrate();
+    expect(testDb.select().from(sessions).all()).toEqual([{ id: 1, userId: user.id }]);
+    AuthRepository.user = null;
+    useAuthStore.setState({ user: null, isAuthenticated: false, isReady: false });
+    useAuthStore.getState().restoreSession();
     expect(useAuthStore.getState()).toMatchObject({ user: { id: user.id, username: user.username }, isAuthenticated: true });
     expect(typeof useAuthStore.getState().logout).toBe("function");
   });
@@ -45,11 +52,9 @@ describe("sessão local", () => {
     useAuthStore.getState().setUser({ user, isAuthenticated: true });
     useAuthStore.getState().logout();
     expect(useAuthStore.getState()).toMatchObject({ user: null, isAuthenticated: false });
-    const saved = storageValues.get("auth-session");
-    if (!saved) throw new Error("O logout deveria ser persistido");
-    expect(JSON.parse(saved)).toMatchObject({
-      state: { user: null, isAuthenticated: false },
-    });
+    expect(testDb.select().from(sessions).all()).toEqual([]);
+    expect(AuthRepository.user).toBeNull();
+    expect(storageValues.has("auth-session")).toBe(false);
   });
 
   test("logout remove os dados privados do cache do React Query", () => {

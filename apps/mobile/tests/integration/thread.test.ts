@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { Database } from "bun:sqlite";
 import { eq } from "drizzle-orm";
 import { InfiniteQueryObserver, MutationObserver, QueryObserver, type QueryClient } from "@tanstack/react-query";
 import {
@@ -9,7 +10,8 @@ import { ValidationException } from "../../src/lib/exceptions/validation/index.e
 import { NoteRepository } from "../../src/repositories/note-repository";
 import { useAuthStore } from "../../src/stores/auth-store";
 import { createQueryClient } from "../../src/lib/query-client";
-import { noteMutations, noteQueries } from "../../src/queries/notes/queries";
+import { noteMutations } from "../../src/queries/notes/mutations";
+import { noteQueries } from "../../src/queries/notes/queries";
 import { useReplyNoteCacheStore } from "../../src/stores/reply-note-cache-store";
 import { useToastStore } from "../../src/stores/toast-store";
 import { resetDatabase, sqlite, testDb } from "../helpers/database";
@@ -38,23 +40,23 @@ afterEach(() => {
   useAuthStore.getState().logout();
 });
 
-function createRoot(content = "Nota original", userId = ownerId) {
-  return NoteRepository.create({ userId, noteType: "note", content });
+function createRoot(content = "Nota original") {
+  return NoteRepository.create({ noteType: "note", content });
 }
 
-function saveReply(noteId: string) {
-  return new MutationObserver(client, noteMutations.replyDraft(client, ownerId, noteId)).mutate();
+async function saveReply(noteId: string) {
+  return new MutationObserver(client, noteMutations.replyDraft(noteId)).mutate();
 }
 
 async function observeNote(noteId: number) {
-  const observer = new QueryObserver(client, noteQueries.detail(ownerId, noteId));
+  const observer = new QueryObserver(client, noteQueries.findOne(noteId));
   subscriptions.push(observer.subscribe(() => {}));
   await observer.refetch();
   return observer;
 }
 
 async function observeFeed() {
-  const observer = new InfiniteQueryObserver(client, noteQueries.feed(ownerId));
+  const observer = new InfiniteQueryObserver(client, noteQueries.findAll());
   subscriptions.push(observer.subscribe(() => {}));
   await observer.refetch();
   return observer;
@@ -65,18 +67,39 @@ describe("vínculos e estado da thread", () => {
     const root = createRoot();
     const unrelated = createRoot("Outra thread");
     const data: NoteInsert = {
-      userId: ownerId, content: "Minha resposta",
+      content: "Minha resposta",
       noteImages: ["file:///resposta.jpg"],
     };
-    const { reply } = NoteRepository.createReply(root.id, data);
+    const [{ reply }] = NoteRepository.reply(root.id, data).thread;
+    const [link] = testDb.select().from(noteReplies).all();
+
+    expect(link).toMatchObject({ noteId: root.id, replyId: reply.id });
+    expect(link.id).not.toBe(reply.id);
 
     expect((await NoteRepository.findOne(root.id))?.thread).toMatchObject([{
-      id: reply.id,
-      noteId: root.id,
-      reply: { id: reply.id, content: "Minha resposta", noteImages: [{ imageUrl: "file:///resposta.jpg" }] },
+      reply: {
+        id: reply.id,
+        content: "Minha resposta", noteImages: [{ imageUrl: "file:///resposta.jpg" }],
+      },
     }]);
     expect((await NoteRepository.findOne(unrelated.id))?.thread).toEqual([]);
     expect((await NoteRepository.findOne(reply.id))?.thread).toEqual([]);
+  });
+
+  test("thread usa noteId para o vínculo e replyId para filtrar respostas apagadas ou de outra conta", () => {
+    const root = createRoot();
+    const unrelated = createRoot("Outra thread");
+    const [visible] = NoteRepository.reply(root.id, { content: "Visível" }).thread;
+    const [, { reply: deleted }] = NoteRepository.reply(root.id, { content: "Apagada" }).thread;
+    const foreign = testDb.insert(notes).values({
+      userId: otherId, noteType: "reply", content: "Privada",
+    }).returning().get();
+    testDb.insert(noteReplies).values({ noteId: root.id, replyId: foreign.id }).run();
+    testDb.update(notes).set({ deletedAt: new Date() }).where(eq(notes.id, deleted.id)).run();
+    NoteRepository.reply(unrelated.id, { content: "Outra resposta" });
+
+    expect(NoteRepository.findOne(root.id)?.thread).toEqual([visible]);
+    expect(NoteRepository.findAll().find(({ id }) => id === root.id)?.thread).toEqual([visible]);
   });
 
   test("salvar pelo composer atualiza a thread aberta e o feed sem adicionar uma resposta solta", async () => {
@@ -89,7 +112,6 @@ describe("vínculos e estado da thread", () => {
 
     expect(feed.getCurrentResult().data?.map(note => note.id)).toEqual([root.id]);
     expect(detail.getCurrentResult().data?.thread).toMatchObject([{
-      noteId: root.id,
       reply: { content: "Continuação", noteImages: [{ imageUrl: "file:///nova.jpg" }] },
     }]);
     expect(detail.getCurrentResult().data).toEqual(feed.getCurrentResult().data?.[0]);
@@ -103,7 +125,7 @@ describe("vínculos e estado da thread", () => {
 
   test("busca ativa e nota aberta são atualizadas após responder", async () => {
     const root = createRoot();
-    const search = new QueryObserver(client, noteQueries.search(ownerId, "original"));
+    const search = new InfiniteQueryObserver(client, noteQueries.search("original"));
     subscriptions.push(search.subscribe(() => {}));
     await search.refetch();
     const detail = await observeNote(root.id);
@@ -128,28 +150,58 @@ describe("vínculos e estado da thread", () => {
   });
 
   test("não permite vincular uma resposta à nota de outra conta", async () => {
-    const privateNote = createRoot("Privado", otherId);
+    const privateNote = testDb.insert(notes).values({
+      userId: otherId, content: "Privado", noteType: "note",
+    }).returning().get();
     useReplyNoteCacheStore.getState().update({ content: "Não deve salvar" });
     await expect(saveReply(String(privateNote.id))).rejects.toThrow();
-    expect((await NoteRepository.findOne(privateNote.id))?.thread).toEqual([]);
+    expect(await NoteRepository.findOne(privateNote.id)).toBeUndefined();
   });
 
   test("uma nota recebe várias mensagens em ordem, sem árvore ou parentNoteId", async () => {
     const root = createRoot();
-    const first = NoteRepository.createReply(root.id, { userId: ownerId, content: "Primeira mensagem" });
-    const second = NoteRepository.createReply(root.id, { userId: ownerId, content: "Segunda mensagem" });
+    const [{ reply: first }] = NoteRepository.reply(root.id, { content: "Primeira mensagem" }).thread;
+    const second = NoteRepository.reply(root.id, { content: "Segunda mensagem" });
 
-    expect(second.note.thread.map(item => item.reply.content)).toEqual(["Primeira mensagem", "Segunda mensagem"]);
-    expect(second.note.thread.map(item => item.noteId)).toEqual([root.id, root.id]);
-    expect(second.note.thread.every(item => item.reply.thread.length === 0)).toBe(true);
+    expect(second.thread.map(({ reply }) => reply.content)).toEqual(["Primeira mensagem", "Segunda mensagem"]);
+    expect(second.thread.every(item => !("noteId" in item))).toBe(true);
+    expect(second.thread.every(({ reply }) => !("thread" in reply))).toBe(true);
     const columns = sqlite.query<{ name: string }, []>("PRAGMA table_info(note_replies)").all();
-    expect(columns.map(column => column.name)).toEqual(["id", "noteId"]);
-    expect(() => NoteRepository.createReply(first.reply.id, {
-      userId: ownerId, content: "Não pode responder à resposta",
+    expect(columns.map(column => column.name)).toEqual(["id", "noteId", "replyId"]);
+    expect(() => NoteRepository.reply(first.id, {
+      content: "Não pode responder à resposta",
     })).toThrow(ValidationException);
     expect(testDb.select().from(noteReplies).all()).toHaveLength(2);
-    expect((await NoteRepository.findMany(ownerId, { limit: 20, offset: 0 })).map(note => note.id)).toEqual([root.id]);
-    expect(NoteRepository.search("mensagem", { userId: ownerId })).toEqual([]);
+    expect(NoteRepository.findAll({ limit: 20, offset: 0 }).map(note => note.id)).toEqual([root.id]);
+    expect(NoteRepository.search("mensagem")).toEqual([]);
+  });
+
+  test("a migração preserva vínculos existentes e passa a gerar o ID do vínculo separadamente", async () => {
+    const migration = await Bun.file(`${import.meta.dir}/../../drizzle/0030_separate_reply_link_id.sql`).text();
+    const database = new Database(":memory:");
+    try {
+      database.exec(`
+        PRAGMA foreign_keys = ON;
+        CREATE TABLE notes (id INTEGER PRIMARY KEY);
+        CREATE TABLE note_replies (
+          id INTEGER PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE,
+          noteId INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE
+        );
+        INSERT INTO notes VALUES (10), (20), (40);
+        INSERT INTO note_replies VALUES (20, 10);
+      `);
+
+      database.transaction(() => database.exec(migration))();
+      expect(database.query("SELECT * FROM note_replies").all())
+        .toEqual([{ id: 20, noteId: 10, replyId: 20 }]);
+      database.exec("INSERT INTO note_replies (noteId, replyId) VALUES (10, 40)");
+      expect(database.query("SELECT * FROM note_replies WHERE replyId = 40").get())
+        .toEqual({ id: 21, noteId: 10, replyId: 40 });
+      expect(() => database.exec("INSERT INTO note_replies (noteId, replyId) VALUES (10, 40)")).toThrow();
+      expect(database.query("PRAGMA foreign_key_check").all()).toEqual([]);
+    } finally {
+      database.close();
+    }
   });
 
   test("cada resposta mantém humor, emoções, pensamentos, reações, comportamentos e imagens próprios", async () => {
@@ -171,38 +223,36 @@ describe("vínculos e estado da thread", () => {
     await saveReply(String(root.id));
     const saved = detail.getCurrentResult().data;
     if (!saved) throw new Error("A nota respondida deveria continuar aberta");
-    const [first] = saved.thread;
+    const [{ reply: first }] = saved.thread;
     expect(feed.getCurrentResult().data?.[0]).toEqual(saved);
-    expect(first.reply).toMatchObject({
+    expect(first).toMatchObject({
       moodId: mood.id,
-      noteEmotions: [{ emotionId: emotion.id }],
-      noteThoughts: [{ thoughtsId: thought.id }],
-      noteReactions: [{ reactionId: reaction.id }],
-      noteBehaviors: [{ behaviorId: behavior.id }],
+      noteEmotions: [{ emotion: { id: emotion.id } }],
+      noteThoughts: [{ thought: { id: thought.id } }],
+      noteReactions: [{ reaction: { id: reaction.id } }],
+      noteBehaviors: [{ behavior: { id: behavior.id } }],
     });
-    NoteRepository.createReply(root.id, { userId: ownerId, content: "Só texto" });
+    NoteRepository.reply(root.id, { content: "Só texto" });
 
     const persisted = await NoteRepository.findOne(root.id);
     expect(persisted).toMatchObject({
       content: "Nota original", mood: null, noteImages: [], noteEmotions: [], noteThoughts: [],
       noteReactions: [], noteBehaviors: [],
       thread: [
-        {
-          noteId: root.id, id: first.reply.id,
-          reply: {
-            mood: { id: mood.id, name: "Bem" },
-            noteEmotions: [{ noteId: first.reply.id, emotion: { id: emotion.id } }],
-            noteThoughts: [{ noteId: first.reply.id, thought: { id: thought.id } }],
-            noteReactions: [{ noteId: first.reply.id, reaction: { id: reaction.id } }],
-            noteBehaviors: [{ noteId: first.reply.id, behavior: { id: behavior.id } }],
-            noteImages: [{ imageUrl: "file:///primeira.jpg" }, { imageUrl: "file:///segunda.jpg" }],
-          },
-        },
+        { reply: {
+          id: first.id,
+          mood: { id: mood.id, name: "Bem" },
+          noteEmotions: [{ emotion: { id: emotion.id } }],
+          noteThoughts: [{ thought: { id: thought.id } }],
+          noteReactions: [{ reaction: { id: reaction.id } }],
+          noteBehaviors: [{ behavior: { id: behavior.id } }],
+          noteImages: [{ imageUrl: "file:///primeira.jpg" }, { imageUrl: "file:///segunda.jpg" }],
+        } },
         { reply: { content: "Só texto", mood: null, noteImages: [], noteEmotions: [], noteThoughts: [] } },
       ],
     });
-    expect(persisted).toEqual(NoteRepository.search("original", { userId: ownerId })[0]);
-    expect(persisted).toEqual((await NoteRepository.findMany(ownerId, { limit: 20, offset: 0 }))[0]);
+    expect(persisted).toEqual(NoteRepository.search("original")[0]);
+    expect(persisted).toEqual(NoteRepository.findAll({ limit: 20, offset: 0 })[0]);
   });
 
   test("uma relação inválida reverte a resposta inteira e preserva o rascunho", async () => {
@@ -229,7 +279,7 @@ describe("vínculos e estado da thread", () => {
       useReplyNoteCacheStore.getState().update({ content });
       await saveReply(String(root.id));
     }
-    expect(detail.getCurrentResult().data?.thread.map(item => item.reply.content)).toEqual(["Primeira", "Segunda", "Terceira"]);
+    expect(detail.getCurrentResult().data?.thread.map(({ reply }) => reply.content)).toEqual(["Primeira", "Segunda", "Terceira"]);
     expect(detail.getCurrentResult().data).toEqual(feed.getCurrentResult().data?.[0]);
     expect(feed.getCurrentResult().data).toHaveLength(1);
   });
@@ -260,45 +310,51 @@ describe("vínculos e estado da thread", () => {
 
   test("editar os recursos de uma resposta não altera a nota original nem as outras mensagens", async () => {
     const root = createRoot();
-    const first = NoteRepository.createReply(root.id, { userId: ownerId, content: "Primeira", noteImages: ["file:///antiga.jpg"] });
-    const second = NoteRepository.createReply(root.id, { userId: ownerId, content: "Segunda" });
-    NoteRepository.update(first.reply.id, { content: "Editada", noteImages: ["file:///nova.jpg"] });
+    const [{ reply: first }] = NoteRepository.reply(root.id, { content: "Primeira", noteImages: ["file:///antiga.jpg"] }).thread;
+    const [, { reply: second }] = NoteRepository.reply(root.id, { content: "Segunda" }).thread;
+    NoteRepository.update(first.id, { content: "Editada", noteImages: ["file:///nova.jpg"] });
 
     const persisted = await NoteRepository.findOne(root.id);
     expect(persisted).toMatchObject({
       content: "Nota original", noteImages: [],
       thread: [
-        { reply: { id: first.reply.id, content: "Editada", noteImages: [{ imageUrl: "file:///nova.jpg" }] } },
-        { reply: { id: second.reply.id, content: "Segunda", noteImages: [] } },
+        { reply: { id: first.id, content: "Editada", noteImages: [{ imageUrl: "file:///nova.jpg" }] } },
+        { reply: { id: second.id, content: "Segunda", noteImages: [] } },
       ],
     });
   });
 
-  test("excluir uma mensagem preserva a nota original e as outras respostas", async () => {
+  test("excluir uma mensagem oculta só essa resposta e preserva sua imagem", () => {
     const root = createRoot();
-    const first = NoteRepository.createReply(root.id, { userId: ownerId, content: "Apagar", noteImages: ["file:///apagar.jpg"] });
-    const second = NoteRepository.createReply(root.id, { userId: ownerId, content: "Preservar" });
-    await NoteRepository.delete(first.reply.id);
-    expect((await NoteRepository.findOne(root.id))?.thread.map(item => item.reply.id)).toEqual([second.reply.id]);
-    expect(testDb.select().from(noteImages).all()).toEqual([]);
+    const [{ reply: first }] = NoteRepository.reply(root.id, { content: "Apagar", noteImages: ["file:///apagar.jpg"] }).thread;
+    const [, { reply: second }] = NoteRepository.reply(root.id, { content: "Preservar" }).thread;
+    NoteRepository.delete(first.id);
+    expect(NoteRepository.findOne(root.id)?.thread.map(({ reply }) => reply.id)).toEqual([second.id]);
+    expect(NoteRepository.findOne(first.id)).toBeUndefined();
+    expect(testDb.select().from(noteImages).all()).toMatchObject([{ noteId: first.id }]);
+    NoteRepository.restore(first.id);
+    expect(NoteRepository.findOne(root.id)?.thread.map(({ reply }) => reply.id)).toEqual([first.id, second.id]);
   });
 
-  test("excluir a nota original remove respostas e recursos sem deixar registros órfãos", async () => {
+  test("desfazer na nota original não restaura respostas excluídas separadamente", () => {
     const root = createRoot();
     const unrelated = createRoot("Preservar");
-    NoteRepository.createReply(root.id, { userId: ownerId, content: "Primeira", noteImages: ["file:///foto.jpg"] });
-    NoteRepository.createReply(root.id, { userId: ownerId, content: "Segunda" });
-    await NoteRepository.delete(root.id);
+    const [{ reply: first }] = NoteRepository.reply(root.id, { content: "Primeira", noteImages: ["file:///foto.jpg"] }).thread;
+    const [, { reply: second }] = NoteRepository.reply(root.id, { content: "Segunda" }).thread;
+    NoteRepository.delete(second.id);
+    NoteRepository.delete(root.id);
 
-    expect(testDb.select().from(notes).all().map(note => note.id)).toEqual([unrelated.id]);
-    for (const table of [noteReplies, noteImages, noteEmotions, noteThoughts, noteReactions, noteBehaviors]) {
-      expect(testDb.select().from(table).all()).toEqual([]);
-    }
-    expect(sqlite.query("PRAGMA foreign_key_check").all()).toEqual([]);
+    expect(NoteRepository.findAll()).toEqual([unrelated]);
+    expect(NoteRepository.findOne(first.id)).toBeUndefined();
+    expect(testDb.select().from(noteReplies).all()).toHaveLength(2);
+    expect(testDb.select().from(noteImages).all()).toMatchObject([{ noteId: first.id }]);
+    NoteRepository.restore(root.id);
+    expect(NoteRepository.findOne(root.id)?.thread.map(({ reply }) => reply.id)).toEqual([first.id]);
+    expect(NoteRepository.findOne(second.id)).toBeUndefined();
   });
 
   test("não permite resposta solta pelo caminho de criação de notas", () => {
-    expect(() => NoteRepository.create({ userId: ownerId, noteType: "reply", content: "Solta" }))
+    expect(() => NoteRepository.create({ noteType: "reply", content: "Solta" }))
       .toThrow(ValidationException);
     expect(testDb.select().from(notes).all()).toEqual([]);
   });

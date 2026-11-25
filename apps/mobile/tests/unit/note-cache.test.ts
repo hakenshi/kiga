@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
 import { storageValues as values } from "../helpers/storage";
 import { selectDraftImageCount, selectDraftWordCount } from "../../src/stores/note-draft";
+import { resetDatabase, testDb } from "../helpers/database";
+import { users } from "../../src/lib/db/schema";
 
 const { useAuthStore } = await import("../../src/stores/auth-store");
 const { useNewNoteCacheStore } = await import("../../src/stores/new-note-cache-store");
@@ -28,6 +30,11 @@ const user: User = {
 };
 
 beforeEach(() => {
+  resetDatabase();
+  testDb.insert(users).values([
+    { ...user, password: "hash", pin: "1234" },
+    { ...user, id: 8, username: "outra_conta", password: "hash", pin: "1234" },
+  ]).run();
   values.clear();
   useAuthStore.getState().setUser({ user, isAuthenticated: true });
   for (const [, store] of caches) store.getState().clear();
@@ -50,7 +57,8 @@ describe.each(caches)("%s", (key, store) => {
     store.getState().update({ content: "texto", moodId: 3 });
     store.getState().update({ content: "texto atualizado" });
 
-    expect(store.getState().note).toMatchObject({ content: "texto atualizado", moodId: 3, userId: user.id });
+    expect(store.getState().note).toMatchObject({ content: "texto atualizado", moodId: 3 });
+    expect(store.getState().userId).toBe(user.id);
     expect(store.getState().expiresAt).toBeGreaterThanOrEqual(before + 15 * 60_000);
     expect(other.getState().expiresAt).toBe(otherDeadline);
   });
@@ -119,10 +127,25 @@ describe.each(caches)("%s", (key, store) => {
     expect(store.getState().note.noteImages).toEqual(["file:///foto.jpg.backup", "file:///recortada.jpg"]);
   });
 
+  test("editar o relato substitui um único texto sem modificar a seleção de comportamentos", async () => {
+    store.getState().toggleResource("noteBehaviors", 10);
+    store.getState().update({ behaviorReport: "Primeiro texto" });
+    store.getState().update({ behaviorReport: "Texto atualizado" });
+    expect(store.getState().note.behaviorReport).toBe("Texto atualizado");
+    expect(store.getState().note.noteBehaviors).toEqual([10]);
+
+    await store.persist.rehydrate();
+    expect(store.getState().note.behaviorReport).toBe("Texto atualizado");
+    expect(store.getState().note.noteBehaviors).toEqual([10]);
+    store.getState().update({ behaviorReport: "" });
+    expect(store.getState().note.behaviorReport).toBe("");
+    expect(store.getState().note.noteBehaviors).toEqual([10]);
+  });
+
   test("não reidrata dados que expiraram com o app fechado", async () => {
     expect(store.persist.getOptions().name).toBe(key);
     values.set(key, JSON.stringify({
-      state: { note: { content: "expirado", userId: user.id }, expiresAt: Date.now() - 1 },
+      state: { note: { content: "expirado" }, noteId: null, userId: user.id, expiresAt: Date.now() - 1 },
       version: 0,
     }));
 
@@ -143,7 +166,7 @@ describe.each(caches)("%s", (key, store) => {
   test("rehidrata dados válidos, preserva ações e descarta dados malformados", async () => {
     const expiresAt = Date.now() + 60_000;
     values.set(key, JSON.stringify({
-      state: { note: { content: "Recuperado", userId: user.id }, expiresAt }, version: 0,
+      state: { note: { content: "Recuperado" }, noteId: null, userId: user.id, expiresAt }, version: 0,
     }));
     await store.persist.rehydrate();
     expect(store.getState().note.content).toBe("Recuperado");
@@ -151,7 +174,7 @@ describe.each(caches)("%s", (key, store) => {
     expect(typeof store.getState().update).toBe("function");
     store.getState().clear();
     values.set(key, JSON.stringify({
-      state: { note: { content: 123 }, expiresAt }, version: 0,
+      state: { note: { content: 123 }, noteId: null, userId: user.id, expiresAt }, version: 0,
     }));
     await store.persist.rehydrate();
     expect(store.getState().note.content).toBe("");
@@ -205,7 +228,7 @@ test("cada store persiste em uma chave própria e recupera datas", async () => {
   expect(new Set(keys).size).toBe(4);
   const date = new Date(2026, 0, 10, 12);
   values.set("newNoteDraft", JSON.stringify({
-    state: { note: { content: "salvo", userId: user.id, date }, expiresAt: Date.now() + 60_000 },
+    state: { note: { content: "salvo", date }, userId: user.id, expiresAt: Date.now() + 60_000 },
     version: 0,
   }));
 
@@ -221,6 +244,7 @@ test("carregar a mesma edição preserva mudanças ainda não salvas", () => {
     id: 42,
     userId: user.id,
     content: "original",
+    behaviorReport: "",
     noteType: "note",
     moodId: null,
     liked: false,
@@ -231,14 +255,11 @@ test("carregar a mesma edição preserva mudanças ainda não salvas", () => {
     deletedAt: null,
     noteBehaviors: [],
     noteEmotions: [],
-    noteImages: [{ id: 1, noteId: 42, imageUrl: "file:///original.jpg" }],
+    noteImages: [{ id: 1, imageUrl: "file:///original.jpg" }],
     noteReactions: [],
     noteThoughts: [],
     mood: null,
-    isRepost: false,
-    isPureRepost: false,
     thread: [],
-    reposts: [],
   };
 
   useEditNoteCacheStore.getState().load(note);
@@ -246,10 +267,11 @@ test("carregar a mesma edição preserva mudanças ainda não salvas", () => {
   useEditNoteCacheStore.getState().load(note);
 
   expect(useEditNoteCacheStore.getState().note).toMatchObject({
-    id: 42,
     content: "editado",
     noteImages: ["file:///original.jpg"],
   });
+  expect(useEditNoteCacheStore.getState().noteId).toBe(42);
   useEditNoteCacheStore.getState().load({ ...note, id: 43, content: "outra nota" });
-  expect(useEditNoteCacheStore.getState().note).toMatchObject({ id: 43, content: "outra nota" });
+  expect(useEditNoteCacheStore.getState().note).toMatchObject({ content: "outra nota" });
+  expect(useEditNoteCacheStore.getState().noteId).toBe(43);
 });

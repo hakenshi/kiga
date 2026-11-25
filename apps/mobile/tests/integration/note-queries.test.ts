@@ -1,13 +1,13 @@
-import { afterEach, beforeEach, describe, expect, jest, mock, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from "bun:test";
 import {
   InfiniteQueryObserver, MutationObserver, onlineManager, QueryObserver, type QueryClient,
 } from "@tanstack/react-query";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { createQueryClient } from "../../src/lib/query-client";
-import {
-  flattenNotePages, getComposerContext, getNoteBody, loadEditNote,
-  noteKeys, noteMutations, noteQueries, visibleNotes,
-} from "../../src/queries/notes/queries";
+import { noteKeys } from "../../src/queries/notes/keys";
+import { noteMutations } from "../../src/queries/notes/mutations";
+import { noteQueries } from "../../src/queries/notes/queries";
 import { NoteRepository } from "../../src/repositories/note-repository";
 import { useAuthStore } from "../../src/stores/auth-store";
 import { useEditNoteCacheStore } from "../../src/stores/edit-note-cache-store";
@@ -15,7 +15,8 @@ import { useNewNoteCacheStore } from "../../src/stores/new-note-cache-store";
 import { useReplyNoteCacheStore } from "../../src/stores/reply-note-cache-store";
 import { useRepostNoteCacheStore } from "../../src/stores/repost-note-cache-store";
 import { useToastStore } from "../../src/stores/toast-store";
-import { resetDatabase } from "../helpers/database";
+import { resetDatabase, testDb } from "../helpers/database";
+import { behaviors, moods, notes } from "../../src/lib/db/schema";
 import { makeNote } from "../helpers/fixtures";
 import { seedUsers } from "../helpers/seed";
 
@@ -43,27 +44,16 @@ afterEach(() => {
   useAuthStore.getState().logout();
   onlineManager.setOnline(true);
   mock.restore();
-  jest.useRealTimers();
 });
 
 function createNote(content = "Registro local") {
-  return NoteRepository.create({ userId: user.id, noteType: "note", content });
-}
-
-async function flushMicrotasks() {
-  for (let i = 0; i < 8; i++) await Promise.resolve();
-}
-
-function deletedIds() {
-  return client.getMutationCache().findAll({
-    mutationKey: noteKeys.remove(user.id), status: "pending",
-  }).map(mutation => z.number().parse(mutation.state.variables));
+  return NoteRepository.create({ noteType: "note", content });
 }
 
 describe("queries locais e chaves de cache", () => {
   test("detalhe sem cache já contém a nota na criação do observer", () => {
     const note = createNote();
-    const options = noteQueries.detail(user.id, note.id);
+    const options = noteQueries.findOne(note.id);
     expect(client.getQueryData(options.queryKey)).toBeUndefined();
     const observer = new QueryObserver(client, options);
     expect(observer.getCurrentResult().data).toEqual(note);
@@ -73,14 +63,14 @@ describe("queries locais e chaves de cache", () => {
 
   test("feed sem cache já começa preenchido, sem estado vazio intermediário", () => {
     const note = createNote();
-    const observer = new InfiniteQueryObserver(client, noteQueries.feed(user.id));
+    const observer = new InfiniteQueryObserver(client, noteQueries.findAll());
     expect(observer.getCurrentResult().data).toEqual([note]);
     expect(observer.getCurrentResult().isPending).toBe(false);
   });
 
   test("busca sem cache já fornece o resultado no primeiro snapshot", () => {
     const note = createNote("Encontrar esta nota");
-    const observer = new QueryObserver(client, noteQueries.search(user.id, "Encontrar"));
+    const observer = new InfiniteQueryObserver(client, noteQueries.search("Encontrar"));
     expect(observer.getCurrentResult().data).toEqual([note]);
     expect(observer.getCurrentResult().isPending).toBe(false);
   });
@@ -88,29 +78,29 @@ describe("queries locais e chaves de cache", () => {
   test("falha na leitura inicial é tratada pelo fluxo de erro da query", async () => {
     const error = new Error("Falha SQLite");
     spyOn(NoteRepository, "findOne").mockImplementation(() => { throw error; });
-    await expect(client.fetchQuery(noteQueries.detail(user.id, 1))).rejects.toThrow(error);
+    await expect(client.fetchQuery(noteQueries.findOne(1))).rejects.toThrow(error);
     expect(useToastStore.getState().currentToast?.type).toBe("error");
   });
 
   test("consulta e grava SQLite mesmo quando o React Query está offline", async () => {
     onlineManager.setOnline(false);
-    const mutation = new MutationObserver(client, noteMutations.create(client, user.id));
-    const created = await mutation.mutate({ userId: user.id, noteType: "note", content: "Sem rede" });
-    expect(await client.fetchQuery(noteQueries.detail(user.id, created.id))).toMatchObject({ content: "Sem rede" });
+    const mutation = new MutationObserver(client, noteMutations.create());
+    const created = await mutation.mutate({ noteType: "note", content: "Sem rede" });
+    expect(await client.fetchQuery(noteQueries.findOne(created.id))).toMatchObject({ content: "Sem rede" });
   });
 
   test("reutiliza o cache de detalhe sem consultar o repository novamente", async () => {
     const note = createNote();
     const find = spyOn(NoteRepository, "findOne");
-    await client.fetchQuery(noteQueries.detail(user.id, note.id));
-    await client.fetchQuery(noteQueries.detail(user.id, note.id));
+    await client.fetchQuery(noteQueries.findOne(note.id));
+    await client.fetchQuery(noteQueries.findOne(note.id));
     expect(find).toHaveBeenCalledTimes(1);
   });
 
   test("deduplica consultas simultâneas do mesmo detalhe", async () => {
     const pending = Promise.withResolvers<Note | null>();
     const find = mock(() => pending.promise);
-    const options = { ...noteQueries.detail(user.id, 42), initialData: undefined, queryFn: find };
+    const options = { ...noteQueries.findOne(42), initialData: undefined, queryFn: find };
     const first = client.fetchQuery(options);
     const second = client.fetchQuery(options);
     expect(find).toHaveBeenCalledTimes(1);
@@ -120,8 +110,8 @@ describe("queries locais e chaves de cache", () => {
 
   test("isola usuários, detalhes, feed e buscas nas chaves", () => {
     const keys = [
-      noteKeys.feed(user.id), noteKeys.feed(other.id),
-      noteKeys.detail(user.id, 1), noteKeys.detail(user.id, 2),
+      noteKeys.findAll(user.id), noteKeys.findAll(other.id),
+      noteKeys.findOne(user.id, 1), noteKeys.findOne(user.id, 2),
       noteKeys.search(user.id, "primeira"), noteKeys.search(user.id, "segunda"),
     ];
     expect(new Set(keys.map(key => JSON.stringify(key))).size).toBe(keys.length);
@@ -130,32 +120,74 @@ describe("queries locais e chaves de cache", () => {
 
   test("não entrega o detalhe de uma nota de outra conta", async () => {
     const note = createNote();
-    expect(await client.fetchQuery(noteQueries.detail(other.id, note.id))).toBeNull();
-    expect(await client.fetchQuery(noteQueries.detail(user.id, 9999))).toBeNull();
+    useAuthStore.getState().setUser({ user: other, isAuthenticated: true });
+    expect(await client.fetchQuery(noteQueries.findOne(note.id))).toBeNull();
+    expect(await client.fetchQuery(noteQueries.findOne(9999))).toBeNull();
   });
 
   test.each(["", "inválido", "0", "-1", "1.5"])("não habilita detalhe para a rota inválida %j", (id) => {
-    expect(noteQueries.detail(user.id, id).enabled).toBe(false);
+    expect(noteQueries.findOne(id).enabled).toBe(false);
   });
 
   test("uma busca vazia de resultados não reutiliza notas de outra busca", async () => {
     const note = createNote("Texto encontrado");
-    expect(await client.fetchQuery(noteQueries.search(user.id, "encontrado"))).toEqual([note]);
-    expect(await client.fetchQuery(noteQueries.search(user.id, "inexistente"))).toEqual([]);
-    expect(await client.fetchQuery(noteQueries.search(user.id, "  encontrado  "))).toEqual([note]);
+    expect((await client.fetchInfiniteQuery(noteQueries.search("encontrado"))).pages).toEqual([[note]]);
+    expect((await client.fetchInfiniteQuery(noteQueries.search("inexistente"))).pages).toEqual([[]]);
+    expect((await client.fetchInfiniteQuery(noteQueries.search("  encontrado  "))).pages).toEqual([[note]]);
+  });
+
+  test("listagem, detalhe e busca chamam apenas sua respectiva operação do repository", () => {
+    const note = createNote("Nota para buscar");
+    const list = spyOn(NoteRepository, "findAll");
+    const detail = spyOn(NoteRepository, "findOne");
+    const search = spyOn(NoteRepository, "search");
+
+    new InfiniteQueryObserver(client, noteQueries.findAll());
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(detail).not.toHaveBeenCalled();
+    expect(search).not.toHaveBeenCalled();
+
+    new QueryObserver(client, noteQueries.findOne(note.id));
+    new InfiniteQueryObserver(client, noteQueries.search("   "));
+    expect(detail).toHaveBeenCalledTimes(1);
+    expect(search).not.toHaveBeenCalled();
+
+    new InfiniteQueryObserver(client, noteQueries.search("buscar"));
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(detail).toHaveBeenCalledTimes(1);
+  });
+
+  test("a busca por data mantém a paginação e a busca por texto entrega todos os resultados", async () => {
+    const date = new Date(2026, 0, 10, 12);
+    for (let index = 0; index < 21; index++) {
+      NoteRepository.create({ content: `Registro ${index}`, date });
+    }
+    createNote("Registro fora do intervalo");
+    const dateRange = { start: new Date(2026, 0, 10), end: new Date(2026, 0, 10, 23, 59) };
+    const byDate = new InfiniteQueryObserver(client, noteQueries.search("", dateRange));
+    expect(byDate.getCurrentResult().data).toHaveLength(20);
+    expect(byDate.getCurrentResult().hasNextPage).toBe(true);
+    await byDate.fetchNextPage();
+    expect(byDate.getCurrentResult().data).toHaveLength(21);
+    expect(byDate.getCurrentResult().hasNextPage).toBe(false);
+
+    const byText = new InfiniteQueryObserver(client, noteQueries.search("Registro", dateRange));
+    expect(byText.getCurrentResult().data).toHaveLength(21);
+    expect(byText.getCurrentResult().hasNextPage).toBe(false);
   });
 
   test("erros locais não são repetidos automaticamente e são apresentados ao usuário", async () => {
     const error = new Error("SQLITE_BUSY");
     const find = spyOn(NoteRepository, "findOne").mockImplementation(() => { throw error; });
-    await expect(client.fetchQuery({ ...noteQueries.detail(user.id, 1), initialData: undefined })).rejects.toThrow(error);
+    await expect(client.fetchQuery({ ...noteQueries.findOne(1), initialData: undefined })).rejects.toThrow(error);
     expect(find).toHaveBeenCalledTimes(1);
     expect(useToastStore.getState().currentToast?.type).toBe("error");
   });
 
   test("uma consulta com erro mantém o último dado válido no cache", async () => {
     const note = createNote();
-    const options = noteQueries.detail(user.id, note.id);
+    const options = noteQueries.findOne(note.id);
     await client.fetchQuery(options);
     await client.invalidateQueries({ queryKey: options.queryKey });
     spyOn(NoteRepository, "findOne").mockImplementationOnce(() => { throw new Error("Falha SQLite"); });
@@ -168,14 +200,14 @@ describe("paginação", () => {
   test("carrega páginas de 20 itens e encerra na página incompleta", async () => {
     const first = Array.from({ length: 20 }, (_, id) => makeNote({ id, userId: user.id }));
     const last = [makeNote({ id: 21, userId: user.id })];
-    const find = spyOn(NoteRepository, "findMany").mockReturnValueOnce(first).mockReturnValueOnce(last);
-    const observer = new InfiniteQueryObserver(client, { ...noteQueries.feed(user.id), initialData: undefined });
+    const find = spyOn(NoteRepository, "findAll").mockReturnValueOnce(first).mockReturnValueOnce(last);
+    const observer = new InfiniteQueryObserver(client, { ...noteQueries.findAll(), initialData: undefined });
     subscriptions.push(observer.subscribe(() => {}));
     await observer.refetch();
     expect(observer.getCurrentResult().hasNextPage).toBe(true);
     await observer.fetchNextPage();
-    expect(find).toHaveBeenNthCalledWith(1, user.id, { limit: 20, offset: 0 });
-    expect(find).toHaveBeenNthCalledWith(2, user.id, { limit: 20, offset: 20 });
+    expect(find).toHaveBeenNthCalledWith(1, { limit: 20, offset: 0 });
+    expect(find).toHaveBeenNthCalledWith(2, { limit: 20, offset: 20 });
     expect(observer.getCurrentResult().data).toEqual([...first, ...last]);
     expect(observer.getCurrentResult().hasNextPage).toBe(false);
     await observer.fetchNextPage();
@@ -183,10 +215,10 @@ describe("paginação", () => {
   });
 
   test("uma página vazia encerra um feed que tinha exatamente 20 registros", async () => {
-    spyOn(NoteRepository, "findMany")
+    spyOn(NoteRepository, "findAll")
       .mockReturnValueOnce(Array.from({ length: 20 }, (_, id) => makeNote({ id, userId: user.id })))
       .mockReturnValueOnce([]);
-    const observer = new InfiniteQueryObserver(client, { ...noteQueries.feed(user.id), initialData: undefined });
+    const observer = new InfiniteQueryObserver(client, { ...noteQueries.findAll(), initialData: undefined });
     subscriptions.push(observer.subscribe(() => {}));
     await observer.refetch();
     await observer.fetchNextPage();
@@ -196,8 +228,8 @@ describe("paginação", () => {
 
   test("falha de uma página seguinte preserva as páginas anteriores", async () => {
     const notes = Array.from({ length: 20 }, (_, id) => makeNote({ id, userId: user.id }));
-    spyOn(NoteRepository, "findMany").mockReturnValueOnce(notes).mockImplementationOnce(() => { throw new Error("Falha SQLite"); });
-    const observer = new InfiniteQueryObserver(client, { ...noteQueries.feed(user.id), initialData: undefined });
+    spyOn(NoteRepository, "findAll").mockReturnValueOnce(notes).mockImplementationOnce(() => { throw new Error("Falha SQLite"); });
+    const observer = new InfiniteQueryObserver(client, { ...noteQueries.findAll(), initialData: undefined });
     subscriptions.push(observer.subscribe(() => {}));
     await observer.refetch();
     await observer.fetchNextPage();
@@ -206,64 +238,38 @@ describe("paginação", () => {
     expect(observer.getCurrentResult().isFetchNextPageError).toBe(true);
   });
 
-  test("o seletor mantém a ordem das páginas", () => {
-    const first = makeNote({ id: 1 });
-    const second = makeNote({ id: 2 });
-    expect(flattenNotePages({ pages: [[first], [second]], pageParams: [0, 20] })).toEqual([first, second]);
-  });
 });
 
 describe("mutations e rascunhos dedicados", () => {
-  test("abre a edição pelo React Query e carrega somente o rascunho correspondente", async () => {
+  test("a query da edição entrega a nota já no primeiro snapshot sem alterar rascunhos", () => {
     const note = createNote();
     useNewNoteCacheStore.getState().update({ content: "Manter nova nota" });
-    const find = spyOn(NoteRepository, "findOne");
+    useEditNoteCacheStore.getState().update({ content: "Preservar edição" });
 
-    expect(await loadEditNote(client, user.id, note.id)).toBe(true);
-    expect(useEditNoteCacheStore.getState().note).toMatchObject({ id: note.id, content: note.content });
+    const observer = new QueryObserver(client, noteQueries.findOne(note.id));
+    expect(observer.getCurrentResult().data).toEqual(note);
     expect(useNewNoteCacheStore.getState().note.content).toBe("Manter nova nota");
-    expect(client.getQueryData(noteKeys.detail(user.id, note.id))).toEqual(note);
-
-    expect(await loadEditNote(client, user.id, note.id)).toBe(true);
-    expect(find).toHaveBeenCalledTimes(1);
-  });
-
-  test("nota ausente ou de outra conta não substitui o rascunho de edição", async () => {
-    useEditNoteCacheStore.getState().update({ content: "Preservar edição" });
-    const privateNote = NoteRepository.create({ userId: other.id, noteType: "note", content: "Privado" });
-
-    expect(await loadEditNote(client, user.id, 9999)).toBe(false);
-    expect(await loadEditNote(client, user.id, privateNote.id)).toBe(false);
     expect(useEditNoteCacheStore.getState().note.content).toBe("Preservar edição");
-  });
-
-  test("falha ao abrir a edição preserva o rascunho e apresenta o erro da query", async () => {
-    useEditNoteCacheStore.getState().update({ content: "Preservar edição" });
-    spyOn(NoteRepository, "findOne").mockImplementation(() => { throw new Error("Falha SQLite"); });
-
-    expect(await loadEditNote(client, user.id, 1)).toBe(false);
-    expect(useEditNoteCacheStore.getState().note.content).toBe("Preservar edição");
-    expect(useToastStore.getState().currentToast?.type).toBe("error");
   });
 
   test("criação invalida o feed e a busca ativos", async () => {
-    const feed = new InfiniteQueryObserver(client, noteQueries.feed(user.id));
-    const search = new QueryObserver(client, noteQueries.search(user.id, "Nova"));
+    const feed = new InfiniteQueryObserver(client, noteQueries.findAll());
+    const search = new InfiniteQueryObserver(client, noteQueries.search("Nova"));
     subscriptions.push(feed.subscribe(() => {}), search.subscribe(() => {}));
     await Promise.all([feed.refetch(), search.refetch()]);
-    const created = await new MutationObserver(client, noteMutations.create(client, user.id))
-      .mutate({ userId: user.id, noteType: "note", content: "Nova nota" });
+    const created = await new MutationObserver(client, noteMutations.create())
+      .mutate({ noteType: "note", content: "Nova nota" });
     expect(feed.getCurrentResult().data).toEqual([created]);
     expect(search.getCurrentResult().data).toEqual([created]);
   });
 
   test("editar atualiza os detalhes e buscas observados sem sincronização manual", async () => {
     const note = createNote();
-    const detail = new QueryObserver(client, noteQueries.detail(user.id, note.id));
-    const search = new QueryObserver(client, noteQueries.search(user.id, "Editada"));
+    const detail = new QueryObserver(client, noteQueries.findOne(note.id));
+    const search = new InfiniteQueryObserver(client, noteQueries.search("Editada"));
     subscriptions.push(detail.subscribe(() => {}), search.subscribe(() => {}));
     await Promise.all([detail.refetch(), search.refetch()]);
-    await new MutationObserver(client, noteMutations.update(client, user.id))
+    await new MutationObserver(client, noteMutations.update())
       .mutate({ noteId: note.id, data: { content: "Editada", liked: true } });
     expect(detail.getCurrentResult().data).toMatchObject({ content: "Editada", liked: true });
     expect(search.getCurrentResult().data).toMatchObject([{ id: note.id, content: "Editada" }]);
@@ -272,7 +278,7 @@ describe("mutations e rascunhos dedicados", () => {
   test("criar pelo rascunho limpa apenas o rascunho da nova nota", async () => {
     useNewNoteCacheStore.getState().update({ content: "Nova nota", noteImages: ["file:///foto.jpg"] });
     useReplyNoteCacheStore.getState().update({ content: "Preservar resposta" });
-    const note = await new MutationObserver(client, noteMutations.createDraft(client, user.id)).mutate();
+    const note = await new MutationObserver(client, noteMutations.createDraft()).mutate();
     expect(note).toMatchObject({ noteType: "note", content: "Nova nota", noteImages: [{ imageUrl: "file:///foto.jpg" }] });
     expect(useNewNoteCacheStore.getState().expiresAt).toBe(0);
     expect(useReplyNoteCacheStore.getState().note.content).toBe("Preservar resposta");
@@ -282,52 +288,68 @@ describe("mutations e rascunhos dedicados", () => {
     const note = createNote();
     useEditNoteCacheStore.getState().load(note);
     useEditNoteCacheStore.getState().update({ content: "Edição salva" });
-    const saved = await new MutationObserver(client, noteMutations.updateDraft(client, user.id)).mutate();
+    const saved = await new MutationObserver(client, noteMutations.updateDraft()).mutate();
     expect(saved).toMatchObject({ id: note.id, content: "Edição salva" });
     expect(useEditNoteCacheStore.getState().expiresAt).toBe(0);
   });
 
   test("a página de repost usa sua mutation e seu próprio rascunho", async () => {
     useRepostNoteCacheStore.getState().update({ content: "Minha reflexão" });
-    const note = await new MutationObserver(client, noteMutations.repostDraft(client, user.id)).mutate();
-    expect(note).toMatchObject({ noteType: "repost", content: "Minha reflexão", isRepost: true });
+    const note = await new MutationObserver(client, noteMutations.repostDraft()).mutate();
+    expect(note).toMatchObject({ noteType: "repost", content: "Minha reflexão" });
     expect(useRepostNoteCacheStore.getState().expiresAt).toBe(0);
+  });
+
+  test("revisitar preserva o relato único e os relacionamentos sem criar cópias no catálogo", async () => {
+    const [behavior] = testDb.insert(behaviors).values({
+      userId: user.id, content: "Caminhar", icon: null,
+    }).returning().all();
+    const original = NoteRepository.create({
+      content: "Meu dia", behaviorReport: "Caminhei no parque.", noteBehaviors: [behavior.id],
+    });
+    const revisited = await new MutationObserver(client, noteMutations.revisit()).mutate(original);
+    expect(revisited).toMatchObject({
+      noteType: "repost", behaviorReport: original.behaviorReport, noteBehaviors: [{ behavior }],
+    });
+    expect(testDb.select().from(behaviors).all()).toHaveLength(1);
   });
 
   test("falha de gravação não limpa o rascunho", async () => {
     useNewNoteCacheStore.getState().update({ content: "Preservar", noteEmotions: [9999] });
-    await expect(new MutationObserver(client, noteMutations.createDraft(client, user.id)).mutate()).rejects.toThrow();
+    await expect(new MutationObserver(client, noteMutations.createDraft()).mutate()).rejects.toThrow();
     expect(useNewNoteCacheStore.getState().note.content).toBe("Preservar");
-    expect(await NoteRepository.findMany(user.id, { limit: 20, offset: 0 })).toEqual([]);
+    expect(NoteRepository.findAll({ limit: 20, offset: 0 })).toEqual([]);
   });
 
   test("rascunho expirado não é salvo nem misturado a uma nova nota", async () => {
     useNewNoteCacheStore.getState().update({ content: "Expirado" });
     useNewNoteCacheStore.setState({ expiresAt: Date.now() - 1 });
-    await expect(new MutationObserver(client, noteMutations.createDraft(client, user.id)).mutate()).rejects.toThrow();
+    await expect(new MutationObserver(client, noteMutations.createDraft()).mutate()).rejects.toThrow();
     expect(useNewNoteCacheStore.getState().note.content).toBe("");
-    expect(await NoteRepository.findMany(user.id, { limit: 20, offset: 0 })).toEqual([]);
+    expect(NoteRepository.findAll({ limit: 20, offset: 0 })).toEqual([]);
   });
 
   test("rascunho de outra conta não é salvo na sessão atual", async () => {
     useNewNoteCacheStore.getState().update({ content: "Privado" });
     useAuthStore.getState().setUser({ user: other, isAuthenticated: true });
-    await expect(new MutationObserver(client, noteMutations.createDraft(client, other.id)).mutate()).rejects.toThrow();
-    expect(await NoteRepository.findMany(other.id, { limit: 20, offset: 0 })).toEqual([]);
+    await expect(new MutationObserver(client, noteMutations.createDraft()).mutate()).rejects.toThrow();
+    expect(NoteRepository.findAll({ limit: 20, offset: 0 })).toEqual([]);
   });
 
   test("mutation vinculada à sessão anterior não grava após logout", async () => {
-    const options = noteMutations.create(client, user.id);
+    const options = noteMutations.create();
     useAuthStore.getState().logout();
-    await expect(new MutationObserver(client, options).mutate({ userId: user.id, content: "Não salvar" })).rejects.toThrow();
+    await expect(new MutationObserver(client, options).mutate({ content: "Não salvar" })).rejects.toThrow();
   });
 
   test("invalida somente as consultas da conta alterada", async () => {
     const own = createNote();
-    const privateNote = NoteRepository.create({ userId: other.id, noteType: "note", content: "Privado" });
-    const otherOptions = noteQueries.detail(other.id, privateNote.id);
+    useAuthStore.getState().setUser({ user: other, isAuthenticated: true });
+    const privateNote = NoteRepository.create({ noteType: "note", content: "Privado" });
+    const otherOptions = noteQueries.findOne(privateNote.id);
     await client.fetchQuery(otherOptions);
-    await new MutationObserver(client, noteMutations.update(client, user.id))
+    useAuthStore.getState().setUser({ user, isAuthenticated: true });
+    await new MutationObserver(client, noteMutations.update())
       .mutate({ noteId: own.id, data: { content: "Editado" } });
     expect(client.getQueryState(otherOptions.queryKey)?.isInvalidated).toBe(false);
     expect(client.getQueryData(otherOptions.queryKey)).toEqual(privateNote);
@@ -340,105 +362,95 @@ describe("mutations e rascunhos dedicados", () => {
         { code: "custom", path: ["date"], message: "Segundo erro" },
       ]);
     });
-    await expect(new MutationObserver(client, noteMutations.create(client, user.id))
-      .mutate({ userId: user.id, content: "Texto" })).rejects.toThrow();
+    await expect(new MutationObserver(client, noteMutations.create())
+      .mutate({ content: "Texto" })).rejects.toThrow();
     expect(useToastStore.getState().currentToast?.message).toBe("Primeiro erro");
   });
 });
 
-describe("exclusão otimista com desfazer", () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
-  });
-
-  test("oculta pelo estado da mutation e aguarda 4500ms antes de apagar", async () => {
-    const note = createNote();
-    const remove = spyOn(NoteRepository, "delete");
-    const mutation = new MutationObserver(client, noteMutations.remove(client, user.id));
-    const pending = mutation.mutate(note.id);
-    await flushMicrotasks();
-    expect(visibleNotes([note], deletedIds())).toEqual([]);
-    expect(remove).not.toHaveBeenCalled();
-    jest.advanceTimersByTime(4499);
-    expect(remove).not.toHaveBeenCalled();
-    jest.advanceTimersByTime(1);
-    await pending;
-    expect(remove).toHaveBeenCalledWith(note.id);
-    expect(await NoteRepository.findOne(note.id)).toBeUndefined();
-    expect(deletedIds()).toEqual([]);
-  });
-
-  test("desfazer restaura a posição sem alterar o banco nem sobrescrever o cache", async () => {
+describe("exclusão lógica com desfazer", () => {
+  test("excluir e desfazer gravam no SQLite e atualizam feed, busca e detalhe", async () => {
     const first = createNote("Primeira");
-    const target = createNote("Segunda");
+    const target = createNote("Alvo da busca");
     const last = createNote("Terceira");
-    const original = [last, target, first];
-    const remove = spyOn(NoteRepository, "delete");
-    const pending = new MutationObserver(client, noteMutations.remove(client, user.id)).mutate(target.id);
-    await flushMicrotasks();
-    expect(visibleNotes(original, deletedIds())).toEqual([last, first]);
-    const action = useToastStore.getState().currentToast?.onAction;
-    if (!action) throw new Error("A ação de desfazer deveria estar disponível");
-    action();
-    expect(await pending).toEqual({ undone: true });
-    jest.advanceTimersByTime(5000);
-    expect(remove).not.toHaveBeenCalled();
-    expect(visibleNotes(original, deletedIds())).toEqual(original);
+    const feed = new InfiniteQueryObserver(client, noteQueries.findAll());
+    const search = new InfiniteQueryObserver(client, noteQueries.search("Alvo"));
+    const detail = new QueryObserver(client, noteQueries.findOne(target.id));
+    subscriptions.push(feed.subscribe(() => {}), search.subscribe(() => {}), detail.subscribe(() => {}));
+
+    await new MutationObserver(client, noteMutations.delete()).mutate(target.id);
+
+    expect(testDb.select().from(notes).where(eq(notes.id, target.id)).get()?.deletedAt).toBeInstanceOf(Date);
+    expect(feed.getCurrentResult().data).toEqual([last, first]);
+    expect(search.getCurrentResult().data).toEqual([]);
+    expect(detail.getCurrentResult().data).toBeNull();
+
+    const { promise, resolve, reject } = Promise.withResolvers<void>();
+    subscriptions.push(client.getMutationCache().subscribe(event => {
+      if (event.type !== "updated") return;
+      if (event.action.type === "success") resolve();
+      if (event.action.type === "error") reject(event.action.error);
+    }));
+    useToastStore.getState().currentToast!.onAction!();
+    await promise;
+
+    expect(testDb.select().from(notes).where(eq(notes.id, target.id)).get()?.deletedAt).toBeNull();
+    expect(feed.getCurrentResult().data).toEqual([last, target, first]);
+    expect(search.getCurrentResult().data).toEqual([target]);
+    expect(detail.getCurrentResult().data).toEqual(target);
   });
 
-  test("falha no SQLite deixa a nota disponível e mostra erro", async () => {
+  test("falha no SQLite deixa a nota disponível e não oferece desfazer", async () => {
     const note = createNote();
-    spyOn(NoteRepository, "delete").mockRejectedValueOnce(new Error("Falha SQLite"));
-    const pending = new MutationObserver(client, noteMutations.remove(client, user.id)).mutate(note.id);
-    const rejection = pending.catch((error: unknown) => error);
-    await flushMicrotasks();
-    jest.advanceTimersByTime(4500);
-    expect(await rejection).toMatchObject({ message: "Falha SQLite" });
-    expect(visibleNotes([note], deletedIds())).toEqual([note]);
+    spyOn(NoteRepository, "delete").mockImplementationOnce(() => { throw new Error("Falha SQLite"); });
+
+    await expect(new MutationObserver(client, noteMutations.delete()).mutate(note.id)).rejects.toThrow("Falha SQLite");
+    expect(NoteRepository.findOne(note.id)).toEqual(note);
     expect(useToastStore.getState().currentToast?.type).toBe("error");
   });
 
-  test("duas exclusões não sobrescrevem o estado uma da outra", async () => {
-    const first = createNote("Apagar");
-    const second = createNote("Desfazer");
-    const remove = new MutationObserver(client, noteMutations.remove(client, user.id));
-    const pendingFirst = remove.mutate(first.id);
-    await flushMicrotasks();
-    const pendingSecond = remove.mutate(second.id);
-    await flushMicrotasks();
-    expect(visibleNotes([first, second], deletedIds())).toEqual([]);
-    useToastStore.getState().currentToast?.onAction?.();
-    await pendingSecond;
-    jest.advanceTimersByTime(4500);
-    await pendingFirst;
-    expect(await NoteRepository.findOne(first.id)).toBeUndefined();
-    expect(await NoteRepository.findOne(second.id)).toBeDefined();
+  test("uma ação de desfazer de outra conta não restaura a nota", async () => {
+    const note = createNote();
+    await new MutationObserver(client, noteMutations.delete()).mutate(note.id);
+    const { promise, resolve } = Promise.withResolvers<unknown>();
+    subscriptions.push(client.getMutationCache().subscribe(event => {
+      if (event.type === "updated" && event.action.type === "error") resolve(event.action.error);
+    }));
+
+    useAuthStore.getState().setUser({ user: other, isAuthenticated: true });
+    useToastStore.getState().currentToast!.onAction!();
+    expect(await promise).toMatchObject({ message: "A sessão não está mais disponível." });
+    useAuthStore.getState().setUser({ user, isAuthenticated: true });
+    expect(NoteRepository.findOne(note.id)).toBeUndefined();
   });
 });
 
 describe("dados de apresentação das notas", () => {
-  test("separa imagens, comportamentos com ícone e relatos de texto", () => {
-    const behavior = (id: number, content: string | null, icon: string | null) => ({
-      id, noteId: 42, behaviorId: id,
-      behavior: { id, userId: user.id, categoryId: null, content, icon, orderIndex: 0, deletedAt: null, createdAt: new Date(2026, 0, 1) },
+  test("entrega comportamentos selecionados e um único relato, sem depender do ícone", async () => {
+    const selected = testDb.insert(behaviors).values([
+      { userId: user.id, content: "Caminhar", icon: "walk" },
+      { userId: user.id, content: "Respirar", icon: null },
+    ]).returning().all();
+    const note = NoteRepository.create({
+      content: "Meu dia", behaviorReport: "Saí para caminhar e respirei com calma.",
+      noteBehaviors: selected.map(item => item.id), noteImages: ["file:///foto.jpg"],
     });
-    const note = makeNote({
-      noteImages: [{ id: 1, noteId: 42, imageUrl: "file:///foto.jpg" }],
-      noteBehaviors: [behavior(1, "Caminhar", "walk"), behavior(2, "Um relato", null), behavior(3, "  ", null), behavior(4, null, null)],
-    });
-    const body = getNoteBody(note);
-    expect(body.images).toBe(note.noteImages);
-    expect(body.behaviors.map(item => item.id)).toEqual([1]);
-    expect(body.reports.map(item => item.id)).toEqual([2]);
+    const result = await client.fetchQuery(noteQueries.findOne(note.id));
+    expect(result?.noteBehaviors).toEqual(selected.map(behavior => ({ behavior })));
+    expect(result?.behaviorReport).toBe("Saí para caminhar e respirei com calma.");
+    expect(result?.noteImages).toMatchObject([{ imageUrl: "file:///foto.jpg" }]);
+    expect(result).not.toHaveProperty("reports");
   });
 
-  test("prepara contexto do autor e humor fora da view", () => {
-    const note = makeNote({ userId: user.id, moodId: 4 });
-    expect(getComposerContext(note, user)).toMatchObject({
-      note, userName: `${user.firstName} ${user.secondName}`,
-      mood: { label: "Bem" }, thoughts: [], emotions: [],
-    });
-    expect(getComposerContext(note, null)).toMatchObject({ userName: "" });
-    expect(getComposerContext(note, user)).not.toHaveProperty("authorInitial");
+  test("o detalhe usa o retorno da nota sem remontar seus relacionamentos em um contexto paralelo", async () => {
+    const mood = testDb.insert(moods).values({
+      name: "Bem", label: "Bem", icon: "smile", color: "#15803D", border: "#BBF7D0",
+    }).returning().get();
+    const note = NoteRepository.create({ content: "Meu dia", moodId: mood.id });
+    const result = await client.fetchQuery(noteQueries.findOne(note.id));
+    expect(result).toEqual(note);
+    expect(result).toMatchObject({ mood, noteThoughts: [], noteEmotions: [] });
+    expect(result).not.toHaveProperty("note");
+    expect(result).not.toHaveProperty("context");
   });
 });
