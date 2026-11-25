@@ -319,7 +319,7 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
       let noteDates = state.noteDates;
       if (targetUserId) {
         try {
-          noteDates = NoteRepository.findNoteDates(targetUserId);
+          noteDates = NoteRepository.findNoteDates();
         } catch {
           noteDates = state.noteDates;
         }

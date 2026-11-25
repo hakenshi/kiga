@@ -2,19 +2,41 @@ import { toggleSelectedId } from "@/lib/utils";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useAuthStore } from "./auth-store";
-import { mergeNoteDraft, noteDraftStorage, type NoteDraftState } from "./note-draft";
+import { noteDraftStorage, persistedDraftSchema, type NoteDraftState } from "./note-draft";
+import { z } from "zod";
 
 interface EditNoteDraftState extends NoteDraftState {
+  noteId: number | null;
   load: (note: Note) => void;
 }
 
 const TTL_MS = 15 * 60_000;
 const initialNote: NoteUpdate = { content: "" };
+const editDraftSchema = persistedDraftSchema.extend({ noteId: z.number().nullable() });
+
+function toEditNoteDraft(note: Note): NoteUpdate {
+  return {
+    content: note.content,
+    behaviorReport: note.behaviorReport,
+    noteType: note.noteType,
+    moodId: note.moodId,
+    date: note.date,
+    liked: note.liked,
+    fixed: note.fixed,
+    noteBehaviors: note.noteBehaviors.map(({ behavior }) => behavior.id),
+    noteEmotions: note.noteEmotions.map(({ emotion }) => emotion.id),
+    noteImages: note.noteImages.map(({ imageUrl }) => imageUrl),
+    noteReactions: note.noteReactions.map(({ reaction }) => reaction.id),
+    noteThoughts: note.noteThoughts.map(({ thought }) => thought.id),
+  };
+}
 
 export const useEditNoteCacheStore = create<EditNoteDraftState>()(
   persist(
     (set, get) => ({
       note: { ...initialNote },
+      noteId: null,
+      userId: null,
       expiresAt: 0,
       update: (data) => {
         get().revalidate();
@@ -22,37 +44,25 @@ export const useEditNoteCacheStore = create<EditNoteDraftState>()(
           note: {
             ...state.note,
             ...(typeof data === "function" ? data(state.note) : data),
-            userId: useAuthStore.getState().user?.id,
           },
+          userId: useAuthStore.getState().user?.id ?? null,
           expiresAt: Date.now() + TTL_MS,
         }));
       },
       load: (note) => {
-        if (get().revalidate() && get().note.id === note.id) return;
+        if (get().revalidate() && get().noteId === note.id) return;
         set({
-          note: {
-            id: note.id,
-            userId: note.userId,
-            content: note.content,
-            noteType: note.noteType,
-            moodId: note.moodId,
-            date: note.date,
-            liked: note.liked,
-            fixed: note.fixed,
-            noteBehaviors: note.noteBehaviors.map((item) => item.behaviorId),
-            noteEmotions: note.noteEmotions.map((item) => item.emotionId),
-            noteImages: note.noteImages.map((item) => item.imageUrl),
-            noteReactions: note.noteReactions.map((item) => item.reactionId),
-            noteThoughts: note.noteThoughts.map((item) => item.thoughtsId),
-          },
+          noteId: note.id,
+          userId: note.userId,
+          note: toEditNoteDraft(note),
           expiresAt: Date.now() + TTL_MS,
         });
       },
-      clear: () => set({ note: { ...initialNote }, expiresAt: 0 }),
+      clear: () => set({ note: { ...initialNote }, noteId: null, userId: null, expiresAt: 0 }),
       revalidate: () => {
-        const { expiresAt, note } = get();
+        const { expiresAt, userId } = get();
         if (expiresAt === 0) return false;
-        if (expiresAt <= Date.now() || note.userId !== useAuthStore.getState().user?.id) {
+        if (expiresAt <= Date.now() || userId !== useAuthStore.getState().user?.id) {
           get().clear();
           return false;
         }
@@ -76,8 +86,34 @@ export const useEditNoteCacheStore = create<EditNoteDraftState>()(
     {
       name: "editNoteDraft",
       storage: noteDraftStorage,
-      partialize: ({ note, expiresAt }) => ({ note, expiresAt }),
-      merge: mergeNoteDraft,
+      partialize: ({ note, noteId, userId, expiresAt }) => ({ note, noteId, userId, expiresAt }),
+      merge: (persisted, current) => {
+        const result = editDraftSchema.safeParse(persisted);
+        if (!result.success || result.data.expiresAt <= Date.now()) return current;
+        return { ...current, ...result.data };
+      },
     },
   ),
 );
+
+export function useEditNoteDraft(source: Note) {
+  const draft = useEditNoteCacheStore();
+  const prepare = () => draft.load(source);
+  const edit = <Args extends unknown[]>(action: (...args: Args) => void) =>
+    (...args: Args) => {
+      prepare();
+      action(...args);
+    };
+
+  return {
+    note: draft.noteId === source.id ? draft.note : toEditNoteDraft(source),
+    prepare,
+    update: edit(draft.update),
+    toggleMood: edit(draft.toggleMood),
+    toggleResource: edit(draft.toggleResource),
+    removeResources: edit(draft.removeResources),
+    addImages: edit(draft.addImages),
+    removeImage: edit(draft.removeImage),
+    replaceImage: edit(draft.replaceImage),
+  };
+}

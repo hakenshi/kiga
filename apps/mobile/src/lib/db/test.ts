@@ -2,7 +2,7 @@ import { EmotionRepository } from "@/repositories/emotion-repository";
 
 async function main() {
 
-  const emotions = await EmotionRepository.findMany(1)
+  const emotions = await EmotionRepository.findMany()
   console.log(emotions)
 }
 

@@ -5,17 +5,15 @@ import {
   thoughtInsertSchema,
   thoughtUpdateSchema,
 } from "@/lib/db/zod/schemas/thought/index.schema";
-import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, like, or } from "drizzle-orm";
 import { BaseRepository } from "./base-repository";
-
-export interface ThoughtFilterOptions {
-  userId: number;
-}
+import { AuthRepository } from "./auth-repository";
 
 export class ThoughtRepository extends BaseRepository {
   public static create(data: ThoughtInsert) {
+    const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newThought] = this.insert(tx, data, thoughtInsertSchema, thoughts);
+      const [newThought] = this.insert(tx, { ...data, userId: user.id }, thoughtInsertSchema, thoughts);
 
       if (!newThought) {
         throw new DatabaseException("Falha ao criar pensamento");
@@ -25,17 +23,17 @@ export class ThoughtRepository extends BaseRepository {
     });
   }
 
-  public static findMany(userId: number) {
-    return this.search("", { userId });
+  public static findMany() {
+    return this.search("");
   }
 
-  public static search(query: string, filters: ThoughtFilterOptions) {
+  public static search(query: string) {
     query = query.trim();
-    const { userId } = filters;
-    const nameFilter = this.searchText(thoughts.name, query);
+    const user = AuthRepository.getSession();
+    const nameFilter = query ? like(thoughts.name, `%${query}%`) : undefined;
     const userThoughts = db.query.thoughts.findMany({
       where: and(
-        eq(thoughts.userId, userId),
+        eq(thoughts.userId, user.id),
         isNull(thoughts.deletedAt),
         nameFilter,
       ),
@@ -55,15 +53,18 @@ export class ThoughtRepository extends BaseRepository {
   }
 
   public static async findById(id: number) {
+    const user = AuthRepository.getSession();
     return db.query.thoughts.findFirst({
       where: and(
         eq(thoughts.id, id),
-        isNull(thoughts.deletedAt)
+        isNull(thoughts.deletedAt),
+        or(isNull(thoughts.userId), eq(thoughts.userId, user.id))
       ),
     });
   }
 
   public static update(id: number, data: ThoughtUpdate) {
+    const user = AuthRepository.getSession();
     const safeData = thoughtUpdateSchema.safeParse(data);
     if (!safeData.success) {
       throw safeData.error;
@@ -72,8 +73,8 @@ export class ThoughtRepository extends BaseRepository {
     return db.transaction((tx) => {
       const [updated] = tx
         .update(thoughts)
-        .set(safeData.data)
-        .where(and(eq(thoughts.id, id), isNotNull(thoughts.userId)))
+        .set({ ...safeData.data, userId: user.id })
+        .where(and(eq(thoughts.id, id), eq(thoughts.userId, user.id)))
         .returning()
         .all();
 
@@ -86,10 +87,11 @@ export class ThoughtRepository extends BaseRepository {
   }
 
   public static async delete(id: number) {
+    const user = AuthRepository.getSession();
     return await db
       .update(thoughts)
       .set({ deletedAt: new Date() })
-      .where(and(eq(thoughts.id, id), isNotNull(thoughts.userId)))
+      .where(and(eq(thoughts.id, id), eq(thoughts.userId, user.id)))
       .returning();
   }
 }

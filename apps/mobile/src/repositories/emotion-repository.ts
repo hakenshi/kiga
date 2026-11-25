@@ -5,18 +5,15 @@ import {
   emotionInsertSchema,
   emotionUpdateSchema,
 } from "@/lib/db/zod/schemas/emotion/index.schema";
-import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, like, or } from "drizzle-orm";
 import { BaseRepository } from "./base-repository";
-
-export interface EmotionFilterOptions {
-  userId: number;
-  categoryId?: number;
-}
+import { AuthRepository } from "./auth-repository";
 
 export class EmotionRepository extends BaseRepository {
   public static create(data: EmotionInsert) {
+    const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newEmotion] = this.insert(tx, data, emotionInsertSchema, emotions);
+      const [newEmotion] = this.insert(tx, { ...data, userId: user.id }, emotionInsertSchema, emotions);
 
       if (!newEmotion) {
         throw new DatabaseException("Falha ao criar emoção");
@@ -26,19 +23,19 @@ export class EmotionRepository extends BaseRepository {
     });
   }
 
-  public static findMany(userId: number) {
-    return this.search("", { userId });
+  public static findMany() {
+    return this.search("");
   }
 
-  public static search(query: string, filters: EmotionFilterOptions) {
+  public static search(query: string, categoryId?: number) {
     query = query.trim();
-    const { userId, categoryId } = filters;
-    const nameFilter = this.searchText(emotions.name, query);
+    const user = AuthRepository.getSession();
+    const nameFilter = query ? like(emotions.name, `%${query}%`) : undefined;
     const categoryFilter = categoryId === undefined ? undefined : eq(categories.id, categoryId);
     const userEmotions = db.query.categories.findMany({
       where: and(
         eq(categories.type, "emotion"),
-        eq(categories.userId, userId),
+        eq(categories.userId, user.id),
         isNull(categories.deletedAt),
         categoryFilter,
       ),
@@ -46,7 +43,7 @@ export class EmotionRepository extends BaseRepository {
         emotions: {
           where: and(
             isNull(emotions.deletedAt),
-            eq(emotions.userId, userId),
+            eq(emotions.userId, user.id),
             nameFilter,
           )
         }
@@ -64,7 +61,7 @@ export class EmotionRepository extends BaseRepository {
         emotions: {
           where: and(
             isNull(emotions.deletedAt),
-            or(isNull(emotions.userId), eq(emotions.userId, userId)),
+            or(isNull(emotions.userId), eq(emotions.userId, user.id)),
             nameFilter,
           )
         }
@@ -75,10 +72,12 @@ export class EmotionRepository extends BaseRepository {
     return results.filter(category => category.emotions.length > 0);
   }
   public static async findById(id: number) {
+    const user = AuthRepository.getSession();
     return db.query.emotions.findFirst({
       where: and(
         eq(emotions.id, id),
-        isNull(emotions.deletedAt)
+        isNull(emotions.deletedAt),
+        or(isNull(emotions.userId), eq(emotions.userId, user.id))
       ),
       with: {
         category: true,
@@ -87,6 +86,7 @@ export class EmotionRepository extends BaseRepository {
   }
 
   public static update(id: number, data: EmotionUpdate) {
+    const user = AuthRepository.getSession();
     const safeData = emotionUpdateSchema.safeParse(data);
     if (!safeData.success) {
       throw safeData.error;
@@ -95,8 +95,8 @@ export class EmotionRepository extends BaseRepository {
     return db.transaction((tx) => {
       const [updated] = tx
         .update(emotions)
-        .set(safeData.data)
-        .where(and(eq(emotions.id, id), isNotNull(emotions.userId)))
+        .set({ ...safeData.data, userId: user.id })
+        .where(and(eq(emotions.id, id), eq(emotions.userId, user.id)))
         .returning()
         .all();
 
@@ -108,13 +108,14 @@ export class EmotionRepository extends BaseRepository {
     });
   }
 
-  public static delete(ids: number[], userId: number) {
+  public static delete(ids: number[]) {
+    const user = AuthRepository.getSession();
     return db
       .update(emotions)
       .set({ deletedAt: new Date() })
       .where(and(
         inArray(emotions.id, ids),
-        eq(emotions.userId, userId),
+        eq(emotions.userId, user.id),
       ))
       .returning().all();
   }

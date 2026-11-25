@@ -31,6 +31,7 @@ import db from "@/lib/db";
 import { seedDatabase } from "@/lib/db/seed";
 import { DatabaseExceptionFilter } from "@/lib/exceptions/database/filter.exception";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { useAuthStore } from "@/stores/auth-store";
 
 SplashScreen.preventAutoHideAsync().catch(() => { });
 
@@ -69,6 +70,7 @@ export default function RootLayout() {
 
     try {
       seedDatabase();
+      useAuthStore.getState().restoreSession();
       setSeeded(true);
     } catch (err) {
       setSeedError(DatabaseExceptionFilter.from(err).message);

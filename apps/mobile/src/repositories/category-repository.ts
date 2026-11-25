@@ -5,18 +5,15 @@ import {
   categoryInsertSchema,
   categoryUpdateSchema,
 } from "@/lib/db/zod/schemas/category/index.schema";
-import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, like, or } from "drizzle-orm";
 import { BaseRepository } from "./base-repository";
-
-export interface CategoryFilterOptions {
-  userId: number;
-  type?: CategoryType;
-}
+import { AuthRepository } from "./auth-repository";
 
 export class CategoryRepository extends BaseRepository {
   public static create(data: CategoryInsert) {
+    const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newCategory] = this.insert(tx, data, categoryInsertSchema, categories);
+      const [newCategory] = this.insert(tx, { ...data, userId: user.id }, categoryInsertSchema, categories);
 
       if (!newCategory) {
         throw new DatabaseException("Falha ao criar categoria");
@@ -26,17 +23,17 @@ export class CategoryRepository extends BaseRepository {
     });
   }
 
-  public static findMany(userId: number, type?: CategoryType) {
-    return this.search("", { userId, type });
+  public static findMany(type?: CategoryType) {
+    return this.search("", type);
   }
 
-  public static search(query: string, filters: CategoryFilterOptions) {
+  public static search(query: string, type?: CategoryType) {
     query = query.trim();
-    const { userId, type } = filters;
-    const nameFilter = this.searchText(categories.name, query);
+    const user = AuthRepository.getSession();
+    const nameFilter = query ? like(categories.name, `%${query}%`) : undefined;
     const userCategories = db.query.categories.findMany({
       where: and(
-        eq(categories.userId, userId),
+        eq(categories.userId, user.id),
         type ? eq(categories.type, type) : undefined,
         isNull(categories.deletedAt),
         nameFilter,
@@ -58,15 +55,18 @@ export class CategoryRepository extends BaseRepository {
   }
 
   public static async findById(id: number) {
+    const user = AuthRepository.getSession();
     return db.query.categories.findFirst({
       where: and(
         eq(categories.id, id),
-        isNull(categories.deletedAt)
+        isNull(categories.deletedAt),
+        or(isNull(categories.userId), eq(categories.userId, user.id))
       ),
     });
   }
 
   public static update(id: number, data: CategoryUpdate) {
+    const user = AuthRepository.getSession();
     const safeData = categoryUpdateSchema.safeParse(data);
     if (!safeData.success) {
       throw safeData.error;
@@ -75,8 +75,8 @@ export class CategoryRepository extends BaseRepository {
     return db.transaction((tx) => {
       const [updated] = tx
         .update(categories)
-        .set(safeData.data)
-        .where(and(eq(categories.id, id), isNotNull(categories.userId)))
+        .set({ ...safeData.data, userId: user.id })
+        .where(and(eq(categories.id, id), eq(categories.userId, user.id)))
         .returning()
         .all();
 
@@ -89,10 +89,11 @@ export class CategoryRepository extends BaseRepository {
   }
 
   public static async delete(id: number) {
+    const user = AuthRepository.getSession();
     return await db
       .update(categories)
       .set({ deletedAt: new Date() })
-      .where(and(eq(categories.id, id), isNotNull(categories.userId)))
+      .where(and(eq(categories.id, id), eq(categories.userId, user.id)))
       .returning();
   }
 }

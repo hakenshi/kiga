@@ -11,6 +11,7 @@ export const useReplyNoteCacheStore = create<NoteDraftState>()(
   persist(
     (set, get) => ({
       note: { ...initialNote },
+      userId: null,
       expiresAt: 0,
       update: (data) => {
         get().revalidate();
@@ -18,16 +19,16 @@ export const useReplyNoteCacheStore = create<NoteDraftState>()(
           note: {
             ...state.note,
             ...(typeof data === "function" ? data(state.note) : data),
-            userId: useAuthStore.getState().user?.id,
           },
+          userId: useAuthStore.getState().user?.id ?? null,
           expiresAt: Date.now() + TTL_MS,
         }));
       },
-      clear: () => set({ note: { ...initialNote }, expiresAt: 0 }),
+      clear: () => set({ note: { ...initialNote }, userId: null, expiresAt: 0 }),
       revalidate: () => {
-        const { expiresAt, note } = get();
+        const { expiresAt, userId } = get();
         if (expiresAt === 0) return false;
-        if (expiresAt <= Date.now() || note.userId !== useAuthStore.getState().user?.id) {
+        if (expiresAt <= Date.now() || userId !== useAuthStore.getState().user?.id) {
           get().clear();
           return false;
         }
@@ -51,7 +52,7 @@ export const useReplyNoteCacheStore = create<NoteDraftState>()(
     {
       name: "replyNoteDraft",
       storage: noteDraftStorage,
-      partialize: ({ note, expiresAt }) => ({ note, expiresAt }),
+      partialize: ({ note, userId, expiresAt }) => ({ note, userId, expiresAt }),
       merge: mergeNoteDraft,
     },
   ),

@@ -5,18 +5,15 @@ import {
   reactionInsertSchema,
   reactionUpdateSchema,
 } from "@/lib/db/zod/schemas/reaction/index.schema";
-import { and, asc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, like, or } from "drizzle-orm";
 import { BaseRepository } from "./base-repository";
-
-export interface ReactionFilterOptions {
-  userId: number;
-  categoryId?: number;
-}
+import { AuthRepository } from "./auth-repository";
 
 export class ReactionRepository extends BaseRepository {
   public static create(data: ReactionInsert) {
+    const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newReaction] = this.insert(tx, data, reactionInsertSchema, reactions);
+      const [newReaction] = this.insert(tx, { ...data, userId: user.id }, reactionInsertSchema, reactions);
 
       if (!newReaction) {
         throw new DatabaseException("Falha ao criar reação");
@@ -26,19 +23,19 @@ export class ReactionRepository extends BaseRepository {
     });
   }
 
-  public static findMany(userId: number) {
-    return this.search("", { userId });
+  public static findMany() {
+    return this.search("");
   }
 
-  public static search(query: string, filters: ReactionFilterOptions) {
+  public static search(query: string, categoryId?: number) {
     query = query.trim();
-    const { userId, categoryId } = filters;
-    const nameFilter = this.searchText(reactions.name, query);
+    const user = AuthRepository.getSession();
+    const nameFilter = query ? like(reactions.name, `%${query}%`) : undefined;
     const categoryFilter = categoryId === undefined ? undefined : eq(categories.id, categoryId);
     const userReactions = db.query.categories.findMany({
       where: and(
         eq(categories.type, "reaction"),
-        eq(categories.userId, userId),
+        eq(categories.userId, user.id),
         isNull(categories.deletedAt),
         categoryFilter,
       ),
@@ -46,7 +43,7 @@ export class ReactionRepository extends BaseRepository {
         reactions: {
           where: and(
             isNull(reactions.deletedAt),
-            eq(reactions.userId, userId),
+            eq(reactions.userId, user.id),
             nameFilter,
           ),
           orderBy: [asc(reactions.orderIndex), asc(reactions.id)],
@@ -65,7 +62,7 @@ export class ReactionRepository extends BaseRepository {
         reactions: {
           where: and(
             isNull(reactions.deletedAt),
-            or(isNull(reactions.userId), eq(reactions.userId, userId)),
+            or(isNull(reactions.userId), eq(reactions.userId, user.id)),
             nameFilter,
           ),
           orderBy: [asc(reactions.orderIndex), asc(reactions.id)],
@@ -79,10 +76,12 @@ export class ReactionRepository extends BaseRepository {
   }
 
   public static async findById(id: number) {
+    const user = AuthRepository.getSession();
     return db.query.reactions.findFirst({
       where: and(
         eq(reactions.id, id),
-        isNull(reactions.deletedAt)
+        isNull(reactions.deletedAt),
+        or(isNull(reactions.userId), eq(reactions.userId, user.id))
       ),
       with: {
         category: true,
@@ -91,6 +90,7 @@ export class ReactionRepository extends BaseRepository {
   }
 
   public static update(id: number, data: ReactionUpdate) {
+    const user = AuthRepository.getSession();
     const safeData = reactionUpdateSchema.safeParse(data);
     if (!safeData.success) {
       throw safeData.error;
@@ -99,8 +99,8 @@ export class ReactionRepository extends BaseRepository {
     return db.transaction((tx) => {
       const [updated] = tx
         .update(reactions)
-        .set(safeData.data)
-        .where(and(eq(reactions.id, id), isNotNull(reactions.userId)))
+        .set({ ...safeData.data, userId: user.id })
+        .where(and(eq(reactions.id, id), eq(reactions.userId, user.id)))
         .returning()
         .all();
 
@@ -112,13 +112,14 @@ export class ReactionRepository extends BaseRepository {
     });
   }
 
-  public static delete(ids: number[], userId: number) {
+  public static delete(ids: number[]) {
+    const user = AuthRepository.getSession();
     return db
       .update(reactions)
       .set({ deletedAt: new Date() })
       .where(and(
         inArray(reactions.id, ids),
-        eq(reactions.userId, userId),
+        eq(reactions.userId, user.id),
       ))
       .returning().all();
   }

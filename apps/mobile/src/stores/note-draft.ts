@@ -8,6 +8,7 @@ export type NoteResource = "noteThoughts" | "noteEmotions" | "noteReactions" | "
 
 export interface NoteDraftState {
   note: NoteUpdate;
+  userId: number | null;
   expiresAt: number;
   update: (data: NoteUpdate | ((note: NoteUpdate) => NoteUpdate)) => void;
   clear: () => void;
@@ -20,8 +21,9 @@ export interface NoteDraftState {
   replaceImage: (uri: string, replacement: string) => void;
 }
 
-const persistedDraftSchema = z.object({
+export const persistedDraftSchema = z.object({
   note: noteUpdateSchema,
+  userId: z.number().nullable(),
   expiresAt: z.number(),
 });
 
@@ -35,11 +37,11 @@ export function mergeNoteDraft<T extends NoteDraftState>(persisted: unknown, cur
   return { ...current, ...result.data };
 }
 
-export function selectDraftWordCount(state: NoteDraftState): number {
+export function selectDraftWordCount(state: Pick<NoteDraftState, "note">): number {
   return countWords(state.note.content ?? "");
 }
 
-export function selectDraftImageCount(state: NoteDraftState): number {
+export function selectDraftImageCount(state: Pick<NoteDraftState, "note">): number {
   return state.note.noteImages?.length ?? 0;
 }
 

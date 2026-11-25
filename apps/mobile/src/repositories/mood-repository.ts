@@ -5,17 +5,15 @@ import {
   moodInsertSchema,
   moodUpdateSchema,
 } from "@/lib/db/zod/schemas/mood/index.schema";
-import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, like, or } from "drizzle-orm";
 import { BaseRepository } from "./base-repository";
-
-export interface MoodFilterOptions {
-  userId: number;
-}
+import { AuthRepository } from "./auth-repository";
 
 export class MoodRepository extends BaseRepository {
   public static create(data: MoodInsert) {
+    const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newMood] = this.insert(tx, data, moodInsertSchema, moods);
+      const [newMood] = this.insert(tx, { ...data, userId: user.id }, moodInsertSchema, moods);
 
       if (!newMood) {
         throw new DatabaseException("Falha ao criar humor");
@@ -25,17 +23,17 @@ export class MoodRepository extends BaseRepository {
     });
   }
 
-  public static findMany(userId: number) {
-    return this.search("", { userId });
+  public static findMany() {
+    return this.search("");
   }
 
-  public static search(query: string, filters: MoodFilterOptions) {
+  public static search(query: string) {
     query = query.trim();
-    const { userId } = filters;
-    const nameFilter = this.searchText(moods.name, query);
+    const user = AuthRepository.getSession();
+    const nameFilter = query ? like(moods.name, `%${query}%`) : undefined;
     const userMoods = db.query.moods.findMany({
       where: and(
-        eq(moods.userId, userId),
+        eq(moods.userId, user.id),
         isNull(moods.deletedAt),
         nameFilter,
       ),
@@ -50,15 +48,18 @@ export class MoodRepository extends BaseRepository {
   }
 
   public static async findById(id: number) {
+    const user = AuthRepository.getSession();
     return db.query.moods.findFirst({
       where: and(
         eq(moods.id, id),
-        isNull(moods.deletedAt)
+        isNull(moods.deletedAt),
+        or(isNull(moods.userId), eq(moods.userId, user.id))
       ),
     });
   }
 
   public static update(id: number, data: MoodUpdate) {
+    const user = AuthRepository.getSession();
     const safeData = moodUpdateSchema.safeParse(data);
     if (!safeData.success) {
       throw safeData.error;
@@ -67,8 +68,8 @@ export class MoodRepository extends BaseRepository {
     return db.transaction((tx) => {
       const [updated] = tx
         .update(moods)
-        .set(safeData.data)
-        .where(and(eq(moods.id, id), isNotNull(moods.userId)))
+        .set({ ...safeData.data, userId: user.id })
+        .where(and(eq(moods.id, id), eq(moods.userId, user.id)))
         .returning()
         .all();
 
@@ -81,10 +82,11 @@ export class MoodRepository extends BaseRepository {
   }
 
   public static async delete(id: number) {
+    const user = AuthRepository.getSession();
     return await db
       .update(moods)
       .set({ deletedAt: new Date() })
-      .where(and(eq(moods.id, id), isNotNull(moods.userId)))
+      .where(and(eq(moods.id, id), eq(moods.userId, user.id)))
       .returning();
   }
 }

@@ -5,18 +5,15 @@ import {
   behaviorInsertSchema,
   behaviorUpdateSchema,
 } from "@/lib/db/zod/schemas/behavior/index.schema";
-import { and, asc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, like, or } from "drizzle-orm";
 import { BaseRepository } from "./base-repository";
-
-export interface BehaviorFilterOptions {
-  userId: number;
-  categoryId?: number;
-}
+import { AuthRepository } from "./auth-repository";
 
 export class BehaviorRepository extends BaseRepository {
   public static create(data: BehaviorInsert) {
+    const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newBehavior] = this.insert(tx, data, behaviorInsertSchema, behaviors);
+      const [newBehavior] = this.insert(tx, { ...data, userId: user.id }, behaviorInsertSchema, behaviors);
 
       if (!newBehavior) {
         throw new DatabaseException("Falha ao criar comportamento");
@@ -26,19 +23,19 @@ export class BehaviorRepository extends BaseRepository {
     });
   }
 
-  public static findMany(userId: number) {
-    return this.search("", { userId });
+  public static findMany() {
+    return this.search("");
   }
 
-  public static search(query: string, filters: BehaviorFilterOptions) {
+  public static search(query: string, categoryId?: number) {
     query = query.trim();
-    const { userId, categoryId } = filters;
-    const contentFilter = this.searchText(behaviors.content, query);
+    const user = AuthRepository.getSession();
+    const contentFilter = query ? like(behaviors.content, `%${query}%`) : undefined;
     const categoryFilter = categoryId === undefined ? undefined : eq(categories.id, categoryId);
     const userBehaviors = db.query.categories.findMany({
       where: and(
         eq(categories.type, "behavior"),
-        eq(categories.userId, userId),
+        eq(categories.userId, user.id),
         isNull(categories.deletedAt),
         categoryFilter,
       ),
@@ -46,7 +43,7 @@ export class BehaviorRepository extends BaseRepository {
         behaviors: {
           where: and(
             isNull(behaviors.deletedAt),
-            eq(behaviors.userId, userId),
+            eq(behaviors.userId, user.id),
             contentFilter,
           ),
           orderBy: [asc(behaviors.orderIndex), asc(behaviors.id)],
@@ -65,7 +62,7 @@ export class BehaviorRepository extends BaseRepository {
         behaviors: {
           where: and(
             isNull(behaviors.deletedAt),
-            or(isNull(behaviors.userId), eq(behaviors.userId, userId)),
+            or(isNull(behaviors.userId), eq(behaviors.userId, user.id)),
             contentFilter,
           ),
           orderBy: [asc(behaviors.orderIndex), asc(behaviors.id)],
@@ -79,10 +76,12 @@ export class BehaviorRepository extends BaseRepository {
   }
 
   public static async findById(id: number) {
+    const user = AuthRepository.getSession();
     return db.query.behaviors.findFirst({
       where: and(
         eq(behaviors.id, id),
-        isNull(behaviors.deletedAt)
+        isNull(behaviors.deletedAt),
+        or(isNull(behaviors.userId), eq(behaviors.userId, user.id))
       ),
       with: {
         category: true,
@@ -91,6 +90,7 @@ export class BehaviorRepository extends BaseRepository {
   }
 
   public static update(id: number, data: BehaviorUpdate) {
+    const user = AuthRepository.getSession();
     const safeData = behaviorUpdateSchema.safeParse(data);
     if (!safeData.success) {
       throw safeData.error;
@@ -99,8 +99,8 @@ export class BehaviorRepository extends BaseRepository {
     return db.transaction((tx) => {
       const [updated] = tx
         .update(behaviors)
-        .set(safeData.data)
-        .where(and(eq(behaviors.id, id), isNotNull(behaviors.userId)))
+        .set({ ...safeData.data, userId: user.id })
+        .where(and(eq(behaviors.id, id), eq(behaviors.userId, user.id)))
         .returning()
         .all();
 
@@ -112,13 +112,14 @@ export class BehaviorRepository extends BaseRepository {
     });
   }
 
-  public static delete(ids: number[], userId: number) {
+  public static delete(ids: number[]) {
+    const user = AuthRepository.getSession();
     return db
       .update(behaviors)
       .set({ deletedAt: new Date() })
       .where(and(
         inArray(behaviors.id, ids),
-        eq(behaviors.userId, userId),
+        eq(behaviors.userId, user.id),
       ))
       .returning().all();
   }
