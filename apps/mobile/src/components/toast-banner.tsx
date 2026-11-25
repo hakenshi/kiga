@@ -1,7 +1,8 @@
 import { useToastStore } from "@/stores/toast-store";
 import { AlertCircle, Info, X } from "lucide-react-native";
 import { memo } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text } from "@/components/ui/text";
+import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export const ToastBanner = memo(function ToastBanner() {

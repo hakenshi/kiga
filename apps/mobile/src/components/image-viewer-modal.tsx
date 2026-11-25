@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { X } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Text } from "@/components/ui/text";
 import {
   FlatList,
   Modal,
@@ -8,7 +9,6 @@ import {
   NativeSyntheticEvent,
   Pressable,
   StatusBar,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";

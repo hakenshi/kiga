@@ -1,5 +1,6 @@
 import { CornerDownRight } from "lucide-react-native";
-import { Pressable, PressableProps, Text } from "react-native";
+import { Text } from "@/components/ui/text";
+import { Pressable, PressableProps } from "react-native";
 
 export default function ContinueButton({ ...rest }: PressableProps) {
 

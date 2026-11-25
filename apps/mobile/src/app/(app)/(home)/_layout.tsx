@@ -6,7 +6,8 @@ import { VStack } from "@/components/ui/vstack";
 import { Tabs, usePathname } from "expo-router";
 import { CalendarIcon, ChartBar, Check, ChevronDown, HomeIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, UserIcon, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { AppState, Pressable, Text, View } from "react-native";
+import { Text } from "@/components/ui/text";
+import { AppState, Pressable, View } from "react-native";
 import { revalidateNoteCaches } from "@/stores/revalidate-note-caches";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Drawer, DrawerBackdrop, DrawerBody, DrawerCloseButton, DrawerContent, DrawerHeader } from "@/components/ui/drawer";
@@ -153,7 +154,7 @@ export default function HomeLayout() {
             </ButtonGroup>
             {activeFilterLabel && (
               <HStack className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 items-center justify-between">
-                <Text className="text-xs font-subtitle-medium text-zinc-600">
+                <Text className="text-xs font-medium text-zinc-600">
                   {activeFilterLabel}
                 </Text>
                 <Pressable
@@ -162,7 +163,7 @@ export default function HomeLayout() {
                   className="flex-row items-center gap-1 active:opacity-70"
                 >
                   <X size={13} color="#18181B" />
-                  <Text className="text-xs font-subtitle-semibold text-zinc-900">
+                  <Text className="text-xs font-semibold text-zinc-900">
                     Ver todos
                   </Text>
                 </Pressable>
@@ -180,7 +181,7 @@ export default function HomeLayout() {
                     <Text className="text-base font-heading text-zinc-900">
                       Selecionar ano
                     </Text>
-                    <Text className="text-xs font-subtitle text-zinc-500">
+                    <Text className="text-xs font-normal text-zinc-500">
                       Apenas anos desde a criação da sua conta
                     </Text>
                   </VStack>
@@ -211,7 +212,7 @@ export default function HomeLayout() {
                           </Text>
                           {y.isSelected && <Check size={15} color="#FFFFFF" />}
                         </HStack>
-                        <Text className={`text-[11px] font-subtitle ${y.isSelected ? "text-zinc-400" : y.disabled ? "text-zinc-300" : "text-zinc-500"}`}>
+                        <Text className={`text-[11px] font-normal ${y.isSelected ? "text-zinc-400" : y.disabled ? "text-zinc-300" : "text-zinc-500"}`}>
                           {y.subtitle}
                         </Text>
                       </Pressable>
@@ -232,7 +233,7 @@ export default function HomeLayout() {
                     <Text className="text-base font-heading text-zinc-900">
                       Selecionar mês
                     </Text>
-                    <Text className="text-xs font-subtitle text-zinc-500">
+                    <Text className="text-xs font-normal text-zinc-500">
                       {yearLabel} • Meses futuros ou sem notas ficam bloqueados
                     </Text>
                   </VStack>
@@ -258,12 +259,12 @@ export default function HomeLayout() {
                           }`}
                       >
                         <HStack className="items-center gap-1">
-                          <Text className={`text-xs font-subtitle-semibold ${m.isSelected ? "text-white" : m.disabled ? "text-zinc-300" : "text-zinc-900"}`}>
+                          <Text className={`text-xs font-semibold ${m.isSelected ? "text-white" : m.disabled ? "text-zinc-300" : "text-zinc-900"}`}>
                             {m.label}
                           </Text>
                           {m.isSelected && <Check size={12} color="#FFFFFF" />}
                         </HStack>
-                        <Text className={`text-[10px] font-subtitle ${m.isSelected ? "text-zinc-400" : m.disabled ? "text-zinc-300" : "text-zinc-500"}`}>
+                        <Text className={`text-[10px] font-normal ${m.isSelected ? "text-zinc-400" : m.disabled ? "text-zinc-300" : "text-zinc-500"}`}>
                           {m.subtitle}
                         </Text>
                       </Pressable>
@@ -284,7 +285,7 @@ export default function HomeLayout() {
                     <Text className="text-base font-heading text-zinc-900">
                       Selecionar semana
                     </Text>
-                    <Text className="text-xs font-subtitle text-zinc-500">
+                    <Text className="text-xs font-normal text-zinc-500">
                       {monthLabel} de {yearLabel} • Apenas semanas até hoje
                     </Text>
                   </VStack>
@@ -323,10 +324,10 @@ export default function HomeLayout() {
                             </Text>
                           </View>
                           <VStack className="flex-1">
-                            <Text className={`text-xs font-subtitle-semibold ${mw.isSelected ? "text-white" : mw.disabled ? "text-zinc-300" : "text-zinc-900"}`}>
+                            <Text className={`text-xs font-semibold ${mw.isSelected ? "text-white" : mw.disabled ? "text-zinc-300" : "text-zinc-900"}`}>
                               {mw.title}
                             </Text>
-                            <Text className={`text-[11px] font-subtitle ${mw.isSelected ? "text-zinc-400" : mw.disabled ? "text-zinc-300" : "text-zinc-500"}`}>
+                            <Text className={`text-[11px] font-normal ${mw.isSelected ? "text-zinc-400" : mw.disabled ? "text-zinc-300" : "text-zinc-500"}`}>
                               {mw.subtitle}
                             </Text>
                           </VStack>
@@ -334,7 +335,7 @@ export default function HomeLayout() {
                         <HStack className="items-center gap-2">
                           {mw.isCurrentWeek && (
                             <View className={`px-2 py-0.5 rounded-full ${mw.isSelected ? "bg-zinc-800" : "bg-zinc-200"}`}>
-                              <Text className={`text-[10px] font-subtitle-semibold ${mw.isSelected ? "text-white" : "text-zinc-900"}`}>
+                              <Text className={`text-[10px] font-semibold ${mw.isSelected ? "text-white" : "text-zinc-900"}`}>
                                 Esta semana
                               </Text>
                             </View>

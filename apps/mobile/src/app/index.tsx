@@ -21,10 +21,10 @@ export default function Index() {
         <Text className="text-2xl text-center font-heading text-foreground">
           Bem-vindo ao Kiga!
         </Text>
-        <Text className="text-lg text-muted-foreground text-center font-subtitle">
+        <Text className="text-lg text-muted-foreground text-center font-normal">
           Seu diário privado para registrar pensamentos, emoções e humor.
         </Text>
-        <Text className="text-lg text-muted-foreground text-center font-subtitle">
+        <Text className="text-lg text-muted-foreground text-center font-normal">
           100% offline
         </Text>
       </VStack>

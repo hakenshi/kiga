@@ -33,7 +33,7 @@ const inputSlotStyle = tva({
 });
 
 const inputFieldStyle = tva({
-  base: 'flex-1 text-foreground font-sans font-normal text-sm md:text-sm py-1 h-full placeholder:text-muted-foreground  web:outline-none ios:leading-0 web:cursor-text web:data-[disabled=true]:cursor-not-allowed',
+  base: 'flex-1 text-foreground font-sans font-medium text-sm md:text-sm py-1 h-full placeholder:text-muted-foreground web:outline-none ios:leading-0 web:cursor-text web:data-[disabled=true]:cursor-not-allowed',
 });
 
 type IInputProps = React.ComponentProps<typeof UIInput> &
@@ -96,13 +96,21 @@ const InputField = React.forwardRef<
   React.ComponentRef<typeof UIInput.Input>,
   IInputFieldProps
 >(function InputField({ className, style, ...props }, ref) {
+  const isBold =
+    className?.includes('font-bold') || className?.includes('font-heading');
+  const isSemiBold = className?.includes('font-semibold');
+
   return (
     <UIInput.Input
       ref={ref}
       {...props}
       style={[
         {
-          fontFamily: 'PlusJakartaSans_400Regular',
+          fontFamily: isBold
+            ? 'PlusJakartaSans_700Bold'
+            : isSemiBold
+              ? 'PlusJakartaSans_600SemiBold'
+              : 'PlusJakartaSans_500Medium',
           fontWeight: 'normal',
         },
         style,

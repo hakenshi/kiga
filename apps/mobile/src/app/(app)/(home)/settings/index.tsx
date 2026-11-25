@@ -1,5 +1,5 @@
 import { VStack } from "@/components/ui/vstack";
-import { Text } from "react-native";
+import { Text } from "@/components/ui/text";
 
 export default function SettingsPage() {
   return (

@@ -1,6 +1,6 @@
+import { Text, type ITextProps } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import React, { PropsWithChildren } from "react";
-import { Text, TextProps } from "react-native";
 
 export interface AuthHeaderProps extends PropsWithChildren {
   className?: string;
@@ -14,7 +14,7 @@ export function AuthHeader({ children, className }: AuthHeaderProps) {
   );
 }
 
-export interface AuthTitleProps extends PropsWithChildren, TextProps {
+export interface AuthTitleProps extends PropsWithChildren, ITextProps {
   className?: string;
 }
 
@@ -30,13 +30,13 @@ export function AuthTitle({
   );
 }
 
-export interface AuthSubtitleProps extends PropsWithChildren, TextProps {
+export interface AuthSubtitleProps extends PropsWithChildren, ITextProps {
   className?: string;
 }
 
 export function AuthSubtitle({
   children,
-  className = "text-zinc-600 font-subtitle",
+  className = "text-zinc-600 font-normal",
   ...props
 }: AuthSubtitleProps) {
   return (

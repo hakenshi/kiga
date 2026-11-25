@@ -1,7 +1,8 @@
 import { Href, Link, usePathname } from "expo-router";
 import { LucideIcon } from "lucide-react-native";
 import { PropsWithChildren } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text } from "@/components/ui/text";
+import { Pressable, View } from "react-native";
 
 interface Props extends PropsWithChildren {
   Icon: LucideIcon;

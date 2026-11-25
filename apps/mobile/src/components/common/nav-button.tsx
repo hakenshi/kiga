@@ -76,8 +76,8 @@ export default function NavButton({
         minimumFontScale={0.8}
         className={`text-xs mt-1 text-center w-full ${
           isHighlighted
-            ? "text-zinc-900 font-subtitle-semibold"
-            : "text-zinc-500 font-subtitle"
+            ? "text-zinc-900 font-semibold"
+            : "text-zinc-500 font-normal"
         }`}
       >
         {children}

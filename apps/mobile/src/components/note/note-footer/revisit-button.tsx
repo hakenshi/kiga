@@ -1,5 +1,6 @@
 import { RefreshCcw } from "lucide-react-native";
-import { Pressable, PressableProps, Text } from "react-native";
+import { Text } from "@/components/ui/text";
+import { Pressable, PressableProps } from "react-native";
 
 export default function RevisitButton({ onPress, ...rest }: PressableProps) {
   return (

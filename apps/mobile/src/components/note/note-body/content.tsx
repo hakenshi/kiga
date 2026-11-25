@@ -1,6 +1,7 @@
 import { VStack } from "@/components/ui/vstack";
 import { useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "@/components/ui/text";
+import { Pressable } from "react-native";
 import { useNote } from "../note-context";
 export default function Content() {
 
@@ -22,7 +23,7 @@ export default function Content() {
   return (
 
     <VStack space="xs">
-      <Text className="font-inter leading-5 text-zinc-900 text-base">
+      <Text className="font-normal leading-5 text-zinc-900 text-base">
         {shouldTruncate && !expand ? `${displayText}...` : displayText}
       </Text>
       {shouldTruncate && (
@@ -30,7 +31,7 @@ export default function Content() {
           onPress={() => setExpand((e) => !e)}
           className="self-start py-0.5"
         >
-          <Text className="text-xs font-subtitle-semibold text-zinc-900 underline">
+          <Text className="text-xs font-semibold text-zinc-900 underline">
             {expand ? "Mostrar menos" : "Ver mais"}
           </Text>
         </Pressable>

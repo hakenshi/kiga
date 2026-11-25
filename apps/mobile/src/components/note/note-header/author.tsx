@@ -4,7 +4,7 @@ import { VStack } from "@/components/ui/vstack";
 import { useAuthStore } from "@/stores/auth-store";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Text } from "react-native";
+import { Text } from "@/components/ui/text";
 import { useNote } from "../note-context";
 export default function Author() {
   const user = useAuthStore(e => e.user)
@@ -26,13 +26,13 @@ export default function Author() {
           >
             {user?.firstName} {user?.secondName}
           </Text>
-          <Text className="text-sm capitalize text-center font-subtitle text-gray-500">
+          <Text className="text-sm capitalize text-center font-normal text-gray-500">
             {format(note.date, "MMM dd", { locale: ptBR })}
 
           </Text>
         </HStack>
         <HStack className="items-center" space="xs">
-          <Text className="text-sm font-subtitle text-gray-500">
+          <Text className="text-sm font-normal text-gray-500">
             @{user?.username}
           </Text>
         </HStack>

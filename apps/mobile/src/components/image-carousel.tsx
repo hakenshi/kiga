@@ -1,12 +1,12 @@
 import { Image } from "expo-image";
 import { Crop, X } from "lucide-react-native";
 import { memo, useCallback, useState } from "react";
+import { Text } from "@/components/ui/text";
 import {
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
-  Text,
   View,
 } from "react-native";
 import { ImageViewerModal } from "./image-viewer-modal";

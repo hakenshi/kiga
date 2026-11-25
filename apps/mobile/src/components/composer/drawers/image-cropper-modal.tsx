@@ -324,7 +324,7 @@ export default function ImageCropperModal({
             <Text className="text-base font-heading text-zinc-900">
               Ajustar imagem
             </Text>
-            <Text className="text-xs font-subtitle text-zinc-600">
+            <Text className="text-xs font-normal text-zinc-600">
               Arraste os cantos ou bordas para recortar
             </Text>
           </VStack>
@@ -602,7 +602,7 @@ export default function ImageCropperModal({
                     className={`text-xs ${
                       isSelected
                         ? "font-heading text-white"
-                        : "font-subtitle-medium text-zinc-600"
+                        : "font-medium text-zinc-600"
                     }`}
                   >
                     {item.label}
