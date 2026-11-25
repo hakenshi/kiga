@@ -14,6 +14,7 @@ import {
   noteThoughts,
   profileImages,
   reactions,
+  sessions,
   thoughts,
   users,
 } from "./schema";
@@ -27,6 +28,14 @@ export const userRelation = relations(users, ({ many }) => ({
   reactions: many(reactions),
   behaviors: many(behaviors),
   notes: many(notes),
+  sessions: many(sessions),
+}));
+
+export const sessionRelations = relations(sessions, ({ one }) => ({
+  user: one(users, {
+    fields: [sessions.userId],
+    references: [users.id],
+  }),
 }));
 
 export const categoriesRelation = relations(categories, ({ one, many }) => ({
@@ -112,7 +121,7 @@ export const noteRepliesRelations = relations(noteReplies, ({ one }) => ({
     relationName: "noteThread",
   }),
   reply: one(notes, {
-    fields: [noteReplies.id],
+    fields: [noteReplies.replyId],
     references: [notes.id],
     relationName: "replyContent",
   }),

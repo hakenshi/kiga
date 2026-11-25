@@ -1,7 +1,10 @@
 import { noteReposts } from "@/lib/db/schema";
-import { createInsertSchema, createSelectSchema } from "drizzle-zod";
+import { createInsertSchema } from "drizzle-zod";
+import { noteRepostRowSelectSchema, noteRowSelectSchema } from "../rows.schema";
 
-export const noteRepostSelectSchema = createSelectSchema(noteReposts);
+export const noteRepostSelectSchema = noteRepostRowSelectSchema.extend({
+  note: noteRowSelectSchema.optional(),
+});
 export const noteRepostInsertSchema = createInsertSchema(noteReposts).omit({
   id: true,
 });

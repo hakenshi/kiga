@@ -1,4 +1,4 @@
-import { createInsertSchema, createSelectSchema } from "drizzle-zod";
+import { createInsertSchema } from "drizzle-zod";
 import { format, isFuture, isValid, parse } from "date-fns";
 import { z } from "zod/v4";
 import { genderEnum, profileImages, pronounEnum, users } from "../../schema";
@@ -9,14 +9,15 @@ import { moodSelectSchema } from "./mood/index.schema";
 import { reactionSelectSchema } from "./reaction/index.schema";
 import { thoughtSelectSchema } from "./thought/index.schema";
 import { noteSelectSchema } from "./note/index.schema";
+import { profileImageRowSelectSchema, sessionRowSelectSchema, userSelectBaseSchema } from "./rows.schema";
 
-// ─── TABELAS BASE (SELECT SCHEMAS VIA DRIZZLE-ZOD) ─────────────────────────
-export const userSelectBaseSchema = createSelectSchema(users).omit({
-  password: true,
-  pin: true,
+export const profileImageSelectSchema = profileImageRowSelectSchema.extend({
+  user: userSelectBaseSchema.optional(),
 });
 
-export const profileImageSelectSchema = createSelectSchema(profileImages);
+export const sessionSelectSchema = sessionRowSelectSchema.extend({
+  user: userSelectBaseSchema.optional(),
+});
 
 // ─── TABELAS BASE (INSERT SCHEMAS VIA DRIZZLE-ZOD) ─────────────────────────
 export const userInsertBaseSchema = createInsertSchema(users, {
@@ -59,7 +60,7 @@ export const userInsertSchema = userInsertBaseSchema.transform((data) => ({
   secondName: data.secondName.trim(),
 }));
 
-export const userUpdateSchema = userInsertBaseSchema.partial();
+export const userUpdateSchema = userInsertBaseSchema.partial().omit({ id: true });
 
 
 export const profileImageInsertSchema = createInsertSchema(profileImages, {
@@ -113,4 +114,5 @@ export const userWithRelationsSchema = userSelectBaseSchema.extend({
   moods: z.array(moodSelectSchema).optional(),
   profileImages: z.array(profileImageSelectSchema).optional(),
   notes: z.array(noteSelectSchema).optional(),
+  sessions: z.array(sessionSelectSchema).optional(),
 });

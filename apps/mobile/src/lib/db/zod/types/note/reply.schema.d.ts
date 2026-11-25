@@ -5,6 +5,6 @@ import type {
 } from "@/lib/db/zod/schemas/note/reply.schema";
 
 declare global {
-  type NoteReply = z.infer<typeof noteRepliesSelectSchema>;
+  type NoteReplyLink = z.infer<typeof noteRepliesSelectSchema>;
   type NoteReplyInsert = z.infer<typeof noteRepliesInsertSchema>;
 }

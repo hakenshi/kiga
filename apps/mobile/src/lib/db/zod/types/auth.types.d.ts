@@ -6,10 +6,10 @@ import type {
   registerSchema,
   userInsertBaseSchema,
   userInsertSchema,
-  userSelectBaseSchema,
   userUpdateSchema,
   userWithRelationsSchema,
 } from "../schemas/auth.schema";
+import type { userSelectBaseSchema } from "../schemas/rows.schema";
 
 declare global {
   interface Buffer extends Uint8Array { }

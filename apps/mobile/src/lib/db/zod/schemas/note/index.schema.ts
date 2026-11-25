@@ -1,40 +1,37 @@
 import { notes } from "@/lib/db/schema";
-import { createSelectSchema, createInsertSchema } from "drizzle-zod";
+import { createInsertSchema } from "drizzle-zod";
 import z from "zod";
-import { noteEmotionsSelectSchema } from "@/lib/db/zod/schemas/note/emotion.schema";
-import { noteBehaviorSelectSchema } from "@/lib/db/zod/schemas/note/behavior.schema";
-import { noteReactionsSelectSchema } from "@/lib/db/zod/schemas/note/reaction.schema";
-import { noteRepliesSelectSchema } from "@/lib/db/zod/schemas/note/reply.schema";
-import { noteImagesSelectSchema } from "@/lib/db/zod/schemas/note/image.schema";
-import { noteRepostSelectSchema } from "@/lib/db/zod/schemas/note/repost.schema";
-import { noteThoughtsSelectSchema } from "@/lib/db/zod/schemas/note/thought.schema";
-import { behaviorSelectSchema } from "@/lib/db/zod/schemas/behavior/index.schema";
-import { emotionSelectSchema } from "@/lib/db/zod/schemas/emotion/index.schema";
-import { moodSelectSchema } from "@/lib/db/zod/schemas/mood/index.schema";
-import { reactionSelectSchema } from "@/lib/db/zod/schemas/reaction/index.schema";
-import { thoughtSelectSchema } from "@/lib/db/zod/schemas/thought/index.schema";
+import { moodRowSelectSchema, noteRowSelectSchema, userSelectBaseSchema } from "../rows.schema";
+import { noteBehaviorSelectSchema } from "./behavior.schema";
+import { noteEmotionsSelectSchema } from "./emotion.schema";
+import { noteImagesSelectSchema } from "./image.schema";
+import { noteReactionsSelectSchema } from "./reaction.schema";
+import { noteRepliesSelectSchema } from "./reply.schema";
+import { noteRepostSelectSchema } from "./repost.schema";
+import { noteThoughtsSelectSchema } from "./thought.schema";
 
-const noteSelectBaseSchema = createSelectSchema(notes).extend({
-  noteBehaviors: noteBehaviorSelectSchema.extend({ behavior: behaviorSelectSchema }).array(),
-  noteEmotions: noteEmotionsSelectSchema.extend({ emotion: emotionSelectSchema }).array(),
-  noteImages: noteImagesSelectSchema.array(),
-  noteReactions: noteReactionsSelectSchema.extend({ reaction: reactionSelectSchema }).array(),
-  noteThoughts: noteThoughtsSelectSchema.extend({ thought: thoughtSelectSchema }).array(),
-  mood: moodSelectSchema.nullable(),
-  isRepost: z.boolean(),
-  isPureRepost: z.boolean(),
-  reposts: noteRepostSelectSchema.array(),
+const noteWithoutThreadSelectSchema = noteRowSelectSchema.extend({
+  user: userSelectBaseSchema.optional(),
+  mood: moodRowSelectSchema.nullable().optional(),
+  noteReactions: noteReactionsSelectSchema.partial({ id: true, noteId: true, reactionId: true }).array().optional(),
+  noteThoughts: noteThoughtsSelectSchema.partial({ id: true, noteId: true, thoughtsId: true }).array().optional(),
+  noteEmotions: noteEmotionsSelectSchema.partial({ id: true, noteId: true, emotionId: true }).array().optional(),
+  noteBehaviors: noteBehaviorSelectSchema.partial({ id: true, noteId: true, behaviorId: true }).array().optional(),
+  noteImages: noteImagesSelectSchema.partial({ noteId: true }).array().optional(),
+  reposts: noteRepostSelectSchema.array().optional(),
 });
 
-export const noteReplySelectSchema = noteSelectBaseSchema.extend({
-  thread: z.tuple([]).default([]),
+export const noteSelectSchema = noteWithoutThreadSelectSchema.extend({
+  thread: noteRepliesSelectSchema
+    .partial({ id: true, noteId: true, replyId: true })
+    .extend({ reply: noteWithoutThreadSelectSchema.optional() })
+    .array()
+    .optional(),
 });
 
-export const noteSelectSchema = noteSelectBaseSchema.extend({
-  thread: noteRepliesSelectSchema.extend({ reply: noteReplySelectSchema }).array(),
-});
+export const noteRecordInsertSchema = createInsertSchema(notes);
 
-const noteInsertBaseSchema = createInsertSchema(notes)
+const noteInsertBaseSchema = noteRecordInsertSchema
   .extend({
     noteBehaviors: z.array(z.number()).optional(),
     noteEmotions: z.array(z.number()).optional(),
@@ -50,6 +47,10 @@ const noteInsertBaseSchema = createInsertSchema(notes)
 
 export const noteInsertSchema = noteInsertBaseSchema.omit({
   id: true,
+  userId: true,
 });
 
-export const noteUpdateSchema = noteInsertBaseSchema.partial();
+export const noteUpdateSchema = noteInsertBaseSchema.partial().omit({
+  id: true,
+  userId: true,
+});

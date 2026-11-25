@@ -1,0 +1,1 @@
+ALTER TABLE `notes` ADD `behaviorReport` text DEFAULT '' NOT NULL;

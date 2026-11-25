@@ -1,4 +1,5 @@
-import { integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+import { check, integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 
 export const genderEnum = ["male", "female", "non_binary", "other", "prefer_not_to_say"] as const;
 export type Gender = (typeof genderEnum)[number];
@@ -29,6 +30,13 @@ export const users = sqliteTable("users", {
   pronoun: text({ enum: pronounEnum }),
   createdAt: integer({ mode: "timestamp" }).notNull().$defaultFn(() => new Date())
 });
+
+export const sessions = sqliteTable("sessions", {
+  id: integer().primaryKey().default(1),
+  userId: integer().notNull().references(() => users.id, { onDelete: "cascade" }),
+}, (table) => [
+  check("sessions_singleton", sql`${table.id} = 1`),
+]);
 
 export const profileImages = sqliteTable("profile_images", {
   id: integer().primaryKey({ autoIncrement: true }),
@@ -91,6 +99,7 @@ export const notes = sqliteTable("notes", {
   fixed: integer({ mode: "boolean" }).notNull().default(false),
   noteType: text({ enum: noteTypeEnum }),
   content: text().notNull(),
+  behaviorReport: text().notNull().default(""),
   date: integer({ mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
   deletedAt: integer({ mode: "timestamp" }),
   createdAt: integer({ mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
@@ -143,9 +152,9 @@ export const noteBehaviors = sqliteTable("note_behaviors", {
 
 
 export const noteReplies = sqliteTable("note_replies", {
-  // Compartilha o ID do registro que contém o texto e os recursos da resposta.
-  id: integer().primaryKey().references(() => notes.id, { onDelete: "cascade" }),
+  id: integer().primaryKey({ autoIncrement: true }),
   noteId: integer().notNull().references(() => notes.id, { onDelete: "cascade" }),
+  replyId: integer().notNull().unique().references(() => notes.id, { onDelete: "cascade" }),
 })
 
 export const noteReposts = sqliteTable("note_reposts", {

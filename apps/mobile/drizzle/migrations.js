@@ -29,6 +29,9 @@ import m0024 from './0024_pretty_ted_forrester.sql';
 import m0025 from './0025_fixed_echo.sql';
 import m0026 from './0026_normalize_notes.sql';
 import m0027 from './0027_flat_note_replies.sql';
+import m0028 from './0028_local_session.sql';
+import m0029 from './0029_note_behavior_report.sql';
+import m0030 from './0030_separate_reply_link_id.sql';
 
   export default {
     journal,
@@ -60,7 +63,10 @@ m0023,
 m0024,
 m0025,
 m0026,
-m0027
+m0027,
+m0028,
+m0029,
+m0030
     }
   }
   
