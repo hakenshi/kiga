@@ -1,0 +1,153 @@
+import { mutationOptions } from "@tanstack/react-query";
+import { z } from "zod";
+import { noteInsertSchema, noteUpdateSchema } from "@/lib/db/zod/schemas/note/index.schema";
+import { ForbiddenException } from "@/lib/exceptions/forbidden/index.exception";
+import { ValidationException } from "@/lib/exceptions/validation/index.exception";
+import { AuthRepository } from "@/repositories/auth-repository";
+import { NoteRepository } from "@/repositories/note-repository";
+import { useEditNoteCacheStore } from "@/stores/edit-note-cache-store";
+import { useNewNoteCacheStore } from "@/stores/new-note-cache-store";
+import { useReplyNoteCacheStore } from "@/stores/reply-note-cache-store";
+import { useRepostNoteCacheStore } from "@/stores/repost-note-cache-store";
+import { useToastStore } from "@/stores/toast-store";
+import { noteKeys } from "./keys";
+
+const noteIdSchema = z.coerce.number().int().positive("Informe a nota que está sendo respondida.");
+
+export const noteMutations = {
+  create: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async (data: NoteInsert) => NoteRepository.create(data),
+      onSuccess: (_note, _data, _result, { client }) =>
+        client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
+    });
+  },
+  update: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async ({ noteId, data }: { noteId: number; data: NoteUpdate }) =>
+        NoteRepository.update(noteId, data),
+      onSuccess: (_note, _data, _result, { client }) =>
+        client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
+    });
+  },
+  createDraft: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async () => {
+        const draft = useNewNoteCacheStore.getState();
+        if (!draft.revalidate()) throw new ValidationException("O rascunho não está mais disponível.");
+        const data = noteInsertSchema.parse({ ...draft.note, noteType: "note" });
+        return NoteRepository.create(data);
+      },
+      onSuccess: (_note, _data, _result, { client }) => {
+        useNewNoteCacheStore.getState().clear();
+        return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
+      },
+    });
+  },
+  updateDraft: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async () => {
+        const draft = useEditNoteCacheStore.getState();
+        if (!draft.revalidate()) throw new ValidationException("O rascunho não está mais disponível.");
+        const data = noteUpdateSchema.parse(draft.note);
+        if (draft.noteId === null) throw new ValidationException("Informe a nota que está sendo editada.");
+        return NoteRepository.update(draft.noteId, data);
+      },
+      onSuccess: (_note, _data, _result, { client }) => {
+        useEditNoteCacheStore.getState().clear();
+        return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
+      },
+    });
+  },
+  replyDraft: (noteId: string) => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async () => {
+        const id = noteIdSchema.parse(noteId);
+        const draft = useReplyNoteCacheStore.getState();
+        if (!draft.revalidate()) throw new ValidationException("O rascunho não está mais disponível.");
+        const data = noteInsertSchema.parse({ ...draft.note, noteType: "reply" });
+        return NoteRepository.reply(id, data);
+      },
+      onSuccess: (_note, _data, _result, { client }) => {
+        useReplyNoteCacheStore.getState().clear();
+        return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
+      },
+    });
+  },
+  repostDraft: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async () => {
+        const draft = useRepostNoteCacheStore.getState();
+        if (!draft.revalidate()) throw new ValidationException("O rascunho não está mais disponível.");
+        const data = noteInsertSchema.parse({ ...draft.note, noteType: "repost" });
+        return NoteRepository.create(data);
+      },
+      onSuccess: (_note, _data, _result, { client }) => {
+        useRepostNoteCacheStore.getState().clear();
+        return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
+      },
+    });
+  },
+  revisit: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async (note: NoteReply) => {
+        return NoteRepository.create({
+          noteType: "repost",
+          content: note.content,
+          behaviorReport: note.behaviorReport,
+          moodId: note.moodId,
+          noteBehaviors: note.noteBehaviors.map(({ behavior }) => behavior.id),
+          noteEmotions: note.noteEmotions.map(({ emotion }) => emotion.id),
+          noteImages: note.noteImages.map(({ imageUrl }) => imageUrl),
+          noteReactions: note.noteReactions.map(({ reaction }) => reaction.id),
+          noteThoughts: note.noteThoughts.map(({ thought }) => thought.id),
+        });
+      },
+      onSuccess: (_note, _data, _result, { client }) => {
+        useToastStore.getState().showInfo("Nota revisitada.");
+        return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
+      },
+    });
+  },
+  delete: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async (noteId: number) => {
+        if (AuthRepository.getSession().id !== userId) {
+          throw new ForbiddenException("A sessão não está mais disponível.");
+        }
+        return NoteRepository.delete(noteId);
+      },
+      onSuccess: ([deleted], noteId, _result, { client }) => {
+        if (!deleted) return;
+        useToastStore.getState().showAction("Nota excluída.", "Desfazer", () => {
+          void client.getMutationCache()
+            .build(client, noteMutations.restore(userId))
+            .execute(noteId)
+            .catch(() => {}); // O MutationCache já apresenta o erro.
+        });
+        return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
+      },
+    });
+  },
+  restore: (userId = AuthRepository.getSession().id) => {
+    return mutationOptions({
+      mutationFn: async (noteId: number) => {
+        if (AuthRepository.getSession().id !== userId) {
+          throw new ForbiddenException("A sessão não está mais disponível.");
+        }
+        return NoteRepository.restore(noteId);
+      },
+      onSuccess: ([restored], _noteId, _result, { client }) => {
+        if (restored) return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
+      },
+    });
+  },
+};

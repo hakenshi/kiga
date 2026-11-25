@@ -1,0 +1,39 @@
+import { mutationOptions } from "@tanstack/react-query";
+import * as Crypto from "expo-crypto";
+import { userInsertBaseSchema } from "@/lib/db/zod/schemas/auth.schema";
+import { AuthRepository } from "@/repositories/auth-repository";
+import { useAuthStore } from "@/stores/auth-store";
+import { useRegisterStore } from "@/stores/register-store";
+
+export const authMutations = {
+  login: () =>
+    mutationOptions({
+      mutationFn: (data: LoginSchema) => AuthRepository.login(data),
+      onSuccess: (user) => {
+        useAuthStore.getState().setUser({ user, isAuthenticated: true });
+      },
+    }),
+  register: () =>
+    mutationOptions({
+      mutationFn: async (pin: string) => {
+        const { register } = useRegisterStore.getState();
+        const parsed = userInsertBaseSchema.parse({
+          ...register,
+          pin,
+        });
+        const password = await Crypto.digestStringAsync(
+          Crypto.CryptoDigestAlgorithm.MD5,
+          parsed.password,
+        );
+
+        return AuthRepository.register({
+          ...parsed,
+          password,
+        });
+      },
+      onSuccess: (createdUser) => {
+        useRegisterStore.getState().reset();
+        useAuthStore.getState().setUser({ user: createdUser, isAuthenticated: true });
+      },
+    }),
+};

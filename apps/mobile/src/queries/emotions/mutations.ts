@@ -1,0 +1,18 @@
+import { mutationOptions } from "@tanstack/react-query";
+import { AuthRepository } from "@/repositories/auth-repository";
+import { EmotionRepository } from "@/repositories/emotion-repository";
+import { noteKeys } from "@/queries/notes/keys";
+import { emotionKeys } from "./keys";
+
+export const emotionMutations = {
+  remove: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async (ids: number[]) => EmotionRepository.delete(ids),
+      onSuccess: (_deleted, _ids, _result, { client }) => Promise.all([
+        client.invalidateQueries({ queryKey: emotionKeys.all(userId) }),
+        client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
+      ]),
+    });
+  },
+};

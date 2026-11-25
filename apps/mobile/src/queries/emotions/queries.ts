@@ -1,34 +1,21 @@
-import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 import { readInitialData } from "@/lib/query-client";
-import { noteKeys } from "@/queries/notes/queries";
-import { emotionsAPI } from "./api";
-import type { EmotionsResponse } from "./types";
+import { AuthRepository } from "@/repositories/auth-repository";
+import { EmotionRepository } from "@/repositories/emotion-repository";
+import { emotionKeys } from "./keys";
 
-export function hasEmotion(emotions: EmotionsResponse, name: string) {
+export function hasEmotion(emotions: ReturnType<typeof EmotionRepository.search>, name: string) {
   const value = name.trim().toLowerCase();
   return emotions.some(category => category.emotions.some(emotion => emotion.name.toLowerCase() === value));
 }
 
-export const emotionKeys = {
-  all: (userId: number) => ["emotions", userId] as const,
-  list: (userId: number, query: string, categoryId?: number) =>
-    [...emotionKeys.all(userId), "list", { query: query.trim(), categoryId }] as const,
-};
-
 export const emotionQueries = {
-  list: (userId: number, query = "", categoryId?: number) => queryOptions({
-    queryKey: emotionKeys.list(userId, query, categoryId),
-    queryFn: () => emotionsAPI.getEmotions(userId, query, categoryId),
-    initialData: () => readInitialData(() => emotionsAPI.getEmotions(userId, query, categoryId)),
-  }),
-};
-
-export const emotionMutations = {
-  remove: (client: QueryClient, userId: number) => mutationOptions({
-    mutationFn: async (ids: number[]) => emotionsAPI.deleteEmotions(userId, ids),
-    onSuccess: () => Promise.all([
-      client.invalidateQueries({ queryKey: emotionKeys.all(userId) }),
-      client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
-    ]),
-  }),
+  list: (query = "", categoryId?: number) => {
+    const { id: userId } = AuthRepository.getSession();
+    return queryOptions({
+      queryKey: emotionKeys.list(userId, query, categoryId),
+      queryFn: () => EmotionRepository.search(query, categoryId),
+      initialData: () => readInitialData(() => EmotionRepository.search(query, categoryId)),
+    });
+  },
 };
