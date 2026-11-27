@@ -15,6 +15,7 @@ import { DatabaseException } from "@/lib/exceptions/database/index.exception";
 import { NotFoundException } from "@/lib/exceptions/not-found/index.exception";
 import { ValidationException } from "@/lib/exceptions/validation/index.exception";
 import { and, asc, desc, eq, exists, gte, isNotNull, isNull, like, lte, notExists, sql } from "drizzle-orm";
+import { unionAll } from "drizzle-orm/sqlite-core";
 import { BaseRepository } from "./base-repository";
 import { AuthRepository } from "./auth-repository";
 
@@ -262,6 +263,63 @@ export class NoteRepository extends BaseRepository {
       }
     );
   }
+
+  public static profileData({ limit, offset = 0 }: { limit?: number; offset?: number } = {}) {
+    const user = AuthRepository.getSession();
+
+    const userNotes = this.findAll({ limit, offset });
+
+    const userThreads = db.query.notes.findMany({
+      where: and(eq(notes.userId, user.id), eq(notes.noteType, "reply"), isNull(notes.deletedAt)),
+      orderBy: [desc(notes.id)],
+      limit,
+      offset,
+      with: this.withThread,
+    }).sync();
+
+    const userLiked = db.query.notes.findMany({
+      where: and(eq(notes.userId, user.id), isNull(notes.deletedAt), eq(notes.liked, true)),
+      orderBy: [desc(notes.fixed), desc(notes.id)],
+      limit,
+      offset,
+      with: this.withThread,
+    }).sync();
+
+    const fromProfile = db
+      .select({
+        id: profileImages.id,
+        url: profileImages.url,
+        source: sql<"avatar" | "banner" | "note">`${profileImages.type}`.as("source"),
+        noteId: sql<number | null>`null`.as("noteId"),
+      })
+      .from(profileImages)
+      .where(eq(profileImages.userId, user.id));
+
+    const fromNotes = db
+      .select({
+        id: noteImages.id,
+        url: noteImages.imageUrl,
+        source: sql<"avatar" | "banner" | "note">`${"note"}`.as("source"),
+        noteId: sql<number | null>`${noteImages.noteId}`.as("noteId"),
+      })
+      .from(noteImages)
+      .innerJoin(notes, eq(noteImages.noteId, notes.id))
+      .where(and(eq(notes.userId, user.id), isNull(notes.deletedAt)));
+
+    const mediaQuery = unionAll(fromProfile, fromNotes);
+    const media = limit !== undefined
+      ? mediaQuery.limit(limit).offset(offset).all()
+      : mediaQuery.all();
+
+    return {
+      notes: userNotes,
+      threads: userThreads,
+      liked: userLiked,
+      media,
+    };
+  }
 }
 
 export type NoteDateRange = { start: Date; end: Date };
+export type ProfileData = ReturnType<typeof NoteRepository.profileData>;
+export type ProfileMediaItem = ProfileData["media"][number];

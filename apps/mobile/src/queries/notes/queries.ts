@@ -5,11 +5,21 @@ import {
 } from "@tanstack/react-query";
 import { readInitialData } from "@/lib/query-client";
 import { AuthRepository } from "@/repositories/auth-repository";
-import { NoteRepository, type NoteDateRange } from "@/repositories/note-repository";
+import {
+  NoteRepository,
+  type NoteDateRange,
+  type ProfileData,
+} from "@/repositories/note-repository";
 import { noteKeys } from "./keys";
 
 const NOTE_PAGE_SIZE = 20;
 const flattenNotePages = ({ pages }: InfiniteData<Note[], number>) => pages.flat();
+const flattenProfilePages = ({ pages }: InfiniteData<ProfileData, number>): ProfileData => ({
+  notes: pages.flatMap((page) => page.notes),
+  threads: pages.flatMap((page) => page.threads),
+  liked: pages.flatMap((page) => page.liked),
+  media: pages.flatMap((page) => page.media),
+});
 
 export const noteQueries = {
   findAll: (enabled = true) => {
@@ -35,6 +45,28 @@ export const noteQueries = {
       queryKey: noteKeys.stats(userId),
       queryFn: read,
       initialData: () => readInitialData(read),
+    });
+  },
+  profileData: (enabled = true) => {
+    const { id: userId } = AuthRepository.getSession();
+    const read = (offset: number) => NoteRepository.profileData({ limit: NOTE_PAGE_SIZE, offset });
+    return infiniteQueryOptions({
+      queryKey: noteKeys.profileData(userId),
+      enabled,
+      queryFn: ({ pageParam }) => read(pageParam),
+      initialPageParam: 0,
+      initialData: enabled ? () => readInitialData(() => ({
+        pages: [read(0)],
+        pageParams: [0],
+      })) : undefined,
+      getNextPageParam: (lastPage, _pages, lastPageParam) =>
+        lastPage.notes.length === NOTE_PAGE_SIZE ||
+        lastPage.threads.length === NOTE_PAGE_SIZE ||
+        lastPage.liked.length === NOTE_PAGE_SIZE ||
+        lastPage.media.length === NOTE_PAGE_SIZE
+          ? lastPageParam + NOTE_PAGE_SIZE
+          : undefined,
+      select: flattenProfilePages,
     });
   },
   search: (query: string, dateRange?: NoteDateRange) => {
