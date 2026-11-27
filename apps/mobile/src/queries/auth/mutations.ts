@@ -1,6 +1,7 @@
 import { mutationOptions } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { userInsertBaseSchema } from "@/lib/db/zod/schemas/auth.schema";
+import { noteKeys } from "@/queries/notes/keys";
 import { AuthRepository } from "@/repositories/auth-repository";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRegisterStore } from "@/stores/register-store";
@@ -34,6 +35,17 @@ export const authMutations = {
       onSuccess: (createdUser) => {
         useRegisterStore.getState().reset();
         useAuthStore.getState().setUser({ user: createdUser, isAuthenticated: true });
+      },
+    }),
+  updateProfile: () =>
+    mutationOptions({
+      mutationFn: async (data: UserUpdateInput) => AuthRepository.updateProfile(data),
+      onSuccess: (updatedUser, _data, _result, { client }) => {
+        useAuthStore.getState().updateUser(updatedUser);
+        return Promise.all([
+          client.invalidateQueries({ queryKey: noteKeys.stats(updatedUser.id) }),
+          client.invalidateQueries({ queryKey: noteKeys.profileData(updatedUser.id) }),
+        ]);
       },
     }),
 };
