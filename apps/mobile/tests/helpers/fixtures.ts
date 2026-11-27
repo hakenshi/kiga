@@ -6,6 +6,7 @@ export const user: User = {
   birthDate: new Date(2000, 0, 1),
   gender: "other",
   pronoun: "other",
+  bannerColor: "#18181B",
   createdAt: new Date(2026, 0, 1),
 };
 

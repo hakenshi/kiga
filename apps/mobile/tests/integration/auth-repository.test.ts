@@ -55,6 +55,38 @@ describe("AuthRepository com SQLite", () => {
     expect(await AuthRepository.findById(created.id)).toMatchObject({ firstName: "Ana" });
   });
 
+  test("preserva o histórico de avatares e capas ao trocar de mídia ou escolher cor sólida", () => {
+    const created = AuthRepository.register(userInsert);
+    useAuthStore.getState().setUser({ user: created, isAuthenticated: true });
+
+    const withMedia = AuthRepository.updateProfile({
+      birthDate: "17/08/2003",
+      bannerColor: "#1E3A5F",
+      avatarUrl: "file:///avatar-1.png",
+      bannerUrl: "file:///banner-1.png",
+    });
+
+    expect(withMedia.bannerColor).toBe("#1E3A5F");
+    expect(withMedia.birthDate).toEqual(new Date(2003, 7, 17));
+    expect(withMedia.profileImages).toEqual([
+      expect.objectContaining({ type: "avatar", active: true, url: "file:///avatar-1.png" }),
+      expect.objectContaining({ type: "banner", active: true, url: "file:///banner-1.png" }),
+    ]);
+
+    const afterReplacementAndSolidTone = AuthRepository.updateProfile({
+      bannerColor: "#4C1D95",
+      avatarUrl: "file:///avatar-2.png",
+      bannerUrl: "",
+    });
+
+    expect(afterReplacementAndSolidTone.bannerColor).toBe("#4C1D95");
+    expect(afterReplacementAndSolidTone.profileImages).toEqual([
+      expect.objectContaining({ type: "avatar", active: false, url: "file:///avatar-1.png" }),
+      expect.objectContaining({ type: "banner", active: false, url: "file:///banner-1.png" }),
+      expect.objectContaining({ type: "avatar", active: true, url: "file:///avatar-2.png" }),
+    ]);
+  });
+
   test("não atualiza perfil inexistente nem persiste dados inválidos", () => {
     const created = AuthRepository.register(userInsert);
     expect(() => AuthRepository.updateProfile({ firstName: "Ana" })).toThrow(ForbiddenException);

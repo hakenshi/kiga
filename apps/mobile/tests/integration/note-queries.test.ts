@@ -8,6 +8,7 @@ import { createQueryClient } from "../../src/lib/query-client";
 import { noteKeys } from "../../src/queries/notes/keys";
 import { noteMutations } from "../../src/queries/notes/mutations";
 import { noteQueries } from "../../src/queries/notes/queries";
+import { AuthRepository } from "../../src/repositories/auth-repository";
 import { NoteRepository } from "../../src/repositories/note-repository";
 import { useAuthStore } from "../../src/stores/auth-store";
 import { useEditNoteCacheStore } from "../../src/stores/edit-note-cache-store";
@@ -236,6 +237,34 @@ describe("paginação", () => {
     expect(observer.getCurrentResult().data).toEqual(notes);
     expect(observer.getCurrentResult().isFetching).toBe(false);
     expect(observer.getCurrentResult().isFetchNextPageError).toBe(true);
+  });
+
+  test("profileData pagina threads, guardados e mídias em blocos de 20 itens", async () => {
+    AuthRepository.updateProfile({ avatarUrl: "file:///avatar.png" });
+    for (let i = 0; i < 21; i++) {
+      const root = NoteRepository.create({
+        content: `Nota ${i}`,
+        liked: i % 2 === 0,
+        noteImages: [`file:///img-${i}.png`],
+      });
+      NoteRepository.reply(root.id, { content: `Resposta ${i}` });
+    }
+
+    const observer = new InfiniteQueryObserver(client, noteQueries.profileData());
+    subscriptions.push(observer.subscribe(() => {}));
+
+    expect(observer.getCurrentResult().data?.notes).toHaveLength(20);
+    expect(observer.getCurrentResult().data?.threads).toHaveLength(20);
+    expect(observer.getCurrentResult().data?.media).toHaveLength(20);
+    expect(observer.getCurrentResult().hasNextPage).toBe(true);
+
+    await observer.fetchNextPage();
+
+    expect(observer.getCurrentResult().data?.notes).toHaveLength(21);
+    expect(observer.getCurrentResult().data?.threads).toHaveLength(21);
+    expect(observer.getCurrentResult().data?.liked).toHaveLength(11);
+    expect(observer.getCurrentResult().data?.media).toHaveLength(22);
+    expect(observer.getCurrentResult().hasNextPage).toBe(false);
   });
 
 });

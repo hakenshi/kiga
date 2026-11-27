@@ -110,8 +110,23 @@ describe("dados do usuário", () => {
     expect(result).not.toHaveProperty("pin");
   });
 
-  test("atualização parcial não exige os outros campos", () => {
+  test("atualização parcial não exige os outros campos e aceita data mascarada, mídia e cor de capa", () => {
     expect(userUpdateSchema.parse({ firstName: "  Ana  " })).toEqual({ firstName: "Ana" });
+    expect(
+      userUpdateSchema.parse({
+        birthDate: "17/08/2003",
+        bannerColor: "#1E3A5F",
+        avatarUrl: "  file:///avatar.png  ",
+        bannerUrl: "",
+      }),
+    ).toEqual({
+      birthDate: new Date(2003, 7, 17),
+      bannerColor: "#1E3A5F",
+      avatarUrl: "file:///avatar.png",
+      bannerUrl: "",
+    });
     expect(userUpdateSchema.safeParse({ username: "ab" }).success).toBe(false);
+    expect(userUpdateSchema.safeParse({ bannerColor: "#FFFFFF" }).success).toBe(false);
+    expect(userUpdateSchema.safeParse({ birthDate: "31/02/2003" }).success).toBe(false);
   });
 });
