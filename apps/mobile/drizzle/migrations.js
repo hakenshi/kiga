@@ -32,6 +32,8 @@ import m0027 from './0027_flat_note_replies.sql';
 import m0028 from './0028_local_session.sql';
 import m0029 from './0029_note_behavior_report.sql';
 import m0030 from './0030_separate_reply_link_id.sql';
+import m0031 from './0031_profile_media_and_banner_color.sql';
+import m0032 from './0032_profile_images_history.sql';
 
   export default {
     journal,
@@ -66,7 +68,9 @@ m0026,
 m0027,
 m0028,
 m0029,
-m0030
+m0030,
+m0031,
+m0032
     }
   }
   

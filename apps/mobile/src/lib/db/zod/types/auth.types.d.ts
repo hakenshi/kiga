@@ -17,7 +17,8 @@ declare global {
   type UserBase = z.infer<typeof userSelectBaseSchema>;
   type UserInsertBase = z.infer<typeof userInsertBaseSchema>;
   type UserInsert = z.infer<typeof userInsertSchema>;
-  type UserUpdate = z.infer<typeof userUpdateSchema>;
+  type UserUpdate = z.output<typeof userUpdateSchema>;
+  type UserUpdateInput = z.input<typeof userUpdateSchema>;
   type ProfileImage = z.infer<typeof profileImageSelectSchema>;
   type ProfileImageInsert = z.infer<typeof profileImageInsertSchema>;
   type UserWithRelations = z.infer<typeof userWithRelationsSchema>;
@@ -25,8 +26,13 @@ declare global {
 
   type LoginSchema = z.infer<typeof loginSchema>;
   type RegisterSchema = {
-    input: z.input<typeof registerSchema>
-    output: z.output<typeof registerSchema>
-    full: z.infer<typeof registerSchema>
-  }
+    input: z.input<typeof registerSchema>;
+    output: z.output<typeof registerSchema>;
+    full: z.infer<typeof registerSchema>;
+  };
+  type ProfileUpdateSchema = {
+    input: z.input<typeof userUpdateSchema>;
+    output: z.output<typeof userUpdateSchema>;
+    full: z.infer<typeof userUpdateSchema>;
+  };
 }

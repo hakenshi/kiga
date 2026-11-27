@@ -7,6 +7,12 @@ export type Gender = (typeof genderEnum)[number];
 export const pronounEnum = ["he_him", "she_her", "they_them", "other"] as const;
 export type Pronoun = (typeof pronounEnum)[number];
 
+export const bannerColorEnum = ["#18181B", "#1E3A5F", "#14532D", "#4C1D95", "#7C2D12"] as const;
+export type BannerColor = (typeof bannerColorEnum)[number];
+
+export const profileImageTypeEnum = ["avatar", "banner"] as const;
+export type ProfileImageType = (typeof profileImageTypeEnum)[number];
+
 export const noteTypeEnum = ["note", "reply", "repost"] as const;
 export type NoteType = (typeof noteTypeEnum)[number];
 
@@ -28,6 +34,7 @@ export const users = sqliteTable("users", {
   birthDate: integer({ mode: "timestamp" }).notNull(),
   gender: text({ enum: genderEnum }),
   pronoun: text({ enum: pronounEnum }),
+  bannerColor: text({ enum: bannerColorEnum }).notNull().default("#18181B"),
   createdAt: integer({ mode: "timestamp" }).notNull().$defaultFn(() => new Date())
 });
 
@@ -41,6 +48,8 @@ export const sessions = sqliteTable("sessions", {
 export const profileImages = sqliteTable("profile_images", {
   id: integer().primaryKey({ autoIncrement: true }),
   userId: integer().notNull().references(() => users.id, { onDelete: "cascade" }),
+  type: text({ enum: profileImageTypeEnum }).notNull().default("avatar"),
+  active: integer({ mode: "boolean" }).notNull().default(true),
   url: text().notNull()
 });
 

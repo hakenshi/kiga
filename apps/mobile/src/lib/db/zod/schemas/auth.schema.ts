@@ -1,7 +1,14 @@
 import { createInsertSchema } from "drizzle-zod";
 import { format, isFuture, isValid, parse } from "date-fns";
 import { z } from "zod/v4";
-import { genderEnum, profileImages, pronounEnum, users } from "../../schema";
+import {
+  bannerColorEnum,
+  genderEnum,
+  profileImages,
+  profileImageTypeEnum,
+  pronounEnum,
+  users,
+} from "../../schema";
 import { behaviorSelectSchema } from "./behavior/index.schema";
 import { categorySelectSchema } from "./category/index.schema";
 import { emotionSelectSchema } from "./emotion/index.schema";
@@ -18,6 +25,65 @@ export const profileImageSelectSchema = profileImageRowSelectSchema.extend({
 export const sessionSelectSchema = sessionRowSelectSchema.extend({
   user: userSelectBaseSchema.optional(),
 });
+
+const birthDateSchema = z.string({ error: "Insira uma data válida" }).trim().min(1, "Informe uma data de nascimento").transform((v, ctx) => {
+  const date = parse(v, "dd/MM/yyyy", new Date());
+  if (!isValid(date) || format(date, "dd/MM/yyyy") !== v) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Data inválida, use DD/MM/YYYY",
+    });
+    return z.NEVER;
+  }
+  return date;
+})
+  .refine((d) => d.getFullYear() >= 1920, {
+    message: "Ano de nascimento inválido",
+  })
+  .refine((d) => !isFuture(d), {
+    message: "Você não é um viajante do tempo.",
+  });
+
+const birthDateUpdateSchema = z.custom<Date | string>(
+  (v) => v instanceof Date || typeof v === "string",
+  { error: "Insira uma data válida" },
+).transform((v, ctx) => {
+  if (v instanceof Date) {
+    if (!isValid(v)) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Data inválida, use DD/MM/YYYY",
+      });
+      return z.NEVER;
+    }
+    return v;
+  }
+
+  const trimmed = v.trim();
+  if (trimmed.length === 0) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Informe uma data de nascimento",
+    });
+    return z.NEVER;
+  }
+
+  const date = parse(trimmed, "dd/MM/yyyy", new Date());
+  if (!isValid(date) || format(date, "dd/MM/yyyy") !== trimmed) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Data inválida, use DD/MM/YYYY",
+    });
+    return z.NEVER;
+  }
+  return date;
+})
+  .refine((d) => d.getFullYear() >= 1920, {
+    message: "Ano de nascimento inválido",
+  })
+  .refine((d) => !isFuture(d), {
+    message: "Você não é um viajante do tempo.",
+  });
 
 // ─── TABELAS BASE (INSERT SCHEMAS VIA DRIZZLE-ZOD) ─────────────────────────
 export const userInsertBaseSchema = createInsertSchema(users, {
@@ -48,9 +114,10 @@ export const userInsertBaseSchema = createInsertSchema(users, {
       .min(2, "O sobrenome deve ter no mínimo 2 caracteres"),
   gender: z.enum(genderEnum, { error: "Selecione um gênero" }),
   pronoun: z.enum(pronounEnum, { error: "Selecione um pronome" }),
+  bannerColor: z.enum(bannerColorEnum, { error: "Selecione uma cor de capa" }).optional(),
 }).omit({
   createdAt: true,
-})
+});
 
 export const userInsertSchema = userInsertBaseSchema.transform((data) => ({
   ...data,
@@ -60,12 +127,18 @@ export const userInsertSchema = userInsertBaseSchema.transform((data) => ({
   secondName: data.secondName.trim(),
 }));
 
-export const userUpdateSchema = userInsertBaseSchema.partial().omit({ id: true });
-
+export const userUpdateSchema = userInsertBaseSchema
+  .omit({ id: true })
+  .extend({
+    birthDate: birthDateUpdateSchema,
+    avatarUrl: z.string().trim(),
+    bannerUrl: z.string().trim(),
+  })
+  .partial();
 
 export const profileImageInsertSchema = createInsertSchema(profileImages, {
-
-  url: (s) => s.min(1, "Informe o endereço da imagem"),
+  type: z.enum(profileImageTypeEnum).optional(),
+  url: (s) => s.trim().min(1, "Informe o endereço da imagem"),
 });
 
 // ─── SCHEMAS DE AUTENTICAÇÃO E CADASTRO ────────────────────────────────────
@@ -73,24 +146,6 @@ export const loginSchema = userInsertBaseSchema.pick({
   username: true,
   password: true,
 });
-
-const birthDateSchema = z.string({ error: "Insira uma data válida" }).trim().min(1, "Informe uma data de nascimento").transform((v, ctx) => {
-  const date = parse(v, "dd/MM/yyyy", new Date())
-  if (!isValid(date) || format(date, "dd/MM/yyyy") !== v) {
-    ctx.addIssue({
-      code: "custom",
-      message: "Data inválida, use DD/MM/YYYY"
-    })
-    return z.NEVER
-  }
-  return date
-})
-  .refine((d) => d.getFullYear() >= 1920, {
-    message: "Ano de nascimento inválido"
-  })
-  .refine(d => !isFuture(d), {
-    message: "Você não é um viajante do tempo."
-  })
 
 export const registerSchema = userInsertBaseSchema.extend({
   confirmPassword: userInsertBaseSchema.shape.password,
@@ -101,8 +156,8 @@ export const registerSchema = userInsertBaseSchema.extend({
   .partial()
   .refine(({ password, confirmPassword }) => !confirmPassword || !password || confirmPassword === password, {
     message: "As senhas não coincidem",
-    path: ["confirmPassword"]
-  })
+    path: ["confirmPassword"],
+  });
 
 // ─── USUÁRIO COMPLETO COM RELACIONAMENTOS (SESSÃO) ─────────────────────────
 export const userWithRelationsSchema = userSelectBaseSchema.extend({
