@@ -1,7 +1,7 @@
 import { noteUpdateSchema } from "@/lib/db/zod/schemas/note/index.schema";
 import { countWords } from "@/lib/utils";
 import Storage from "expo-sqlite/kv-store";
-import { createJSONStorage } from "zustand/middleware";
+import { createJSONStorage, type StateStorage } from "zustand/middleware";
 import { z } from "zod";
 
 export type NoteResource = "noteThoughts" | "noteEmotions" | "noteReactions" | "noteBehaviors";
@@ -27,7 +27,17 @@ export const persistedDraftSchema = z.object({
   expiresAt: z.number(),
 });
 
-export const noteDraftStorage = createJSONStorage(() => Storage, {
+const syncDraftStorage: StateStorage = {
+  getItem: (key) => Storage.getItemSync(key),
+  setItem: (key, value) => {
+    Storage.setItemSync(key, value);
+  },
+  removeItem: (key) => {
+    Storage.removeItemSync(key);
+  },
+};
+
+export const noteDraftStorage = createJSONStorage(() => syncDraftStorage, {
   reviver: (key, value) => key === "date" && typeof value === "string" ? new Date(value) : value,
 });
 
