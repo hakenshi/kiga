@@ -6,17 +6,30 @@ import {
   TabsTriggerText,
 } from "../ui/tabs";
 
-export default function ProfileTabs() {
+export type ProfileTab = "notes" | "threads" | "liked" | "media";
+
+interface ProfileTabsProps {
+  value: ProfileTab;
+  onChange: (tab: ProfileTab) => void;
+}
+
+export default function ProfileTabs({ value, onChange }: ProfileTabsProps) {
   return (
-    <Tabs defaultValue="records" variant="underlined" className="bg-white border-b border-zinc-200 pb-8">
+    <Tabs
+      value={value}
+      onValueChange={(v) => onChange(v as ProfileTab)}
+      defaultValue="notes"
+      variant="underlined"
+      className="bg-white border-b border-zinc-200 pb-8"
+    >
       <TabsList>
-        <TabsTrigger value="records">
+        <TabsTrigger value="notes">
           <TabsTriggerText>Registros</TabsTriggerText>
         </TabsTrigger>
-        <TabsTrigger value="reflections">
+        <TabsTrigger value="threads">
           <TabsTriggerText>Reflexões</TabsTriggerText>
         </TabsTrigger>
-        <TabsTrigger value="saved">
+        <TabsTrigger value="liked">
           <TabsTriggerText>Guardados</TabsTriggerText>
         </TabsTrigger>
         <TabsTrigger value="media">

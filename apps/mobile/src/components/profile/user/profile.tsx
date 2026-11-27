@@ -1,28 +1,45 @@
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Text } from "@/components/ui/text";
+import { Link, usePathname } from "expo-router";
 import { View } from "react-native";
-import { useAuthStore } from "@/stores/auth-store";
-import { Avatar, AvatarFallbackText } from "@/components/ui/avatar";
+import { Avatar, AvatarFallbackText, AvatarImage } from "@/components/ui/avatar";
 import { HStack } from "@/components/ui/hstack";
+import { Text } from "@/components/ui/text";
+import { VStack } from "@/components/ui/vstack";
+import { selectAvatarUrl, useAuthStore } from "@/stores/auth-store";
+import ProfileActionButton from "./action";
 
 export default function ProfileUser() {
-  const user = useAuthStore(u => u.user)
+  const user = useAuthStore((u) => u.user);
+  const avatarUrl = useAuthStore(selectAvatarUrl);
+  const path = usePathname();
+  const isEditing = path.includes("/profile/edit");
+
   return (
-    <HStack space="md">
-      <Avatar className="bg-black">
-        <AvatarFallbackText className="text-white">
-          {user?.firstName}
-        </AvatarFallbackText>
-      </Avatar>
+    <VStack space="sm" className="flex-1 px-2">
+      <HStack className="relative w-full justify-end items-center min-h-[40px]">
+        <Avatar className="absolute left-0 -top-14 z-10 w-[84px] h-[84px] bg-zinc-900 border-4 border-white">
+          <AvatarFallbackText className="text-white text-2xl">
+            {user?.firstName}
+          </AvatarFallbackText>
+          <AvatarImage source={{ uri: avatarUrl }} />
+        </Avatar>
+        {!isEditing && (
+          <Link asChild href="/profile/edit">
+            <ProfileActionButton>
+              Editar perfil
+            </ProfileActionButton>
+          </Link>
+        )}
+      </HStack>
       <View>
-        <Text className="font-semibold text-lg">
+        <Text weight="bold" size="lg" zinc="950">
           {user?.firstName} {user?.secondName}
         </Text>
-        <Text className="text-sm text-zinc-500">
-          @{user?.username} - Desde {user ? format(user.createdAt, "MMM yyyy", { locale: ptBR }) : ""}
+        <Text size="sm" zinc="500">
+          @{user?.username} · Desde {user ? format(user.createdAt, "MMM yyyy", { locale: ptBR }) : ""}
         </Text>
       </View>
-    </HStack>
-  )
+    </VStack>
+  );
 }

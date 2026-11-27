@@ -1,3 +1,7 @@
+import { Image } from "expo-image";
+import { Link } from "expo-router";
+import { type ReactElement, useState } from "react";
+import { FlatList, View } from "react-native";
 import { ImageCarousel } from "@/components/image-carousel";
 import NoteBodyShell from "@/components/note/note-body";
 import { BehaviorReportBlock } from "@/components/note/note-body/behavior-report-block";
@@ -17,109 +21,173 @@ import Fixed from "@/components/note/note-header/fixed";
 import Repost from "@/components/note/note-header/repost";
 import NoteLinkShell from "@/components/note/note-link-shell";
 import { RepostDrawer } from "@/components/note/repost-drawer";
-import ProfileShell from "@/components/profile";
-import ProfileTabs from "@/components/profile/tabs";
-import ProfileUserShell from "@/components/profile/user";
-import ProfileActionButton from "@/components/profile/user/action";
-import ProfileUser from "@/components/profile/user/profile";
+import ProfileHeader from "@/components/profile/header";
+import type { ProfileTab } from "@/components/profile/tabs";
 import { HStack } from "@/components/ui/hstack";
-import { Text } from "@/components/ui/text";
-import { useNotes, useNoteStats } from "@/queries/notes/hooks";
-import { Link, router } from "expo-router";
-import { FlatList } from "react-native";
+import { VStack } from "@/components/ui/vstack";
+import { useProfile } from "@/queries/notes/hooks";
+import type { ProfileMediaItem } from "@/repositories/note-repository";
 
-export default function ProfilePage() {
-  const { notes, loadMore } = useNotes();
-  const stats = useNoteStats();
+function MansonryItem({ uri }: { uri: string }) {
+  const [ratio, setRatio] = useState(1);
 
+  return (
+    <View className="w-full overflow-hidden rounded-xl border border-black">
+      <Image
+        source={{ uri }}
+        recyclingKey={uri}
+        cachePolicy="memory-disk"
+        transition={0}
+        contentFit="cover"
+        style={{
+          width: "100%",
+          aspectRatio: ratio,
+        }}
+        onLoad={(e) => {
+          if (e.source.width && e.source.height) {
+            setRatio(e.source.width / e.source.height);
+          }
+        }}
+      />
+    </View>
+  );
+}
+
+function MansonryList({ items }: { items: ProfileMediaItem[] }) {
+  const rightColumn = items.filter((_, i) => i % 2 === 0);
+  const leftColumn = items.filter((_, i) => i % 2 === 1);
+
+  return (
+    <HStack className="p-4" space="md">
+      <VStack className="flex-1" space="md">
+        {leftColumn.map((i) => (
+          <MansonryItem key={`${i.source}-${i.id}`} uri={i.url} />
+        ))}
+      </VStack>
+      <VStack className="flex-1" space="md">
+        {rightColumn.map((i) => (
+          <MansonryItem key={`${i.source}-${i.id}`} uri={i.url} />
+        ))}
+      </VStack>
+    </HStack>
+  );
+}
+
+function ProfileNoteList({
+  data,
+  visible,
+  header,
+  onEndReached,
+}: {
+  data: Note[];
+  visible: boolean;
+  header: ReactElement;
+  onEndReached: () => void;
+}) {
   return (
     <FlatList
       className="flex-1 bg-zinc-50"
-      data={notes}
-      keyExtractor={item => String(item.id)}
-      onEndReached={loadMore}
-      ListHeaderComponent={
-        <ProfileShell>
-          <ProfileUserShell>
-            <ProfileUser />
-            <Link asChild href="/profile/edit">
-              <ProfileActionButton >
-                Editar
-              </ProfileActionButton>
-            </Link>
-          </ProfileUserShell>
-          <HStack space="md" className="items-center justify-evenly py-4">
-            <HStack space="xs">
-              <Text className="font-bold">
-                {stats.notesCount}
-              </Text>
-              <Text className="font-normal text-zinc-500">
-                Notas
-              </Text>
+      style={{ display: visible ? "flex" : "none" }}
+      data={data}
+      keyExtractor={(item) => String(item.id)}
+      removeClippedSubviews={false}
+      onEndReached={onEndReached}
+      ListHeaderComponent={header}
+      renderItem={({ item }) => (
+        <NoteLinkShell note={item}>
+          {item.fixed && <Fixed />}
+          {item.noteType === "repost" && <Repost />}
+          <NoteHeader>
+            <Author />
+            <Actions />
+          </NoteHeader>
+          <NoteBodyShell>
+            {item.content.length > 0 && <Content />}
+            <ImageCarousel images={item.noteImages} />
+            <NoteTagsShell>
+              <ThoughtTags />
+              <EmotionTags />
+              <ReactionTags />
+              <BehaviorTags />
+            </NoteTagsShell>
+            {item.behaviorReport.length > 0 && (
+              <BehaviorReportBlock text={item.behaviorReport} />
+            )}
+          </NoteBodyShell>
+          <NoteFooterShell>
+            <HStack space="sm">
+              <Link asChild href={`/home/reply-note/${item.id}`}>
+                <ContinueButton />
+              </Link>
+              <RepostDrawer />
+              <KeepButton />
             </HStack>
-            <HStack space="xs">
-              <Text className="font-bold">
-                {stats.threadsCount}
-              </Text>
-              <Text className="font-normal text-zinc-500">
-                Threads
-              </Text>
-            </HStack>
-            <HStack space="xs">
-              <Text className="font-bold">
-                {stats.likeCount}
-              </Text>
-              <Text className="font-normal text-zinc-500">
-                Guardadados
-              </Text>
-            </HStack>
-            <HStack space="xs">
-              <Text className="font-bold">
-                {stats.mediaCount}
-              </Text>
-              <Text className="font-normal text-zinc-500">
-                Mídias
-              </Text>
-            </HStack>
-          </HStack>
-          <ProfileTabs />
-        </ProfileShell>
-      }
-      renderItem={({ item }) => {
-        return (
-          <NoteLinkShell note={item} >
-            {item.fixed && <Fixed />}
-            {item.noteType === "repost" && <Repost />}
-            <NoteHeader>
-              <Author />
-              <Actions />
-            </NoteHeader>
-            <NoteBodyShell>
-              {item.content.length > 0 && <Content />}
-              <ImageCarousel images={item.noteImages} />
-              <NoteTagsShell>
-                <ThoughtTags />
-                <EmotionTags />
-                <ReactionTags />
-                <BehaviorTags />
-              </NoteTagsShell>
-              {item.behaviorReport.length > 0 && <BehaviorReportBlock text={item.behaviorReport} />}
-            </NoteBodyShell>
-            <NoteFooterShell>
-              <HStack space="sm">
-                <ContinueButton
-                  onPress={() => {
-                    router.push(`/home/reply-note/${item.id}`)
-                  }}
-                />
-                <RepostDrawer />
-                <KeepButton />
-              </HStack>
-            </NoteFooterShell>
-          </NoteLinkShell>
-        )
-      }}
+          </NoteFooterShell>
+        </NoteLinkShell>
+      )}
     />
+  );
+}
 
+export default function ProfilePage() {
+  const { liked, threads, media, notes, loadMore } = useProfile();
+  const [activeTab, setActiveTab] = useState<ProfileTab>("notes");
+  const [visitedTabs, setVisitedTabs] = useState<Record<ProfileTab, boolean>>({
+    notes: true,
+    threads: false,
+    liked: false,
+    media: false,
+  });
+
+  const handleTabChange = (next: ProfileTab) => {
+    setVisitedTabs((prev) =>
+      prev[next] ? prev : { ...prev, [next]: true }
+    );
+    setActiveTab(next);
+  };
+
+  const header = (
+    <ProfileHeader activeTab={activeTab} onTabChange={handleTabChange} />
+  );
+
+  return (
+    <View className="flex-1 bg-zinc-50">
+      <ProfileNoteList
+        data={notes}
+        visible={activeTab === "notes"}
+        header={header}
+        onEndReached={loadMore}
+      />
+
+      {visitedTabs.threads && (
+        <ProfileNoteList
+          data={threads}
+          visible={activeTab === "threads"}
+          header={header}
+          onEndReached={loadMore}
+        />
+      )}
+
+      {visitedTabs.liked && (
+        <ProfileNoteList
+          data={liked}
+          visible={activeTab === "liked"}
+          header={header}
+          onEndReached={loadMore}
+        />
+      )}
+
+      {visitedTabs.media && (
+        <FlatList<never>
+          className="flex-1 bg-zinc-50"
+          style={{ display: activeTab === "media" ? "flex" : "none" }}
+          data={[]}
+          renderItem={() => null}
+          onEndReached={loadMore}
+          ListHeaderComponent={header}
+          ListFooterComponent={<MansonryList items={media} />}
+        />
+      )}
+    </View>
   );
 }
