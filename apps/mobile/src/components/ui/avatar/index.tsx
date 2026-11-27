@@ -119,17 +119,59 @@ const AvatarFallbackText = React.forwardRef<
 });
 AvatarFallbackText.displayName = 'AvatarFallbackText';
 
-type IAvatarImageProps = React.ComponentPropsWithoutRef<typeof UIAvatar.Image> &
-  VariantProps<typeof avatarImageStyle>;
+type AvatarImageSource =
+  | React.ComponentPropsWithoutRef<typeof Image>['source']
+  | {
+      uri?: string | null;
+    };
+
+type IAvatarImageProps = Omit<
+  React.ComponentPropsWithoutRef<typeof Image>,
+  'source'
+> &
+  VariantProps<typeof avatarImageStyle> & {
+    source?: AvatarImageSource | null;
+  };
+
+function resolveAvatarSource(
+  source?: AvatarImageSource | null
+): React.ComponentPropsWithoutRef<typeof Image>['source'] | undefined {
+  if (!source) return undefined;
+  if (typeof source === 'number' || Array.isArray(source)) return source;
+  if ('uri' in source && typeof source.uri === 'string' && source.uri.trim().length > 0) {
+    return { ...source, uri: source.uri };
+  }
+  return undefined;
+}
+
+function getAvatarSourceKey(source?: AvatarImageSource | null): string {
+  if (!source) return '';
+  if (typeof source === 'number') return String(source);
+  if (Array.isArray(source)) return source.map((item) => item.uri ?? '').join('|');
+  if ('uri' in source) return source.uri ?? '';
+  return '';
+}
 
 const AvatarImage = React.forwardRef<
-  React.ComponentRef<typeof UIAvatar.Image>,
+  React.ComponentRef<typeof Image>,
   IAvatarImageProps
->(function AvatarImage({ className, ...props }, ref) {
+>(function AvatarImage({ className, source, onError, ...props }, ref) {
+  const sourceKey = getAvatarSourceKey(source);
+  const [failedKey, setFailedKey] = React.useState('');
+  const resolvedSource = resolveAvatarSource(source);
+  const hasError = failedKey !== '' && failedKey === sourceKey;
+
+  if (!resolvedSource || hasError) return null;
+
   return (
-    <UIAvatar.Image
+    <Image
       ref={ref}
       {...props}
+      source={resolvedSource}
+      onError={(e) => {
+        setFailedKey(sourceKey);
+        onError?.(e);
+      }}
       className={avatarImageStyle({
         class: className,
       })}

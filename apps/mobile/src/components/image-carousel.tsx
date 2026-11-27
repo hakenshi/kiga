@@ -12,7 +12,7 @@ import {
 import { ImageViewerModal } from "./image-viewer-modal";
 
 interface ImageCarouselProps {
-  images: Pick<NoteImage, "imageUrl">[]
+  images: Pick<NoteImage, "imageUrl">[];
   /** Proporção fixa opcional. Por padrão usa 1:1 (quadrado) para carrossel e natural para foto única. */
   aspectRatio?: number;
   onRemove?: (uri: string, index: number) => void;
@@ -67,7 +67,7 @@ export const ImageCarousel = memo(function ImageCarousel({
             const w = Math.floor(e.nativeEvent.layout.width);
             if (w > 0 && w !== containerWidth) setContainerWidth(w);
           }}
-          className={`w-full rounded-2xl overflow-hidden bg-zinc-900 relative ${className}`}
+          className={`w-full rounded-2xl overflow-hidden relative ${className}`}
           style={{ aspectRatio: carouselRatio }}
         >
           <Pressable
@@ -76,12 +76,14 @@ export const ImageCarousel = memo(function ImageCarousel({
           >
             <Image
               source={{ uri: images[0].imageUrl }}
+              recyclingKey={images[0].imageUrl}
+              cachePolicy="memory-disk"
+              transition={0}
               style={{ width: "100%", height: "100%" }}
               contentFit="cover"
               onLoad={(e) => {
                 if (e.source.width && e.source.height) {
                   const r = e.source.width / e.source.height;
-                  // Limita proporção da foto única entre 4:5 e 16:9
                   setSingleImageRatio(Math.max(0.8, Math.min(1.77, r)));
                 }
               }}
@@ -125,13 +127,13 @@ export const ImageCarousel = memo(function ImageCarousel({
               const w = Math.floor(e.nativeEvent.layout.width);
               if (w > 0 && w !== containerWidth) setContainerWidth(w);
             }}
-            className="w-full rounded-2xl overflow-hidden bg-zinc-900 relative"
+            className="w-full rounded-2xl overflow-hidden relative"
             style={{ aspectRatio: carouselRatio }}
           >
             {containerWidth > 0 && (
               <FlatList
                 data={images}
-                keyExtractor={(uri, i) => `${uri}-${i}`}
+                keyExtractor={(uri, i) => `${uri.imageUrl}-${i}`}
                 horizontal
                 pagingEnabled
                 showsHorizontalScrollIndicator={false}
@@ -150,7 +152,7 @@ export const ImageCarousel = memo(function ImageCarousel({
                 renderItem={({ item: { imageUrl: uri }, index }) => (
                   <View
                     style={{ width: containerWidth, height: "100%", overflow: "hidden" }}
-                    className="relative bg-zinc-900"
+                    className="relative"
                   >
                     <Pressable
                       onPress={() => openViewer(index)}
@@ -158,6 +160,9 @@ export const ImageCarousel = memo(function ImageCarousel({
                     >
                       <Image
                         source={{ uri }}
+                        recyclingKey={uri}
+                        cachePolicy="memory-disk"
+                        transition={0}
                         style={{ width: "100%", height: "100%" }}
                         contentFit="cover"
                       />
@@ -230,7 +235,7 @@ export const ImageCarousel = memo(function ImageCarousel({
       {/* Modal de Tela Cheia (Exibe a imagem 100% inteira sem cortes) */}
       <ImageViewerModal
         visible={viewerVisible}
-        images={images.map(i => i.imageUrl)}
+        images={images.map((i) => i.imageUrl)}
         initialIndex={viewerInitialIndex}
         onClose={() => setViewerVisible(false)}
       />
