@@ -30,7 +30,6 @@ describe("sessão local", () => {
   test("autentica, persiste e restaura a sessão sem substituir suas ações", () => {
     useAuthStore.getState().setUser({ user, isAuthenticated: true });
     expect(testDb.select().from(sessions).all()).toEqual([{ id: 1, userId: user.id }]);
-    AuthRepository.user = null;
     useAuthStore.setState({ user: null, isAuthenticated: false, isReady: false });
     useAuthStore.getState().restoreSession();
     expect(useAuthStore.getState()).toMatchObject({ user: { id: user.id, username: user.username }, isAuthenticated: true });
@@ -53,7 +52,7 @@ describe("sessão local", () => {
     useAuthStore.getState().logout();
     expect(useAuthStore.getState()).toMatchObject({ user: null, isAuthenticated: false });
     expect(testDb.select().from(sessions).all()).toEqual([]);
-    expect(AuthRepository.user).toBeNull();
+    expect(() => AuthRepository.getSession()).toThrow();
     expect(storageValues.has("auth-session")).toBe(false);
   });
 

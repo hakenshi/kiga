@@ -46,19 +46,21 @@ export const useAuthStore = create<SessionState & SessionActions & { isReady: bo
       set({ user, isAuthenticated: user !== null, isReady: true });
     },
     setUser: ({ user, isAuthenticated }) => {
+      let sessionUser: User | null = null;
       if (isAuthenticated && user) {
-        AuthRepository.setSession(user);
+        sessionUser = AuthRepository.setSession(user);
       } else {
         AuthRepository.clearSession();
       }
-      const changedUser = get().user?.id !== user?.id;
+      const changedUser = get().user?.id !== sessionUser?.id;
       if (changedUser) queryClient.clear();
-      set({ user: AuthRepository.user, isAuthenticated: AuthRepository.user !== null, isReady: true });
+      set({ user: sessionUser, isAuthenticated: sessionUser !== null, isReady: true });
     },
     updateUser: (data) => {
-      if (!AuthRepository.user) return;
-      AuthRepository.user = { ...AuthRepository.user, ...data };
-      set({ user: AuthRepository.user });
+      const currentUser = get().user;
+      if (!currentUser) return;
+      const updatedUser = AuthRepository.setSession({ ...currentUser, ...data });
+      set({ user: updatedUser });
     },
     logout: () => {
       AuthRepository.clearSession();

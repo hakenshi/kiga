@@ -11,7 +11,7 @@ import { seedUsers } from "../helpers/seed";
 
 beforeEach(() => {
   resetDatabase();
-  AuthRepository.user = null;
+  AuthRepository.clearSession();
   useAuthStore.setState({ user: null, isAuthenticated: false, isReady: false });
   queryClient.clear();
 });
@@ -49,7 +49,6 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
   test("restaura a sessão uma vez na abertura e mantém datas como Date", () => {
     const { owner } = seedUsers();
     useAuthStore.getState().setUser({ user: owner, isAuthenticated: true });
-    AuthRepository.user = null;
     useAuthStore.setState({ user: null, isAuthenticated: false, isReady: false });
     const readSession = spyOn(testDb.query.sessions, "findFirst");
 
@@ -89,7 +88,6 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
     queryClient.setQueryData(["privado"], [{ content: "Não manter" }]);
     useAuthStore.getState().logout();
     expect(testDb.select().from(sessions).all()).toEqual([]);
-    expect(AuthRepository.user).toBeNull();
     expect(useAuthStore.getState()).toMatchObject({ user: null, isAuthenticated: false });
     expect(queryClient.getQueryCache().getAll()).toEqual([]);
     expect(() => AuthRepository.getSession()).toThrow(ForbiddenException);
@@ -171,8 +169,7 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
     const updated = AuthRepository.updateProfile({ username: "username_atualizado" });
     useAuthStore.getState().updateUser(updated);
 
-    // Simula o fim da memória do processo, sem executar logout nem apagar o banco.
-    AuthRepository.user = null;
+    // Simula o fim da memória do processo na store, sem executar logout nem apagar o banco.
     useAuthStore.setState({ user: null, isAuthenticated: false, isReady: false });
     useAuthStore.getState().restoreSession();
 

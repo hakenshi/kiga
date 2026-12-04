@@ -20,7 +20,7 @@ import { and, eq } from "drizzle-orm";
 import { BaseRepository } from "./base-repository";
 
 export class AuthRepository extends BaseRepository {
-  public static user: User | null = null;
+  private static user: User | null = null;
 
   public static getSession(): User {
     if (!this.user) throw new ForbiddenException("Não há uma sessão ativa.");
@@ -41,13 +41,14 @@ export class AuthRepository extends BaseRepository {
     return this.user;
   }
 
-  public static setSession(user: User) {
+  public static setSession(user: User): User {
     const sessionUser = userWithRelationsSchema.parse(user);
     db.insert(sessions)
       .values({ id: 1, userId: sessionUser.id })
       .onConflictDoUpdate({ target: sessions.id, set: { userId: sessionUser.id } })
       .run();
     this.user = sessionUser;
+    return sessionUser;
   }
 
   public static clearSession() {
@@ -120,16 +121,16 @@ export class AuthRepository extends BaseRepository {
     return db.transaction((tx) => {
       const updated = Object.keys(userFields).length > 0
         ? tx
-            .update(users)
-            .set(userFields)
-            .where(eq(users.id, user.id))
-            .returning()
-            .get()
+          .update(users)
+          .set(userFields)
+          .where(eq(users.id, user.id))
+          .returning()
+          .get()
         : tx
-            .select()
-            .from(users)
-            .where(eq(users.id, user.id))
-            .get();
+          .select()
+          .from(users)
+          .where(eq(users.id, user.id))
+          .get();
 
       if (!updated) {
         throw new NotFoundException("Não foi possível atualizar o perfil: usuário não encontrado.");
