@@ -10,17 +10,20 @@ import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import { useEffect, useState } from "react";
 import * as SplashScreen from "expo-splash-screen";
 import {
-  useFonts,
   PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
   PlusJakartaSans_600SemiBold,
   PlusJakartaSans_700Bold,
   PlusJakartaSans_800ExtraBold,
 } from "@expo-google-fonts/plus-jakarta-sans";
+import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono/400Regular";
+import { Newsreader_400Regular } from "@expo-google-fonts/newsreader/400Regular";
+import { useFonts } from "expo-font";
 
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import { ToastBanner } from "@/components/toast-banner";
 import migrations from "../../drizzle/migrations";
+import { bundledFontFamilies, defaultFontName } from "@/lib/data/fonts";
 import db from "@/lib/db";
 import { seedDatabase } from "@/lib/db/seed";
 import { DatabaseExceptionFilter } from "@/lib/exceptions/database/filter.exception";
@@ -32,7 +35,9 @@ SplashScreen.preventAutoHideAsync().catch(() => { });
 export default function RootLayout() {
 
   const [fontsLoaded, fontError] = useFonts({
-    PlusJakartaSans_400Regular,
+    [bundledFontFamilies[defaultFontName]]: PlusJakartaSans_400Regular,
+    [bundledFontFamilies.Newsreader]: Newsreader_400Regular,
+    [bundledFontFamilies["JetBrains Mono"]]: JetBrainsMono_400Regular,
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,
