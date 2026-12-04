@@ -35,10 +35,10 @@ function RevisitAction({ note, onClose }: { note: NoteReply; onClose: () => void
         <RefreshCcw size={18} color="#18181B" />
       </View>
       <VStack className="flex-1">
-        <Text className="text-sm font-semibold text-zinc-900">
+        <Text variant="primary">
           Revisitar
         </Text>
-        <Text className="text-xs font-normal text-zinc-500">
+        <Text variant="muted">
           Republica esta nota diretamente no feed
         </Text>
       </VStack>
@@ -63,10 +63,10 @@ function QuoteAction({ noteId, onClose }: { noteId: number; onClose: () => void 
         <Pencil size={18} color="#18181B" />
       </View>
       <VStack className="flex-1">
-        <Text className="text-sm font-semibold text-zinc-900">
+        <Text variant="primary">
           Citar nota
         </Text>
-        <Text className="text-xs font-normal text-zinc-500">
+        <Text variant="muted">
           Adicione uma reflexão sobre esta nota
         </Text>
       </VStack>
@@ -86,7 +86,7 @@ export function RepostDrawer() {
         <DrawerBackdrop />
         <DrawerContent className="rounded-t-3xl pb-6">
           <DrawerHeader className="border-b border-zinc-100 pb-3">
-            <Text className="text-sm font-heading text-zinc-900">
+            <Text variant="heading" size="sm">
               Revisitar nota
             </Text>
             <DrawerCloseButton>

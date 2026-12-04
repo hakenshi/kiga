@@ -26,8 +26,9 @@ export default function NavLinkButton({ Icon, onPress, path, className, children
           <Icon size={20} color={isActive ? "#18181b" : "#71717a"} />
         </View>
         <Text
-          className={`text-xs mt-1 ${isActive ? "text-foreground font-semibold" : "text-muted-foreground font-normal"
-            }`}
+          variant={isActive ? "primary" : "muted"}
+          size="xs"
+          className="mt-1"
         >
           {children}
         </Text>

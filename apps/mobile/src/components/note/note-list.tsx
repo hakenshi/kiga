@@ -36,10 +36,10 @@ function EmptyList({ isSearching }: { isSearching: boolean }) {
       <View className="w-14 h-14 rounded-full bg-zinc-100 items-center justify-center">
         <Sparkles size={24} color="#71717A" />
       </View>
-      <Text className="text-base font-heading text-zinc-900 text-center">
+      <Text variant="heading" size="base" className="text-center">
         {isSearching ? "Nenhuma nota encontrada" : "Seu diário está em branco"}
       </Text>
-      <Text className="text-xs font-normal text-zinc-500 text-center max-w-65">
+      <Text variant="muted" className="text-center max-w-65">
         {isSearching
           ? "Tente buscar por outro texto."
           : "Registre como você está se sentindo ou um pensamento que passou pela sua cabeça."}

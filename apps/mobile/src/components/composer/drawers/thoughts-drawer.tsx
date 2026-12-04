@@ -69,10 +69,10 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
               <X size={18} color="#16181D" />
             </DrawerCloseButton>
             <VStack space="xs" className="flex-1">
-              <Text className="text-lg font-heading text-zinc-900">
+              <Text variant="heading">
                 Pensamentos automáticos
               </Text>
-              <Text className="text-xs font-normal text-zinc-600">
+              <Text variant="secondary" size="xs">
                 O que passou pela sua mente neste momento?
               </Text>
             </VStack>
@@ -81,7 +81,7 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
             space="xs"
             className="mb-3 p-3.5 rounded-xl bg-gray-100 border border-gray-200"
           >
-            <Text className="text-xs font-medium text-zinc-600">
+            <Text variant="secondary" size="xs" weight="medium">
               Novo pensamento desta nota:
             </Text>
             <Controller
@@ -149,17 +149,19 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
                       }`}
                   >
                     {isSelected && <Check size={16} color="#4B3B8F" />}
-                    <Text className={`text-sm flex-1 ${isSelected
-                      ? "text-violet-900 font-medium"
-                      : "text-zinc-900 font-normal"
-                      }`}>
+                    <Text
+                      variant="body"
+                      color={isSelected ? "violet" : "zinc"}
+                      weight={isSelected ? "medium" : "normal"}
+                      className="flex-1"
+                    >
                       “{item.name}”
                     </Text>
                   </Pressable>
                 );
               })}
               {thoughts.length === 0 && (
-                <Text className="text-sm font-normal text-zinc-600">
+                <Text variant="secondary">
                   Nenhum pensamento encontrado.
                 </Text>
               )}

@@ -56,6 +56,8 @@ export default function NavButton({
             }}
           >
             <Text
+              color="white"
+              weight="bold"
               style={{
                 fontSize: 10,
                 lineHeight: 12,
@@ -63,7 +65,6 @@ export default function NavButton({
                 includeFontPadding: false,
                 textAlign: "center",
               }}
-              className="font-heading"
             >
               {badge}
             </Text>
@@ -74,11 +75,9 @@ export default function NavButton({
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
-        className={`text-xs mt-1 text-center w-full ${
-          isHighlighted
-            ? "text-zinc-900 font-semibold"
-            : "text-zinc-500 font-normal"
-        }`}
+        variant={isHighlighted ? "primary" : "muted"}
+        size="xs"
+        className="mt-1 text-center w-full"
       >
         {children}
       </Text>

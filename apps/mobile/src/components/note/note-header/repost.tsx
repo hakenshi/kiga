@@ -6,7 +6,7 @@ export default function Repost() {
   return (
     <HStack className="items-center gap-1.5 pb-0.5">
       <RefreshCcw size={12} color="#71717A" />
-      <Text className="text-xs font-medium text-zinc-500">
+      <Text variant="muted" weight="medium">
         Revisitou uma nota
       </Text>
     </HStack>

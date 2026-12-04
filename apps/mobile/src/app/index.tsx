@@ -18,13 +18,13 @@ export default function Index() {
     <VStack className="flex-1 justify-center items-center px-5 py-20" >
       <VStack className="flex-1 justify-center items-center gap-4">
         <Logo size="xl" />
-        <Text className="text-2xl text-center font-heading text-foreground">
+        <Text variant="title" className="text-center">
           Bem-vindo ao Kiga!
         </Text>
-        <Text className="text-lg text-muted-foreground text-center font-normal">
+        <Text variant="subtitle" size="lg" className="text-center">
           Seu diário privado para registrar pensamentos, emoções e humor.
         </Text>
-        <Text className="text-lg text-muted-foreground text-center font-normal">
+        <Text variant="subtitle" size="lg" className="text-center">
           100% offline
         </Text>
       </VStack>
@@ -38,7 +38,7 @@ export default function Index() {
           </Button>
         </Link>
         <HStack className="items-center justify-center pt-8 gap-1">
-          <Text className="text-muted-foreground text-sm">
+          <Text variant="muted" size="sm">
             Já possui uma conta?
           </Text>
           <Link href="/(auth)/login" push asChild>

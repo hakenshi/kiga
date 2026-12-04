@@ -82,7 +82,7 @@ export function ImageViewerModal({
           {/* Contador de páginas */}
           {total > 1 ? (
             <View className="px-3 py-1 rounded-full bg-white/15">
-              <Text className="text-white text-xs font-semibold">
+              <Text color="white" size="xs" weight="semibold">
                 {currentIndex + 1} / {total}
               </Text>
             </View>

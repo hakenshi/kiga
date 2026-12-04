@@ -41,7 +41,7 @@ export const ToastBanner = memo(function ToastBanner() {
         </View>
 
         {/* Mensagem simples e direta */}
-        <Text className="text-white text-sm font-heading leading-tight flex-1">
+        <Text color="white" size="sm" weight="bold" className="leading-tight flex-1">
           {currentToast.message}
         </Text>
 
@@ -55,7 +55,7 @@ export const ToastBanner = memo(function ToastBanner() {
             hitSlop={8}
             className="px-3 py-1.5 rounded-full bg-white active:bg-zinc-200"
           >
-            <Text className="text-black text-xs font-heading">
+            <Text color="black" size="xs" weight="bold">
               {currentToast.actionLabel}
             </Text>
           </Pressable>

@@ -11,7 +11,7 @@ export default function ContinueButton({ ...rest }: PressableProps) {
       {...rest}
     >
       <CornerDownRight size={12} color="black" />
-      <Text className="text-xs text-black font-semibold">Continuar</Text>
+      <Text color="black" size="xs" weight="semibold">Continuar</Text>
     </Pressable>
   );
 }

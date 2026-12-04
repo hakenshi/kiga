@@ -23,17 +23,18 @@ export default function Author() {
       <VStack className="flex-1 justify-center">
         <HStack className="items-center gap-1.5 flex-wrap">
           <Text
-            className="text-base font-heading text-zinc-900"
+            variant="heading"
+            size="base"
             numberOfLines={1}
           >
             {user?.firstName} {user?.secondName}
           </Text>
-          <Text className="text-sm capitalize text-center font-normal text-gray-500">
+          <Text variant="muted" size="sm" className="capitalize text-center">
             {format(note.date, "MMM dd", { locale: ptBR })}
           </Text>
         </HStack>
         <HStack className="items-center" space="xs">
-          <Text className="text-sm font-normal text-gray-500">
+          <Text variant="muted" size="sm">
             @{user?.username}
           </Text>
         </HStack>

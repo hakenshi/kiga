@@ -430,10 +430,10 @@ export default function ImageCropperModal({
           </Pressable>
 
           <VStack className="items-center">
-            <Text className="text-base font-heading text-zinc-900">
+            <Text variant="heading" size="base">
               Ajustar imagem
             </Text>
-            <Text className="text-xs font-normal text-zinc-600">
+            <Text variant="secondary" size="xs">
               Arraste para posicionar ou redimensionar
             </Text>
           </VStack>
@@ -444,7 +444,7 @@ export default function ImageCropperModal({
             className="h-10 px-4 rounded-full bg-zinc-900 flex-row items-center justify-center gap-1.5 active:opacity-85 disabled:opacity-50"
           >
             <Check size={16} color="#FFFFFF" />
-            <Text className="text-sm font-heading text-white">Aplicar</Text>
+            <Text color="white" size="sm" weight="bold">Aplicar</Text>
           </Pressable>
         </HStack>
 
@@ -666,7 +666,7 @@ export default function ImageCropperModal({
               className="flex-row items-center gap-2 px-4 py-2 rounded-full bg-gray-100 border border-gray-200 active:opacity-75"
             >
               <RotateCw size={15} color="#16181D" />
-              <Text className="text-xs font-medium text-zinc-900">
+              <Text variant="body" size="xs" weight="medium">
                 Girar 90°
               </Text>
             </Pressable>
@@ -677,7 +677,7 @@ export default function ImageCropperModal({
               className="flex-row items-center gap-2 px-4 py-2 rounded-full bg-gray-100 border border-gray-200 active:opacity-75"
             >
               <Maximize2 size={15} color="#5A606B" />
-              <Text className="text-xs font-medium text-zinc-600">
+              <Text variant="secondary" size="xs" weight="medium">
                 Centralizar
               </Text>
             </Pressable>
@@ -708,11 +708,10 @@ export default function ImageCropperModal({
                       />
                     ) : null}
                     <Text
-                      className={`text-xs ${
-                        isSelected
-                          ? "font-heading text-white"
-                          : "font-medium text-zinc-600"
-                      }`}
+                      variant="secondary"
+                      size="xs"
+                      weight={isSelected ? "bold" : "medium"}
+                      color={isSelected ? "white" : "zinc"}
                     >
                       {item.label}
                     </Text>

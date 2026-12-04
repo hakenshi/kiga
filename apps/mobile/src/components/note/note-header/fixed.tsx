@@ -6,7 +6,7 @@ export default function Fixed() {
   return (
     <HStack className="justify-end" space="xs">
       <Pin size={14} color={"#99a1af"} />
-      <Text className="font-semibold text-xs text-gray-400">
+      <Text variant="caption" weight="semibold">
         Fixado
       </Text>
     </HStack>

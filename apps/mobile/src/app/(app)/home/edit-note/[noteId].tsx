@@ -16,7 +16,7 @@ export default function EditNotePage() {
   if (note === null) {
     return (
       <View className="py-12 items-center justify-center">
-        <Text className="text-sm font-normal text-zinc-500">
+        <Text variant="muted" size="sm">
           Nota não encontrada
         </Text>
       </View>

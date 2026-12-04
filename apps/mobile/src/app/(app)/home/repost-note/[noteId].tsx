@@ -41,11 +41,11 @@ export default function RepostNotePage() {
                   {`${user.firstName} ${user.secondName}`}
                 </AvatarFallbackText>
               </Avatar>
-              <Text className="text-xs font-semibold text-zinc-800">
+              <Text variant="label" shade={800}>
                 {user.firstName} {user.secondName}
               </Text>
-              <Text className="text-zinc-400 text-xs">·</Text>
-              <Text className="text-xs font-normal text-zinc-500">
+              <Text variant="caption">·</Text>
+              <Text variant="muted">
                 {formattedDate}
               </Text>
             </HStack>
@@ -56,28 +56,28 @@ export default function RepostNotePage() {
                 style={{ backgroundColor: mood.bg, borderColor: mood.border }}
               >
                 <mood.Icon size={10} color={mood.color} />
-                <Text className="text-xs font-medium" style={{ color: mood.color }}>
+                <Text size="xs" weight="medium" style={{ color: mood.color }}>
                   {mood.label}
                 </Text>
               </HStack>
             )}
           </HStack>
 
-          <Text numberOfLines={4} className="text-sm leading-5 text-zinc-700 font-body">
+          <Text numberOfLines={4} variant="body" shade={700} className="leading-5">
             {note.content}
           </Text>
 
           <HStack className="gap-1.5 flex-wrap pt-0.5">
             {note.noteThoughts.map(({ thought }) => (
               <View key={thought.id} className="bg-violet-100 border border-violet-200 px-2 py-0.5 rounded-md">
-                <Text numberOfLines={1} className="text-xs font-medium text-violet-900">
+                <Text numberOfLines={1} variant="body" size="xs" weight="medium" color="violet">
                   “{thought.name}”
                 </Text>
               </View>
             ))}
             {note.noteEmotions.map(({ emotion }) => (
               <View key={emotion.id} className="bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md">
-                <Text numberOfLines={1} className="text-xs font-medium text-blue-900">
+                <Text numberOfLines={1} variant="body" size="xs" weight="medium" color="blue">
                   {emotion.name}
                 </Text>
               </View>
@@ -86,7 +86,7 @@ export default function RepostNotePage() {
         </VStack>
       ) : (
         <View className="py-6 items-center justify-center">
-          <Text className="text-sm font-normal text-zinc-500">Nota não encontrada</Text>
+          <Text variant="muted" size="sm">Nota não encontrada</Text>
         </View>
       )}
     </ScrollView>

@@ -51,7 +51,7 @@ export default function Actions() {
                 className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl"
               >
                 <Eye size={20} color="gray" />
-                <Text className="font-semibold text-gray-900">
+                <Text variant="primary">
                   Visualizar nota
                 </Text>
               </Pressable>
@@ -63,7 +63,7 @@ export default function Actions() {
                 className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl"
               >
                 <ReplyIcon size={20} color="gray" />
-                <Text className="font-semibold text-gray-900">Responder</Text>
+                <Text variant="primary">Responder</Text>
               </Pressable>
               <Pressable
                 onPress={() => update.mutate({ noteId, data: { liked: !liked } })}
@@ -75,14 +75,14 @@ export default function Actions() {
                   size={20}
                   color={liked ? "#EF4444" : "gray"}
                 />
-                <Text className="font-semibold text-gray-900">
+                <Text variant="primary">
                   {liked ? "Remover" : "Guardar"}
                 </Text>
               </Pressable>
               <Pressable onPress={() => update.mutate({ noteId, data: { fixed: !fixed } })} className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl">
 
                 <PinIcon size={20} color="gray" />
-                <Text className="font-semibold text-gray-900">
+                <Text variant="primary">
                   {fixed ? "Desfixar" : "Fixar"}
                 </Text>
               </Pressable>
@@ -91,7 +91,7 @@ export default function Actions() {
                 className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl"
               >
                 <PencilIcon size={20} color="gray" />
-                <Text className="font-semibold text-gray-900">Editar</Text>
+                <Text variant="primary">Editar</Text>
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -101,7 +101,7 @@ export default function Actions() {
                 className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl"
               >
                 <TrashIcon size={20} color="#ef4444" />
-                <Text className="font-semibold text-red-500">Excluir</Text>
+                <Text variant="destructive" weight="semibold">Excluir</Text>
               </Pressable>
             </DrawerBody>
           </DrawerContent>

@@ -137,7 +137,7 @@ export default function EditProfilePage() {
           </Pressable>
         </View>
 
-        <Text weight="bold" size="base" zinc="950">
+        <Text variant="primary" size="base" weight="bold">
           Editar perfil
         </Text>
 
@@ -150,7 +150,7 @@ export default function EditProfilePage() {
           {updateProfile.isPending ? (
             <ActivityIndicator size="small" color="#FAFAFA" />
           ) : (
-            <Text weight="bold" size="xs" className="text-[13px] text-zinc-50">
+            <Text weight="bold" size="xs" shade={50} className="text-[13px]">
               Salvar
             </Text>
           )}
@@ -188,7 +188,7 @@ export default function EditProfilePage() {
                   className="flee-row items-center gap-1.5 px-3.5 py-2 rounded-full"
                 >
                   <ImagePlus size={14} color="#FAFAFA" />
-                  <Text weight="semibold" size="xs" className="text-zinc-50">
+                  <Text weight="semibold" size="xs" shade={50}>
                     Trocar capa
                   </Text>
                 </View>
@@ -232,7 +232,7 @@ export default function EditProfilePage() {
               </Pressable>
 
               <HStack className="items-center gap-2">
-                <Text weight="medium" size="xs" zinc="500">
+                <Text variant="muted" weight="medium">
                   Capa:
                 </Text>
                 <HStack className="items-center gap-[7px]">
@@ -354,7 +354,7 @@ export default function EditProfilePage() {
                       placeholder="Insira seu nome de usuário"
                     />
                     <InputSlot>
-                      <Text weight="medium" size="xs" zinc="400">
+                      <Text variant="caption">
                         Local
                       </Text>
                     </InputSlot>
@@ -427,11 +427,8 @@ export default function EditProfilePage() {
                           <Text
                             weight={isSelected ? "semibold" : "medium"}
                             size="xs"
-                            className={
-                              isSelected
-                                ? "text-[12.5px] text-zinc-50"
-                                : "text-[12.5px] text-zinc-600"
-                            }
+                            shade={isSelected ? 50 : 600}
+                            className="text-[12.5px]"
                           >
                             {option.label}
                           </Text>
@@ -472,11 +469,8 @@ export default function EditProfilePage() {
                           <Text
                             weight={isSelected ? "semibold" : "medium"}
                             size="xs"
-                            className={
-                              isSelected
-                                ? "text-[12.5px] text-zinc-50"
-                                : "text-[12.5px] text-zinc-600"
-                            }
+                            shade={isSelected ? 50 : 600}
+                            className="text-[12.5px]"
                           >
                             {option.label}
                           </Text>

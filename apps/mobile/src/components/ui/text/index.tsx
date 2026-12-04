@@ -12,10 +12,157 @@ const FONT_FAMILY_BY_WEIGHT = {
 } as const;
 
 type TextWeight = keyof typeof FONT_FAMILY_BY_WEIGHT;
-type ZincShade = 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950;
+type ColorShade = 50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 950;
+type TextSize = 'xs' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl';
 
-function resolveWeightFromClassName(className?: string): TextWeight {
-  if (!className) return 'normal';
+const TEXT_COLOR_CLASSES = {
+  slate: {
+    50: 'text-slate-50', 100: 'text-slate-100', 200: 'text-slate-200', 300: 'text-slate-300',
+    400: 'text-slate-400', 500: 'text-slate-500', 600: 'text-slate-600', 700: 'text-slate-700',
+    800: 'text-slate-800', 900: 'text-slate-900', 950: 'text-slate-950',
+  },
+  gray: {
+    50: 'text-gray-50', 100: 'text-gray-100', 200: 'text-gray-200', 300: 'text-gray-300',
+    400: 'text-gray-400', 500: 'text-gray-500', 600: 'text-gray-600', 700: 'text-gray-700',
+    800: 'text-gray-800', 900: 'text-gray-900', 950: 'text-gray-950',
+  },
+  zinc: {
+    50: 'text-zinc-50', 100: 'text-zinc-100', 200: 'text-zinc-200', 300: 'text-zinc-300',
+    400: 'text-zinc-400', 500: 'text-zinc-500', 600: 'text-zinc-600', 700: 'text-zinc-700',
+    800: 'text-zinc-800', 900: 'text-zinc-900', 950: 'text-zinc-950',
+  },
+  neutral: {
+    50: 'text-neutral-50', 100: 'text-neutral-100', 200: 'text-neutral-200', 300: 'text-neutral-300',
+    400: 'text-neutral-400', 500: 'text-neutral-500', 600: 'text-neutral-600', 700: 'text-neutral-700',
+    800: 'text-neutral-800', 900: 'text-neutral-900', 950: 'text-neutral-950',
+  },
+  stone: {
+    50: 'text-stone-50', 100: 'text-stone-100', 200: 'text-stone-200', 300: 'text-stone-300',
+    400: 'text-stone-400', 500: 'text-stone-500', 600: 'text-stone-600', 700: 'text-stone-700',
+    800: 'text-stone-800', 900: 'text-stone-900', 950: 'text-stone-950',
+  },
+  red: {
+    50: 'text-red-50', 100: 'text-red-100', 200: 'text-red-200', 300: 'text-red-300',
+    400: 'text-red-400', 500: 'text-red-500', 600: 'text-red-600', 700: 'text-red-700',
+    800: 'text-red-800', 900: 'text-red-900', 950: 'text-red-950',
+  },
+  orange: {
+    50: 'text-orange-50', 100: 'text-orange-100', 200: 'text-orange-200', 300: 'text-orange-300',
+    400: 'text-orange-400', 500: 'text-orange-500', 600: 'text-orange-600', 700: 'text-orange-700',
+    800: 'text-orange-800', 900: 'text-orange-900', 950: 'text-orange-950',
+  },
+  amber: {
+    50: 'text-amber-50', 100: 'text-amber-100', 200: 'text-amber-200', 300: 'text-amber-300',
+    400: 'text-amber-400', 500: 'text-amber-500', 600: 'text-amber-600', 700: 'text-amber-700',
+    800: 'text-amber-800', 900: 'text-amber-900', 950: 'text-amber-950',
+  },
+  yellow: {
+    50: 'text-yellow-50', 100: 'text-yellow-100', 200: 'text-yellow-200', 300: 'text-yellow-300',
+    400: 'text-yellow-400', 500: 'text-yellow-500', 600: 'text-yellow-600', 700: 'text-yellow-700',
+    800: 'text-yellow-800', 900: 'text-yellow-900', 950: 'text-yellow-950',
+  },
+  lime: {
+    50: 'text-lime-50', 100: 'text-lime-100', 200: 'text-lime-200', 300: 'text-lime-300',
+    400: 'text-lime-400', 500: 'text-lime-500', 600: 'text-lime-600', 700: 'text-lime-700',
+    800: 'text-lime-800', 900: 'text-lime-900', 950: 'text-lime-950',
+  },
+  green: {
+    50: 'text-green-50', 100: 'text-green-100', 200: 'text-green-200', 300: 'text-green-300',
+    400: 'text-green-400', 500: 'text-green-500', 600: 'text-green-600', 700: 'text-green-700',
+    800: 'text-green-800', 900: 'text-green-900', 950: 'text-green-950',
+  },
+  emerald: {
+    50: 'text-emerald-50', 100: 'text-emerald-100', 200: 'text-emerald-200', 300: 'text-emerald-300',
+    400: 'text-emerald-400', 500: 'text-emerald-500', 600: 'text-emerald-600', 700: 'text-emerald-700',
+    800: 'text-emerald-800', 900: 'text-emerald-900', 950: 'text-emerald-950',
+  },
+  teal: {
+    50: 'text-teal-50', 100: 'text-teal-100', 200: 'text-teal-200', 300: 'text-teal-300',
+    400: 'text-teal-400', 500: 'text-teal-500', 600: 'text-teal-600', 700: 'text-teal-700',
+    800: 'text-teal-800', 900: 'text-teal-900', 950: 'text-teal-950',
+  },
+  cyan: {
+    50: 'text-cyan-50', 100: 'text-cyan-100', 200: 'text-cyan-200', 300: 'text-cyan-300',
+    400: 'text-cyan-400', 500: 'text-cyan-500', 600: 'text-cyan-600', 700: 'text-cyan-700',
+    800: 'text-cyan-800', 900: 'text-cyan-900', 950: 'text-cyan-950',
+  },
+  sky: {
+    50: 'text-sky-50', 100: 'text-sky-100', 200: 'text-sky-200', 300: 'text-sky-300',
+    400: 'text-sky-400', 500: 'text-sky-500', 600: 'text-sky-600', 700: 'text-sky-700',
+    800: 'text-sky-800', 900: 'text-sky-900', 950: 'text-sky-950',
+  },
+  blue: {
+    50: 'text-blue-50', 100: 'text-blue-100', 200: 'text-blue-200', 300: 'text-blue-300',
+    400: 'text-blue-400', 500: 'text-blue-500', 600: 'text-blue-600', 700: 'text-blue-700',
+    800: 'text-blue-800', 900: 'text-blue-900', 950: 'text-blue-950',
+  },
+  indigo: {
+    50: 'text-indigo-50', 100: 'text-indigo-100', 200: 'text-indigo-200', 300: 'text-indigo-300',
+    400: 'text-indigo-400', 500: 'text-indigo-500', 600: 'text-indigo-600', 700: 'text-indigo-700',
+    800: 'text-indigo-800', 900: 'text-indigo-900', 950: 'text-indigo-950',
+  },
+  violet: {
+    50: 'text-violet-50', 100: 'text-violet-100', 200: 'text-violet-200', 300: 'text-violet-300',
+    400: 'text-violet-400', 500: 'text-violet-500', 600: 'text-violet-600', 700: 'text-violet-700',
+    800: 'text-violet-800', 900: 'text-violet-900', 950: 'text-violet-950',
+  },
+  purple: {
+    50: 'text-purple-50', 100: 'text-purple-100', 200: 'text-purple-200', 300: 'text-purple-300',
+    400: 'text-purple-400', 500: 'text-purple-500', 600: 'text-purple-600', 700: 'text-purple-700',
+    800: 'text-purple-800', 900: 'text-purple-900', 950: 'text-purple-950',
+  },
+  fuchsia: {
+    50: 'text-fuchsia-50', 100: 'text-fuchsia-100', 200: 'text-fuchsia-200', 300: 'text-fuchsia-300',
+    400: 'text-fuchsia-400', 500: 'text-fuchsia-500', 600: 'text-fuchsia-600', 700: 'text-fuchsia-700',
+    800: 'text-fuchsia-800', 900: 'text-fuchsia-900', 950: 'text-fuchsia-950',
+  },
+  pink: {
+    50: 'text-pink-50', 100: 'text-pink-100', 200: 'text-pink-200', 300: 'text-pink-300',
+    400: 'text-pink-400', 500: 'text-pink-500', 600: 'text-pink-600', 700: 'text-pink-700',
+    800: 'text-pink-800', 900: 'text-pink-900', 950: 'text-pink-950',
+  },
+  rose: {
+    50: 'text-rose-50', 100: 'text-rose-100', 200: 'text-rose-200', 300: 'text-rose-300',
+    400: 'text-rose-400', 500: 'text-rose-500', 600: 'text-rose-600', 700: 'text-rose-700',
+    800: 'text-rose-800', 900: 'text-rose-900', 950: 'text-rose-950',
+  },
+} as const satisfies Record<string, Record<ColorShade, string>>;
+
+type ScaledTextColor = keyof typeof TEXT_COLOR_CLASSES;
+type TextColor = ScaledTextColor | 'white' | 'black';
+
+interface TextVariantConfig {
+  size: TextSize;
+  weight: TextWeight;
+  color: TextColor;
+  shade: ColorShade;
+  useThemeDestructive?: boolean;
+}
+
+const TEXT_VARIANTS = {
+  default: { size: 'sm', weight: 'normal', color: 'zinc', shade: 900 },
+  body: { size: 'sm', weight: 'normal', color: 'zinc', shade: 900 },
+  title: { size: '2xl', weight: 'bold', color: 'zinc', shade: 950 },
+  heading: { size: 'lg', weight: 'bold', color: 'zinc', shade: 900 },
+  subtitle: { size: 'base', weight: 'normal', color: 'zinc', shade: 500 },
+  primary: { size: 'sm', weight: 'semibold', color: 'zinc', shade: 950 },
+  secondary: { size: 'sm', weight: 'normal', color: 'zinc', shade: 600 },
+  muted: { size: 'xs', weight: 'normal', color: 'zinc', shade: 500 },
+  caption: { size: 'xs', weight: 'medium', color: 'zinc', shade: 400 },
+  label: { size: 'xs', weight: 'semibold', color: 'zinc', shade: 700 },
+  destructive: {
+    size: 'sm',
+    weight: 'medium',
+    color: 'red',
+    shade: 600,
+    useThemeDestructive: true,
+  },
+} as const satisfies Record<string, TextVariantConfig>;
+
+type TextVariant = keyof typeof TEXT_VARIANTS;
+
+function resolveWeightFromClassName(className?: string): TextWeight | undefined {
+  if (!className) return undefined;
   const tokens = className.trim().split(/\s+/);
   if (tokens.includes('font-extrabold') || tokens.includes('font-jakarta-extrabold')) {
     return 'extrabold';
@@ -35,31 +182,41 @@ function resolveWeightFromClassName(className?: string): TextWeight {
   if (tokens.includes('font-medium') || tokens.includes('font-jakarta-medium')) {
     return 'medium';
   }
-  return 'normal';
+  if (tokens.includes('font-normal') || tokens.includes('font-jakarta-regular')) {
+    return 'normal';
+  }
+  return undefined;
+}
+
+function resolveColorClass(color?: TextColor, shade?: ColorShade): string {
+  if (!color) return '';
+  if (color === 'white') return 'text-white';
+  if (color === 'black') return 'text-black';
+  return TEXT_COLOR_CLASSES[color][shade ?? 900];
 }
 
 const textStyle = tva({
   base: 'font-sans',
   variants: {
+    variant: {
+      default: '',
+      body: '',
+      title: 'tracking-tight',
+      heading: 'tracking-tight',
+      subtitle: '',
+      primary: '',
+      secondary: '',
+      muted: '',
+      caption: '',
+      label: '',
+      destructive: '',
+    },
     weight: {
       normal: 'font-normal',
       medium: 'font-medium',
       semibold: 'font-semibold',
       bold: 'font-bold',
       extrabold: 'font-extrabold',
-    },
-    zinc: {
-      50: 'text-zinc-50',
-      100: 'text-zinc-100',
-      200: 'text-zinc-200',
-      300: 'text-zinc-300',
-      400: 'text-zinc-400',
-      500: 'text-zinc-500',
-      600: 'text-zinc-600',
-      700: 'text-zinc-700',
-      800: 'text-zinc-800',
-      900: 'text-zinc-900',
-      950: 'text-zinc-950',
     },
     size: {
       xs: 'text-xs',
@@ -71,24 +228,32 @@ const textStyle = tva({
       '3xl': 'text-3xl',
     },
   },
-  defaultVariants: {
-    weight: 'normal',
-    zinc: 900,
-    size: 'sm',
-  },
 });
 
 type ITextProps = RNTextProps &
-  Omit<VariantProps<typeof textStyle>, 'zinc'> & {
+  VariantProps<typeof textStyle> & {
     className?: string;
-    zinc?: ZincShade | `${ZincShade}`;
+    variant?: TextVariant;
+    color?: TextColor;
+    shade?: ColorShade | `${ColorShade}`;
   };
 
 const Text = React.forwardRef<React.ComponentRef<typeof RNText>, ITextProps>(
-  ({ className, weight, zinc, size, style, ...props }, ref) => {
-    const resolvedWeight = weight ?? resolveWeightFromClassName(className);
-    const resolvedZinc =
-      zinc !== undefined ? (Number(zinc) as ZincShade) : undefined;
+  ({ className, variant = 'default', weight, color, shade, size, style, ...props }, ref) => {
+    const preset: TextVariantConfig = TEXT_VARIANTS[variant];
+    const resolvedWeight = weight ?? resolveWeightFromClassName(className) ?? preset.weight;
+    const resolvedSize = size ?? preset.size;
+
+    const hasCustomColorOrShade = color !== undefined || shade !== undefined;
+    const resolvedColor: TextColor = color ?? preset.color;
+    const resolvedShade: ColorShade =
+      shade !== undefined ? (Number(shade) as ColorShade) : preset.shade;
+
+    const colorClass =
+      preset.useThemeDestructive && !hasCustomColorOrShade
+        ? 'text-destructive'
+        : resolveColorClass(resolvedColor, resolvedShade);
+    const mergedClass = [colorClass, className].filter(Boolean).join(' ');
 
     return (
       <RNText
@@ -102,10 +267,10 @@ const Text = React.forwardRef<React.ComponentRef<typeof RNText>, ITextProps>(
           style,
         ]}
         className={textStyle({
+          variant,
           weight: resolvedWeight,
-          zinc: resolvedZinc,
-          size,
-          class: className,
+          size: resolvedSize,
+          class: mergedClass,
         })}
       />
     );
@@ -115,4 +280,11 @@ const Text = React.forwardRef<React.ComponentRef<typeof RNText>, ITextProps>(
 Text.displayName = 'Text';
 
 export { Text, textStyle };
-export type { ITextProps, TextWeight, ZincShade };
+export type {
+  ColorShade,
+  ITextProps,
+  TextColor,
+  TextSize,
+  TextVariant,
+  TextWeight,
+};

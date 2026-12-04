@@ -25,7 +25,7 @@ export default function KeepButton(rest: PressableProps) {
         size={12}
         color={liked ? "#EF4444" : "#68707C"}
       />
-      <Text className="text-xs text-black font-semibold">
+      <Text color="black" size="xs" weight="semibold">
         {liked ? "Remover" : "Guardar"}
       </Text>
     </Pressable>

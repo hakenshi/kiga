@@ -14,7 +14,7 @@ import { Drawer, DrawerBackdrop, DrawerContent, DrawerHeader, DrawerCloseButton,
 import { FormControl, FormControlError, FormControlErrorText } from "@/components/ui/form-control";
 import { HStack } from "@/components/ui/hstack";
 import { Input, InputField } from "@/components/ui/input";
-import { Text } from "@/components/ui/text";
+import { Text, type ITextProps } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { categoryCreateFormSchema } from "@/lib/db/zod/schemas/category/index.schema";
 import { toggleSelectedId } from "@/lib/utils";
@@ -31,22 +31,25 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type ActiveForm = "none" | "item" | "category";
 
-function getEmotionItemClasses(isSelected: boolean, isMarkedForDelete: boolean) {
+function getEmotionItemClasses(isSelected: boolean, isMarkedForDelete: boolean): {
+  button: string;
+  text: ITextProps;
+} {
   if (isMarkedForDelete) {
     return {
       button: "bg-destructive/10 border-destructive",
-      text: "text-destructive font-semibold",
+      text: { variant: "destructive", weight: "semibold" },
     };
   }
   if (isSelected) {
     return {
       button: "bg-blue-50 border-blue-50",
-      text: "text-blue-900 font-semibold",
+      text: { variant: "body", color: "blue", weight: "semibold" },
     };
   }
   return {
     button: "bg-white border-gray-200",
-    text: "text-zinc-900 font-normal",
+    text: { variant: "body" },
   };
 }
 
@@ -141,10 +144,10 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
               <X size={18} color="#16181D" />
             </DrawerCloseButton>
             <VStack space="xs" className="flex-1">
-              <Text className="text-lg font-heading text-zinc-900">
+              <Text variant="heading">
                 O que você está sentindo?
               </Text>
-              <Text className="text-xs font-normal text-zinc-600">
+              <Text variant="secondary" size="xs">
                 Selecione ou crie emoções para esta nota
               </Text>
             </VStack>
@@ -178,8 +181,10 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                 color={activeForm === "item" ? "#FFFFFF" : "#16181D"}
               />
               <Text
-                className={`text-xs font-semibold ${activeForm === "item" ? "text-white" : "text-zinc-900"
-                  }`}
+                variant="body"
+                size="xs"
+                weight="semibold"
+                color={activeForm === "item" ? "white" : "zinc"}
               >
                 Nova emoção
               </Text>
@@ -197,8 +202,10 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                 color={activeForm === "category" ? "#FFFFFF" : "#16181D"}
               />
               <Text
-                className={`text-xs font-semibold ${activeForm === "category" ? "text-white" : "text-zinc-900"
-                  }`}
+                variant="body"
+                size="xs"
+                weight="semibold"
+                color={activeForm === "category" ? "white" : "zinc"}
               >
                 Nova categoria
               </Text>
@@ -252,7 +259,7 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                 name="categoryName"
                 render={({ field }) => (
                   <VStack space="xs">
-                    <Text className="text-xs font-medium text-zinc-600">
+                    <Text variant="secondary" size="xs" weight="medium">
                       Categoria (opcional):
                     </Text>
                     <HStack className="flex-wrap gap-1.5">
@@ -269,10 +276,10 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                           >
                             {isSelected && <Check size={12} color="#1E4E8C" />}
                             <Text
-                              className={`text-xs ${isSelected
-                                ? "text-blue-900 font-semibold"
-                                : "text-zinc-900"
-                                }`}
+                              variant="body"
+                              size="xs"
+                              weight={isSelected ? "semibold" : "normal"}
+                              color={isSelected ? "blue" : "zinc"}
                             >
                               {catName}
                             </Text>
@@ -337,7 +344,7 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
             {searchQuery.length > 0 && !hasEmotion(emotions, searchQuery) && (
               <VStack space="sm" className="mb-5">
                 {emotions.length === 0 && (
-                  <Text className="text-sm font-normal text-zinc-600">
+                  <Text variant="secondary">
                     Nenhuma emoção com esse nome ainda.
                   </Text>
                 )}
@@ -349,10 +356,10 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                     <Plus size={16} color="#FFFFFF" />
                   </View>
                   <VStack className="flex-1">
-                    <Text className="text-base font-heading text-zinc-900">
+                    <Text variant="heading" size="base">
                       Criar “{searchQuery}”
                     </Text>
-                    <Text className="text-xs font-normal text-zinc-600">
+                    <Text variant="secondary" size="xs">
                       Adicionar às suas emoções
                     </Text>
                   </VStack>
@@ -364,14 +371,13 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
             {uncategorizedCustom.length > 0 && (
               <VStack className="mb-5" space="sm">
                 <HStack className="justify-between items-end">
-                  <Text className="text-sm font-medium text-zinc-600">
+                  <Text variant="secondary" weight="medium">
                     Sem categoria
                   </Text>
                   <Text
-                    className={`text-xs ${isSelectionMode
-                      ? "text-destructive font-medium"
-                      : "text-zinc-400 font-normal"
-                      }`}
+                    variant={isSelectionMode ? "destructive" : "caption"}
+                    size="xs"
+                    weight={isSelectionMode ? "medium" : "normal"}
                   >
                     {isSelectionMode
                       ? `${deletingIds.length} selecionada(s)`
@@ -394,9 +400,7 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                         {isSelected && !isMarkedForDelete && (
                           <Check size={14} color="#1E4E8C" />
                         )}
-                        <Text
-                          className={`text-sm ${itemClasses.text}`}
-                        >
+                        <Text {...itemClasses.text}>
                           {item.name}
                         </Text>
                       </Pressable>
@@ -410,12 +414,12 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
               {emotions.map((cat) => (
                 <VStack key={cat.id} space="sm">
                   <HStack className="justify-between items-center">
-                    <Text className="text-sm font-medium text-zinc-600">
+                    <Text variant="secondary" weight="medium">
                       {cat.name}
                     </Text>
                     {cat.userId !== null && (
                       <HStack space="sm" className="items-center">
-                        <Text className="text-xs font-normal text-zinc-400">
+                        <Text variant="caption" weight="normal">
                           Criada por você
                         </Text>
                         <Pressable
@@ -449,16 +453,14 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                           {isSelected && !isMarkedForDelete && (
                             <Check size={14} color="#1E4E8C" />
                           )}
-                          <Text
-                            className={`text-sm ${itemClasses.text}`}
-                          >
+                          <Text {...itemClasses.text}>
                             {item.name}
                           </Text>
                         </Pressable>
                       );
                     })}
                     {cat.emotions.length === 0 && (
-                      <Text className="text-xs text-zinc-400 italic">
+                      <Text variant="caption" weight="normal" className="italic">
                         Nenhuma emoção nesta categoria ainda.
                       </Text>
                     )}

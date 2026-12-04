@@ -85,7 +85,7 @@ export default function ViewNotePage() {
             >
               <ArrowLeft size={20} color="#18181B" />
             </Pressable>
-            <Text className="font-heading mt-1 text-zinc-900">
+            <Text variant="heading" size="sm" className="mt-1">
               Thread
             </Text>
           </HStack>
@@ -143,7 +143,7 @@ export default function ViewNotePage() {
                 <HStack space="md" className={`px-3 ${index === 0 ? "pt-4" : ""}`}>
                   <VStack className="items-center">
                     <View className="bg-black size-7 items-center justify-center rounded-full">
-                      <Text className="text-white text-sm font-semibold">
+                      <Text variant="primary" color="white">
                         {index + 1}
                       </Text>
                     </View>
@@ -157,10 +157,10 @@ export default function ViewNotePage() {
                         <VStack className="flex-1 justify-center">
                           <HStack className="items-center gap-1.5 justify-between flex-wrap">
                             <View className="flex-row gap-2">
-                              <Text className="text-zinc-800 capitalize text-sm font-semibold">
+                              <Text variant="primary" shade={800} className="capitalize">
                                 {format(reply.date, "E - HH:mm", { locale: ptBR })}
                               </Text>
-                              <Text className="text-zinc-500 text-sm font-semibold">
+                              <Text variant="muted" size="sm" weight="semibold">
                                 {differnce}
                               </Text>
                             </View>
@@ -202,14 +202,14 @@ export default function ViewNotePage() {
                     <Pressable className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl">
 
                       <PencilIcon size={20} color="gray" />
-                      <Text className="font-semibold text-gray-900">Editar</Text>
+                      <Text variant="body" weight="semibold" color="gray">Editar</Text>
 
                     </Pressable>
                     <Pressable
                       className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl"
                     >
                       <TrashIcon size={20} color="#ef4444" />
-                      <Text className="font-semibold text-red-500">Excluir</Text>
+                      <Text variant="destructive" weight="semibold" shade={500}>Excluir</Text>
                     </Pressable>
 
                   </DrawerBody>
@@ -226,7 +226,7 @@ export default function ViewNotePage() {
       >
         <Link href={`/home/reply-note/${note.id}`} push asChild>
           <Pressable className="bg-zinc-100 rounded-full px-4 py-2.5 flex-row notes-center justify-between active:opacity-75">
-            <Text className="text-xs text-zinc-500 font-normal">
+            <Text variant="muted">
               Continuar esta nota...
             </Text>
             <CornerDownRight size={15} color="#18181B" />

@@ -33,10 +33,10 @@ export default function ProfileUser() {
         )}
       </HStack>
       <View>
-        <Text weight="bold" size="lg" zinc="950">
+        <Text variant="primary" size="lg" weight="bold">
           {user?.firstName} {user?.secondName}
         </Text>
-        <Text size="sm" zinc="500">
+        <Text variant="muted" size="sm">
           @{user?.username} · Desde {user ? format(user.createdAt, "MMM yyyy", { locale: ptBR }) : ""}
         </Text>
       </View>

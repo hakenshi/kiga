@@ -23,7 +23,7 @@ export default function Content() {
   return (
 
     <VStack space="xs">
-      <Text className="font-normal leading-5 text-zinc-900 text-base">
+      <Text variant="body" size="base" className="leading-5">
         {shouldTruncate && !expand ? `${displayText}...` : displayText}
       </Text>
       {shouldTruncate && (
@@ -31,7 +31,7 @@ export default function Content() {
           onPress={() => setExpand((e) => !e)}
           className="self-start py-0.5"
         >
-          <Text className="text-xs font-semibold text-zinc-900 underline">
+          <Text variant="primary" size="xs" className="underline">
             {expand ? "Mostrar menos" : "Ver mais"}
           </Text>
         </Pressable>

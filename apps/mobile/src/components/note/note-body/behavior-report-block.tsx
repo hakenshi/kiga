@@ -13,13 +13,15 @@ export function BehaviorReportBlock({ text }: { text: string }) {
     <VStack className="bg-green-50 border border-green-200 rounded-xl px-3.5 py-2.5 gap-1">
       <HStack className="items-center gap-1.5">
         <Footprints size={13} color="#166534" />
-        <Text className="text-xs font-semibold text-green-800">
+        <Text variant="label" color="green" shade={800}>
           O que eu fiz (Comportamento)
         </Text>
       </HStack>
       <Text
         numberOfLines={expanded ? undefined : 3}
-        className="text-sm leading-5 text-green-900"
+        variant="body"
+        color="green"
+        className="leading-5"
       >
         {text}
       </Text>
@@ -28,7 +30,7 @@ export function BehaviorReportBlock({ text }: { text: string }) {
           onPress={() => setExpanded((v) => !v)}
           className="self-start pt-0.5"
         >
-          <Text className="text-xs font-semibold text-green-800 underline">
+          <Text variant="label" color="green" shade={800} className="underline">
             {expanded ? "Mostrar menos" : "Ver mais"}
           </Text>
         </Pressable>

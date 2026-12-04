@@ -5,7 +5,7 @@ import { Drawer, DrawerBackdrop, DrawerBody, DrawerCloseButton, DrawerContent, D
 import { FormControl, FormControlError, FormControlErrorText } from "@/components/ui/form-control";
 import { HStack } from "@/components/ui/hstack";
 import { Input, InputField } from "@/components/ui/input";
-import { Text } from "@/components/ui/text";
+import { Text, type ITextProps } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { categoryCreateFormSchema } from "@/lib/db/zod/schemas/category/index.schema";
 import { toggleSelectedId } from "@/lib/utils";
@@ -19,22 +19,25 @@ import { Controller, useForm } from "react-hook-form";
 import { Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-function getReactionItemClasses(isSelected: boolean, isMarkedForDelete: boolean) {
+function getReactionItemClasses(isSelected: boolean, isMarkedForDelete: boolean): {
+  button: string;
+  text: ITextProps;
+} {
   if (isMarkedForDelete) {
     return {
       button: "bg-destructive/10 border-destructive",
-      text: "text-destructive font-semibold",
+      text: { variant: "destructive", weight: "semibold" },
     };
   }
   if (isSelected) {
     return {
       button: "bg-amber-50 border-amber-50",
-      text: "text-amber-800 font-semibold",
+      text: { variant: "body", color: "amber", shade: 800, weight: "semibold" },
     };
   }
   return {
     button: "bg-white border-gray-200",
-    text: "text-zinc-900 font-normal",
+    text: { variant: "body" },
   };
 }
 
@@ -114,10 +117,10 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
               <X size={18} color="#16181D" />
             </DrawerCloseButton>
             <VStack space="xs" className="flex-1">
-              <Text className="text-lg font-heading text-zinc-900">
+              <Text variant="heading">
                 Reações e sensações
               </Text>
-              <Text className="text-xs font-normal text-zinc-600">
+              <Text variant="secondary" size="xs">
                 Registre sensações físicas ou reações do momento
               </Text>
             </VStack>
@@ -188,7 +191,7 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
               {reactions.map(category => (
                 <VStack key={category.id} space="sm">
                   <HStack className="justify-between items-center">
-                    <Text className="text-sm font-medium text-zinc-600">
+                    <Text variant="secondary" weight="medium">
                       {category.name}
                     </Text>
                     {category.userId !== null && (
@@ -212,14 +215,14 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
                           className={`flex-row items-center h-8.5 rounded-lg px-3 gap-1.5 border ${itemClasses.button} ${isDisabled ? "opacity-40" : ""}`}
                         >
                           {isSelected && !isMarkedForDelete && <Check size={14} color="#8A5A12" />}
-                          <Text className={`text-sm ${itemClasses.text}`}>
+                          <Text {...itemClasses.text}>
                             {item.name}
                           </Text>
                         </Pressable>
                       );
                     })}
                     {category.reactions.length === 0 && (
-                      <Text className="text-xs text-zinc-400 italic">
+                      <Text variant="caption" weight="normal" className="italic">
                         Nenhuma reação nesta categoria ainda.
                       </Text>
                     )}
@@ -227,7 +230,7 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
                 </VStack>
               ))}
               {reactions.length === 0 && (
-                <Text className="text-sm font-normal text-zinc-600">
+                <Text variant="secondary">
                   Nenhuma reação encontrada.
                 </Text>
               )}

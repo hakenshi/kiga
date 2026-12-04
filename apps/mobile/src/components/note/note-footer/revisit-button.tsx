@@ -11,7 +11,7 @@ export default function RevisitButton({ onPress, ...rest }: PressableProps) {
       {...rest}
     >
       <RefreshCcw size={12} color="black" />
-      <Text className="text-xs text-black font-semibold">
+      <Text color="black" size="xs" weight="semibold">
         Revisitar
       </Text>
     </Pressable>

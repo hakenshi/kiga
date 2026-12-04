@@ -25,7 +25,7 @@ interface Props extends PropsWithChildren {
 
 function WordCount({ wordCount }: { wordCount: number }) {
   return (
-    <Text className="text-xs font-normal text-zinc-400">
+    <Text variant="caption" weight="normal">
       {wordCount} {wordCount === 1 ? "palavra" : "palavras"}
     </Text>
   );
@@ -58,7 +58,7 @@ export default function ComposerShell({ draftStore, draft, header, children }: P
             <WordCount wordCount={wordCount} />
             <HStack className="items-center gap-1">
               <Lock size={11} color="#9AA0AA" />
-              <Text className="text-xs font-normal text-zinc-400">
+              <Text variant="caption" weight="normal">
                 Salvo só neste aparelho
               </Text>
             </HStack>

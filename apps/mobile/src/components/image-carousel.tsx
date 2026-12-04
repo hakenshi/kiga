@@ -115,7 +115,7 @@ export const ImageCarousel = memo(function ImageCarousel({
               className="absolute bottom-2.5 right-2.5 h-7 px-3 rounded-full flex-row items-center justify-center gap-1.5 active:opacity-80 z-10"
             >
               <Crop size={13} color="#FFFFFF" />
-              <Text className="text-xs font-heading text-white">Recortar</Text>
+              <Text color="white" size="xs" weight="bold">Recortar</Text>
             </Pressable>
           )}
         </View>
@@ -188,7 +188,7 @@ export const ImageCarousel = memo(function ImageCarousel({
                         className="absolute bottom-2.5 right-2.5 h-7 px-3 rounded-full flex-row items-center justify-center gap-1.5 active:opacity-80 z-10"
                       >
                         <Crop size={13} color="#FFFFFF" />
-                        <Text className="text-xs font-heading text-white">Recortar</Text>
+                        <Text color="white" size="xs" weight="bold">Recortar</Text>
                       </Pressable>
                     )}
                   </View>
@@ -208,7 +208,7 @@ export const ImageCarousel = memo(function ImageCarousel({
               className={`absolute ${isComposerMode ? "top-2.5 left-2.5" : "top-2.5 right-2.5"
                 } px-2.5 py-1 rounded-full z-10 pointer-events-none`}
             >
-              <Text className="text-xs font-heading text-white">
+              <Text color="white" size="xs" weight="bold">
                 {isComposerMode
                   ? `Foto ${activeIndex + 1} de ${total}`
                   : `${activeIndex + 1} / ${total}`}

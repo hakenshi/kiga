@@ -26,19 +26,19 @@ export default function ProfileHeader({
       <HStack space="md" className="items-center justify-evenly py-4">
         <HStack space="xs">
           <Text weight="bold">{stats.notesCount}</Text>
-          <Text zinc="500">Notas</Text>
+          <Text variant="muted" size="sm">Notas</Text>
         </HStack>
         <HStack space="xs">
           <Text weight="bold">{stats.threadsCount}</Text>
-          <Text zinc="500">Threads</Text>
+          <Text variant="muted" size="sm">Threads</Text>
         </HStack>
         <HStack space="xs">
           <Text weight="bold">{stats.likeCount}</Text>
-          <Text zinc="500">Guardados</Text>
+          <Text variant="muted" size="sm">Guardados</Text>
         </HStack>
         <HStack space="xs">
           <Text weight="bold">{stats.mediaCount}</Text>
-          <Text zinc="500">Mídias</Text>
+          <Text variant="muted" size="sm">Mídias</Text>
         </HStack>
       </HStack>
 

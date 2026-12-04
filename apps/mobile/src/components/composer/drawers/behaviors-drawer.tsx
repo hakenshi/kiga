@@ -5,7 +5,7 @@ import { Drawer, DrawerBackdrop, DrawerBody, DrawerCloseButton, DrawerContent, D
 import { FormControl, FormControlError, FormControlErrorText } from "@/components/ui/form-control";
 import { HStack } from "@/components/ui/hstack";
 import { Input, InputField } from "@/components/ui/input";
-import { Text } from "@/components/ui/text";
+import { Text, type ITextProps } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { getBehaviorIcon } from "@/lib/behavior-icons";
 import { categoryCreateFormSchema } from "@/lib/db/zod/schemas/category/index.schema";
@@ -20,22 +20,25 @@ import { Controller, useForm } from "react-hook-form";
 import { Pressable, TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-function getBehaviorItemClasses(isSelected: boolean, isMarkedForDelete: boolean) {
+function getBehaviorItemClasses(isSelected: boolean, isMarkedForDelete: boolean): {
+  button: string;
+  text: ITextProps;
+} {
   if (isMarkedForDelete) {
     return {
       button: "bg-destructive/10 border-destructive",
-      text: "text-destructive font-semibold",
+      text: { variant: "destructive", weight: "semibold" },
     };
   }
   if (isSelected) {
     return {
       button: "bg-blue-50 border-blue-50",
-      text: "text-blue-900 font-semibold",
+      text: { variant: "body", color: "blue", weight: "semibold" },
     };
   }
   return {
     button: "bg-white border-gray-200",
-    text: "text-zinc-900 font-normal",
+    text: { variant: "body" },
   };
 }
 
@@ -117,10 +120,10 @@ export default function BehaviorsDrawer({ selectedIds: selectedBehaviors, report
               <X size={18} color="#16181D" />
             </DrawerCloseButton>
             <VStack space="xs" className="flex-1">
-              <Text className="text-lg font-heading text-zinc-900">
+              <Text variant="heading">
                 O que você fez naquela hora?
               </Text>
-              <Text className="text-xs font-normal text-zinc-600">
+              <Text variant="secondary" size="xs">
                 Registre suas ações e comportamentos
               </Text>
             </VStack>
@@ -189,7 +192,7 @@ export default function BehaviorsDrawer({ selectedIds: selectedBehaviors, report
           <DrawerBody className="flex-1 mt-2 mb-2" showsVerticalScrollIndicator={false}>
             <VStack space="lg" className="pb-4">
               <VStack space="sm">
-                <Text className="text-sm font-medium text-zinc-600">
+                <Text variant="secondary" weight="medium">
                   Conte o que você fez
                 </Text>
                 <TextInput
@@ -205,7 +208,7 @@ export default function BehaviorsDrawer({ selectedIds: selectedBehaviors, report
               {behaviors.map(category => (
                 <VStack key={category.id} space="sm">
                   <HStack className="justify-between items-center">
-                    <Text className="text-sm font-medium text-zinc-600">
+                    <Text variant="secondary" weight="medium">
                       {category.name}
                     </Text>
                     {category.userId !== null && (
@@ -232,14 +235,14 @@ export default function BehaviorsDrawer({ selectedIds: selectedBehaviors, report
                           {isSelected && !isMarkedForDelete
                             ? <Check size={14} color="#1E4E8C" />
                             : <IconComponent size={14} color="#5A606B" />}
-                          <Text className={`text-sm ${itemClasses.text}`}>
+                          <Text {...itemClasses.text}>
                             {item.content}
                           </Text>
                         </Pressable>
                       );
                     })}
                     {category.behaviors.length === 0 && (
-                      <Text className="text-xs text-zinc-400 italic">
+                      <Text variant="caption" weight="normal" className="italic">
                         Nenhum comportamento nesta categoria ainda.
                       </Text>
                     )}
@@ -247,7 +250,7 @@ export default function BehaviorsDrawer({ selectedIds: selectedBehaviors, report
                 </VStack>
               ))}
               {behaviors.length === 0 && (
-                <Text className="text-sm font-normal text-zinc-600">
+                <Text variant="secondary">
                   Nenhum comportamento encontrado.
                 </Text>
               )}

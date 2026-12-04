@@ -20,11 +20,11 @@ export interface AuthTitleProps extends PropsWithChildren, ITextProps {
 
 export function AuthTitle({
   children,
-  className = "text-2xl font-heading font-bold",
+  className,
   ...props
 }: AuthTitleProps) {
   return (
-    <Text className={className} {...props}>
+    <Text variant="title" className={className} {...props}>
       {children}
     </Text>
   );
@@ -36,11 +36,11 @@ export interface AuthSubtitleProps extends PropsWithChildren, ITextProps {
 
 export function AuthSubtitle({
   children,
-  className = "text-zinc-600 font-normal",
+  className,
   ...props
 }: AuthSubtitleProps) {
   return (
-    <Text className={className} {...props}>
+    <Text variant="subtitle" className={className} {...props}>
       {children}
     </Text>
   );
