@@ -1,0 +1,1 @@
+ALTER TABLE `themes` ADD `active` integer DEFAULT false;

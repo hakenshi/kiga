@@ -34,6 +34,11 @@ import m0029 from './0029_note_behavior_report.sql';
 import m0030 from './0030_separate_reply_link_id.sql';
 import m0031 from './0031_profile_media_and_banner_color.sql';
 import m0032 from './0032_profile_images_history.sql';
+import m0033 from './0033_graceful_alex_wilder.sql';
+import m0034 from './0034_theme_presets_and_fonts.sql';
+import m0035 from './0035_third_plazm.sql';
+import m0036 from './0036_faulty_blob.sql';
+import m0037 from './0037_red_living_tribunal.sql';
 
   export default {
     journal,
@@ -70,7 +75,12 @@ m0028,
 m0029,
 m0030,
 m0031,
-m0032
+m0032,
+m0033,
+m0034,
+m0035,
+m0036,
+m0037
     }
   }
   

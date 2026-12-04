@@ -3,6 +3,7 @@ import {
   behaviors,
   categories,
   emotions,
+  fonts,
   moods,
   noteBehaviors,
   noteEmotions,
@@ -15,6 +16,7 @@ import {
   profileImages,
   reactions,
   sessions,
+  themes,
   thoughts,
   users,
 } from "./schema";
@@ -197,3 +199,32 @@ export const noteBehaviorsRelations = relations(noteBehaviors, ({ one }) => ({
     references: [behaviors.id],
   }),
 }));
+export const themesRelations = relations(themes, ({ one }) => ({
+  uiFont: one(fonts, {
+    fields: [themes.id],
+    references: [fonts.id]
+  }),
+  user: one(users, {
+    fields: [themes.id],
+    references: [users.id],
+  }),
+  noteFont: one(fonts, {
+    fields: [themes.id],
+    references: [fonts.id]
+  })
+}))
+
+export const fontsRelations = relations(fonts, ({ one, many }) => ({
+  user: one(users, {
+    fields: [fonts.id],
+    references: [users.id],
+  },
+  ),
+  themeUiFont: many(themes, {
+    relationName: "uiFont"
+  }),
+  themeNoteFont: many(themes, {
+    relationName: "noteFont"
+  })
+}))
+

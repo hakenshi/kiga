@@ -17,7 +17,7 @@ import { noteRepliesSelectSchema } from "../../src/lib/db/zod/schemas/note/reply
 import { noteRepostSelectSchema } from "../../src/lib/db/zod/schemas/note/repost.schema";
 import { noteThoughtsSelectSchema } from "../../src/lib/db/zod/schemas/note/thought.schema";
 import { reactionSelectSchema } from "../../src/lib/db/zod/schemas/reaction/index.schema";
-import { noteRowSelectSchema, seedSelectSchema } from "../../src/lib/db/zod/schemas/rows.schema";
+import { fontSelectSchema, noteRowSelectSchema, seedSelectSchema, themeSelectSchema } from "../../src/lib/db/zod/schemas/rows.schema";
 import { thoughtSelectSchema } from "../../src/lib/db/zod/schemas/thought/index.schema";
 import { makeNote, user } from "../helpers/fixtures";
 
@@ -26,6 +26,7 @@ test("cada select schema espelha as relações diretas do Drizzle", () => {
     behaviors: behaviorSelectSchema,
     categories: categorySelectSchema,
     emotions: emotionSelectSchema,
+    fonts: fontSelectSchema,
     moods: moodSelectSchema,
     noteBehaviors: noteBehaviorSelectSchema,
     noteEmotions: noteEmotionsSelectSchema,
@@ -39,6 +40,7 @@ test("cada select schema espelha as relações diretas do Drizzle", () => {
     reactions: reactionSelectSchema,
     seeds: seedSelectSchema,
     sessions: sessionSelectSchema,
+    theme: themeSelectSchema,
     thoughts: thoughtSelectSchema,
     users: userWithRelationsSchema,
   };

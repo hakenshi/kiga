@@ -1,16 +1,17 @@
 import { eq } from "drizzle-orm";
-import { behaviors, categories, emotions, moods, reactions, seeds, thoughts, users, type CategoryType } from "./schema";
-import db from ".";
+import { behaviors, categories, emotions, fonts, moods, reactions, seeds, themes, thoughts, users, type CategoryType } from "./schema";
+import db from "./index";
 import { defaultCategories } from "../data/categories";
 import { defaultBehaviors } from "../data/behaviors";
 import { defaultEmotions } from "../data/emotions";
 import { defaultThoughts } from "../data/thoughts";
 import { defaultReactions } from "../data/reactions";
 import { defaultMoods } from "../data/moods";
-import * as Crypto from "expo-crypto"
+import { bundledFontFamilies, defaultFontName } from "../data/fonts";
+import { defaultThemes } from "../data/themes";
 
-export function seedDatabase() {
-  db.transaction(async tx => {
+function seedInitialData() {
+  db.transaction(tx => {
     console.log("began seeding process...")
     const applied = tx.select().from(seeds).where(eq(seeds.version, 1)).get()
 
@@ -21,25 +22,16 @@ export function seedDatabase() {
 
     console.log("seeding user")
 
-    const password = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.MD5, "123456")
-
-    const [user] = await db.insert(users).values({
+    tx.insert(users).values({
       gender: "male",
       pronoun: "he_him",
       birthDate: new Date("2003-08-18"),
       firstName: "Felipe",
       secondName: "Kafka",
       pin: "5123",
-      password,
+      password: "e10adc3949ba59abbe56e057f20f883e", // Hash da senha do usuário de exemplo: 123456.
       username: "yoru",
-    }).returning()
-
-    if (!user) {
-      console.log("failed to create user")
-      return
-    }
-
-    console.log("user: ", user)
+    }).run()
 
     console.log("seeding categories")
 
@@ -87,4 +79,30 @@ export function seedDatabase() {
     tx.insert(seeds).values({ version: 1 }).run()
     console.log("seed concluded.")
   })
+}
+
+export function seedDatabase() {
+  seedInitialData();
+
+  db.transaction((tx) => {
+    const applied = tx.select().from(seeds).where(eq(seeds.version, 2)).get();
+    if (applied) return;
+
+    const bundledFonts = tx.insert(fonts)
+      .values(Object.keys(bundledFontFamilies).map((name) => ({ name })))
+      .returning({ id: fonts.id, name: fonts.name })
+      .all();
+    const defaultFont = bundledFonts.find(({ name }) => name === defaultFontName);
+    if (!defaultFont) throw new Error("Fonte padrão não encontrada no seed");
+
+    tx.insert(themes)
+      .values(defaultThemes.map((preset) => ({
+        ...preset,
+        uiFont: defaultFont.id,
+        noteFont: defaultFont.id,
+      })))
+      .run();
+
+    tx.insert(seeds).values({ version: 2 }).run();
+  });
 }

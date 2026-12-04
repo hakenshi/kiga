@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, integer, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
+import { check, integer, sqliteTable, text, unique, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 
 export const genderEnum = ["male", "female", "non_binary", "other", "prefer_not_to_say"] as const;
 export type Gender = (typeof genderEnum)[number];
@@ -19,6 +19,9 @@ export type NoteType = (typeof noteTypeEnum)[number];
 export const categoryTypeEnum = ["emotion", "reaction", "behavior"] as const;
 export type CategoryType = (typeof categoryTypeEnum)[number];
 
+export const themeVariantEnum = ["light", "dark"] as const;
+export type ThemeVariant = (typeof themeVariantEnum)[number];
+
 export const seeds = sqliteTable("seeds", {
   version: integer().primaryKey(),
   apliedAt: integer({ mode: "timestamp" }).notNull().$defaultFn(() => new Date())
@@ -35,9 +38,35 @@ export const users = sqliteTable("users", {
   gender: text({ enum: genderEnum }),
   pronoun: text({ enum: pronounEnum }),
   bannerColor: text({ enum: bannerColorEnum }).notNull().default("#18181B"),
+  uiFontOverride: integer().references((): AnySQLiteColumn => fonts.id, { onDelete: "set null" }),
+  noteFontOverride: integer().references((): AnySQLiteColumn => fonts.id, { onDelete: "set null" }),
   createdAt: integer({ mode: "timestamp" }).notNull().$defaultFn(() => new Date())
 });
 
+export const themes = sqliteTable("themes", {
+  id: integer().primaryKey({ autoIncrement: true }),
+  userId: integer().references(() => users.id, { onDelete: "cascade" }),
+  active: integer({ mode: "boolean" }).default(false),
+  name: text().notNull(),
+  variant: text({ enum: themeVariantEnum }).notNull().default("light"),
+  background: text().notNull(),
+  foreground: text().notNull(),
+  textPrimary: text().notNull(),
+  textSecondary: text().notNull(),
+  button: text().notNull(),
+  buttonText: text().notNull(),
+  uiFont: integer().notNull().references(() => fonts.id),
+  uiFontSize: integer().notNull().default(16),
+  noteFont: integer().notNull().references(() => fonts.id),
+  noteFontSize: integer().notNull().default(16),
+})
+
+export const fonts = sqliteTable("fonts", {
+  id: integer().primaryKey({ autoIncrement: true }),
+  userId: integer().references(() => users.id, { onDelete: "cascade" }),
+  name: text().notNull(),
+  path: text(),
+})
 export const sessions = sqliteTable("sessions", {
   id: integer().primaryKey().default(1),
   userId: integer().notNull().references(() => users.id, { onDelete: "cascade" }),

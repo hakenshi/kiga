@@ -117,6 +117,8 @@ export const userInsertBaseSchema = createInsertSchema(users, {
   bannerColor: z.enum(bannerColorEnum, { error: "Selecione uma cor de capa" }).optional(),
 }).omit({
   createdAt: true,
+  uiFontOverride: true,
+  noteFontOverride: true,
 });
 
 export const userInsertSchema = userInsertBaseSchema.transform((data) => ({

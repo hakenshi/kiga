@@ -1,11 +1,16 @@
 import {
-  behaviors, categories, emotions, moods, noteBehaviors, noteEmotions,
+  behaviors, categories, emotions, fonts, moods, noteBehaviors, noteEmotions,
   noteImages, noteReactions, noteReplies, noteReposts, notes, noteThoughts,
-  profileImages, reactions, seeds, sessions, thoughts, users,
+  profileImages, reactions, seeds, sessions, themes, thoughts, users,
 } from "@/lib/db/schema";
 import { createSelectSchema } from "drizzle-zod";
 
-export const userSelectBaseSchema = createSelectSchema(users).omit({ password: true, pin: true });
+export const userSelectBaseSchema = createSelectSchema(users).omit({
+  password: true,
+  pin: true,
+  uiFontOverride: true,
+  noteFontOverride: true,
+});
 export const sessionRowSelectSchema = createSelectSchema(sessions);
 export const profileImageRowSelectSchema = createSelectSchema(profileImages);
 export const categoryRowSelectSchema = createSelectSchema(categories);
@@ -23,3 +28,5 @@ export const noteReplyRowSelectSchema = createSelectSchema(noteReplies);
 export const noteRepostRowSelectSchema = createSelectSchema(noteReposts);
 export const noteThoughtRowSelectSchema = createSelectSchema(noteThoughts);
 export const seedSelectSchema = createSelectSchema(seeds);
+export const fontSelectSchema = createSelectSchema(fonts);
+export const themesSelectSchema = createSelectSchema(themes);
