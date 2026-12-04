@@ -117,7 +117,7 @@ export default function EditProfilePage() {
   const onSubmit = (formData: ProfileUpdateSchema["input"]) => {
     updateProfile.mutate(formData, {
       onSuccess: () => {
-        router.push("/profile")
+        router.back()
       },
     });
   };
@@ -129,7 +129,7 @@ export default function EditProfilePage() {
         <View className="w-18 items-start">
           <Pressable
             testID="edit-profile-close-button"
-            onPress={() => router.push("/profile")}
+            onPress={() => router.back()}
             hitSlop={8}
             className="size-8 rounded-full bg-zinc-100 items-center justify-center active:opacity-75"
           >

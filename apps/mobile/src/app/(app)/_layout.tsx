@@ -1,5 +1,5 @@
 import { useAuthStore } from "@/stores/auth-store";
-import { Redirect, Slot } from "expo-router";
+import { Redirect, Stack } from "expo-router";
 
 export default function AppLayout() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -9,9 +9,5 @@ export default function AppLayout() {
     return <Redirect href="/(auth)/login" />;
   }
 
-
-
-  return (
-    <Slot />
-  )
+  return <Stack screenOptions={{ animation: "none", headerShown: false }} />;
 }

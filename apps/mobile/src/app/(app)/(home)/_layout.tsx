@@ -58,12 +58,9 @@ export default function HomeLayout() {
     return () => subscription.remove();
   }, [currentPath, syncFilters, user?.createdAt, user?.id]);
 
-  const isComposer = Boolean(currentPath.match(/home\/[a-z0-9_-]+-note/g))
-
-
   return (
     <VStack className="flex-1 bg-background">
-      <HStack className={`${isComposer || !currentPath.includes("/home") ? "hidden" : "flex"} ${hidden && "border-b border-border"} ${hidden ? "p-3" : "px-3 pt-3"} `} space="md">
+      <HStack className={`${currentPath !== "/home" ? "hidden" : "flex"} ${hidden && "border-b border-border"} ${hidden ? "p-3" : "px-3 pt-3"} `} space="md">
         <Logo size="sm" />
         {currentPath === "/home" && (
           <>
@@ -352,11 +349,8 @@ export default function HomeLayout() {
         )
       }
       <Tabs
+        backBehavior="history"
         tabBar={({ state, navigation }) => {
-          if (isComposer) {
-            return null;
-          }
-
           const currentRouteName = state.routes[state.index]?.name;
 
           return (
@@ -414,12 +408,6 @@ export default function HomeLayout() {
         <Tabs.Screen name="settings/index" options={{ title: "Configurações" }} />
         <Tabs.Screen name="statistics/index" options={{ title: "Estatísticas" }} />
         <Tabs.Screen name="profile/index" options={{ title: "Meu Kiga" }} />
-        <Tabs.Screen
-          name="home/(composer)"
-          options={{
-            href: null,
-          }}
-        />
       </Tabs>
     </VStack >
   );

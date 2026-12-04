@@ -14,11 +14,11 @@ export default function ReplyNoteHeader() {
   const toggleMood = useReplyNoteCacheStore(state => state.toggleMood);
   const save = useMutation(noteMutations.replyDraft(noteId));
   const submit = () => save.mutate(undefined, {
-    onSuccess: () =>
-      router.push({ pathname: "/home/view-note", params: { noteId } })
+    onSuccess: () => router.back(),
   });
   const close = () => {
-  }
+    router.back();
+  };
   return (
     <>
       <ComposerHeader>

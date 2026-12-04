@@ -12,10 +12,10 @@ export default function NewNoteHeader() {
   const moodId = useNewNoteCacheStore(state => state.note.moodId);
   const toggleMood = useNewNoteCacheStore(state => state.toggleMood);
   const save = useMutation(noteMutations.createDraft());
-  const submit = () => save.mutate(undefined, { onSuccess: () => router.push("/home") });
+  const submit = () => save.mutate(undefined, { onSuccess: () => router.back() });
   const close = () => {
-    router.push("/home")
-  }
+    router.back();
+  };
   return (
     <>
       <ComposerHeader>

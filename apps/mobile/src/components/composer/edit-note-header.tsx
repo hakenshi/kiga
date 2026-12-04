@@ -20,8 +20,8 @@ export default function EditNoteHeader({ moodId, toggleMood, prepare }: Props) {
     save.mutate(undefined, { onSuccess: () => router.back() });
   };
   const close = () => {
-    router.push("/home")
-  }
+    router.back();
+  };
   return (
     <>
       <ComposerHeader>
