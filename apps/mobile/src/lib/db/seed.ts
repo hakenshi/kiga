@@ -1,5 +1,5 @@
-import { eq } from "drizzle-orm";
-import { behaviors, categories, emotions, fonts, moods, reactions, seeds, themes, thoughts, users, type CategoryType } from "./schema";
+import { and, eq, isNull } from "drizzle-orm";
+import { behaviors, categories, emotions, fonts, moods, reactions, seeds, themes, thoughts, users, type CategoryType, type ThemeVariant } from "./schema";
 import db from "./index";
 import { defaultCategories } from "../data/categories";
 import { defaultBehaviors } from "../data/behaviors";
@@ -88,13 +88,24 @@ export function seedDatabase() {
     const applied = tx.select().from(seeds).where(eq(seeds.version, 2)).get();
     if (applied) return;
 
-    const bundledFonts = tx.insert(fonts)
+    tx.insert(fonts)
       .values(Object.keys(bundledFontFamilies).map((name) => ({ name })))
-      .returning({ id: fonts.id, name: fonts.name })
-      .all();
-    const defaultFont = bundledFonts.find(({ name }) => name === defaultFontName);
+      .run();
+
+    tx.insert(seeds).values({ version: 2 }).run();
+  });
+
+  db.transaction((tx) => {
+    const applied = tx.select().from(seeds).where(eq(seeds.version, 3)).get();
+    if (applied) return;
+
+    const defaultFont = tx.select({ id: fonts.id })
+      .from(fonts)
+      .where(eq(fonts.name, defaultFontName))
+      .get();
     if (!defaultFont) throw new Error("Fonte padrão não encontrada no seed");
 
+    tx.delete(themes).where(isNull(themes.userId)).run();
     tx.insert(themes)
       .values(defaultThemes.map((preset) => ({
         ...preset,
@@ -103,6 +114,30 @@ export function seedDatabase() {
       })))
       .run();
 
-    tx.insert(seeds).values({ version: 2 }).run();
+    tx.insert(seeds).values({ version: 3 }).run();
+  });
+
+  db.transaction((tx) => {
+    const variants: ThemeVariant[] = ["light", "dark"];
+
+    for (const variant of variants) {
+      const hasActive = tx
+        .select({ id: themes.id })
+        .from(themes)
+        .where(and(eq(themes.variant, variant), eq(themes.active, true)))
+        .get();
+
+      if (hasActive) continue;
+
+      const fallback = tx
+        .select({ id: themes.id })
+        .from(themes)
+        .where(eq(themes.variant, variant))
+        .get();
+
+      if (fallback) {
+        tx.update(themes).set({ active: true }).where(eq(themes.id, fallback.id)).run();
+      }
+    }
   });
 }

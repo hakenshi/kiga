@@ -39,6 +39,7 @@ import m0034 from './0034_theme_presets_and_fonts.sql';
 import m0035 from './0035_third_plazm.sql';
 import m0036 from './0036_faulty_blob.sql';
 import m0037 from './0037_red_living_tribunal.sql';
+import m0038 from './0038_nostalgic_cyclops.sql';
 
   export default {
     journal,
@@ -80,7 +81,8 @@ m0033,
 m0034,
 m0035,
 m0036,
-m0037
+m0037,
+m0038
     }
   }
   
