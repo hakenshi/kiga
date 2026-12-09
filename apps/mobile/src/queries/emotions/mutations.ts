@@ -5,6 +5,14 @@ import { noteKeys } from "@/queries/notes/keys";
 import { emotionKeys } from "./keys";
 
 export const emotionMutations = {
+  create: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async (data: EmotionInsert) => EmotionRepository.create(data),
+      onSuccess: (_emotion, _data, _result, { client }) =>
+        client.invalidateQueries({ queryKey: emotionKeys.all(userId) }),
+    });
+  },
   remove: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({

@@ -9,5 +9,11 @@ export const emotionSelectSchema = emotionRowSelectSchema.extend({
   category: categoryRowSelectSchema.nullable().optional(),
   noteEmotions: noteEmotionRowSelectSchema.array().optional(),
 });
-export const emotionInsertSchema = createInsertSchema(emotions);
+export const emotionInsertSchema = createInsertSchema(emotions, {
+  name: (schema) => schema.trim().min(1, "Informe o nome da emoção"),
+});
 export const emotionUpdateSchema = emotionInsertSchema.partial();
+export const emotionCreateFormSchema = emotionInsertSchema.pick({
+  name: true,
+  categoryId: true,
+});

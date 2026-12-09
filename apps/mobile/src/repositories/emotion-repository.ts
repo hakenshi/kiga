@@ -71,6 +71,20 @@ export class EmotionRepository extends BaseRepository {
     if (query === "") return results;
     return results.filter(category => category.emotions.length > 0);
   }
+  public static findUncategorized(query = "") {
+    const trimmed = query.trim();
+    const user = AuthRepository.getSession();
+
+    return db.query.emotions.findMany({
+      where: and(
+        eq(emotions.userId, user.id),
+        isNull(emotions.categoryId),
+        isNull(emotions.deletedAt),
+        trimmed ? like(emotions.name, `%${trimmed}%`) : undefined,
+      ),
+    }).sync();
+  }
+
   public static async findById(id: number) {
     const user = AuthRepository.getSession();
     return db.query.emotions.findFirst({

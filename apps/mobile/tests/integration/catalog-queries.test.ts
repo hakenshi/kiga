@@ -221,6 +221,29 @@ describe("filtros e mutations dos catálogos", () => {
     expect(client.getQueryData(options.queryKey)).toEqual([created]);
   });
 
+  test("criar emoção com e sem categoria atualiza as consultas e reconhece duplicatas", async () => {
+    const category = CategoryRepository.create({ name: "Pessoal", type: "emotion", userId: ownerId });
+    const categorizedObserver = new QueryObserver(client, emotionQueries.list());
+    const uncategorizedObserver = new QueryObserver(client, emotionQueries.uncategorized());
+    subscriptions.push(categorizedObserver.subscribe(() => {}), uncategorizedObserver.subscribe(() => {}));
+    await Promise.all([categorizedObserver.refetch(), uncategorizedObserver.refetch()]);
+
+    const categorized = await new MutationObserver(client, emotionMutations.create())
+      .mutate({ name: "  Serenidade  ", categoryId: category.id });
+    const uncategorized = await new MutationObserver(client, emotionMutations.create())
+      .mutate({ name: "  Alívio  ", categoryId: null });
+
+    expect(categorized.name).toBe("Serenidade");
+    expect(uncategorized.name).toBe("Alívio");
+    expect(categorizedObserver.getCurrentResult().data?.flatMap(group => group.emotions)).toEqual([categorized]);
+    expect(uncategorizedObserver.getCurrentResult().data).toEqual([uncategorized]);
+    expect(hasEmotion(categorizedObserver.getCurrentResult().data ?? [], "  alívio  ", uncategorizedObserver.getCurrentResult().data)).toBe(true);
+
+    await expect(new MutationObserver(client, emotionMutations.create()).mutate({ name: "  ", categoryId: null })).rejects.toThrow();
+    expect(useToastStore.getState().currentToast?.type).toBe("error");
+    expect(uncategorizedObserver.getCurrentResult().data).toEqual([uncategorized]);
+  });
+
   test.each(["emotion", "reaction", "behavior"] as const)("exclusão de %s usa a conta e invalida seu catálogo", async (type) => {
     const category = CategoryRepository.create({ name: "Pessoal", type, userId: ownerId });
     if (type === "emotion") {
