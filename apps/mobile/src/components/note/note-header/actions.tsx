@@ -8,9 +8,11 @@ import { EllipsisVerticalIcon, Eye, ReplyIcon, HeartIcon, PinIcon, PencilIcon, T
 import { useState } from "react";
 import { Text } from "@/components/ui/text";
 import { Pressable } from "react-native";
+import { useThemeColors } from "@/components/theme-provider";
 import { useNote } from "../note-context";
 export default function Actions() {
-  const { note } = useNote()
+  const { note, preview, onPreviewUpdate } = useNote()
+  const colors = useThemeColors();
   const update = useMutation(noteMutations.update());
   const remove = useMutation(noteMutations.delete());
   const { id: noteId, liked, fixed } = note
@@ -18,6 +20,7 @@ export default function Actions() {
   const router = useRouter();
   const navigate = () => {
     setOpen(false);
+    if (preview) return;
     router.push(`/home/edit-note/${noteId}`);
   }
   return (
@@ -26,10 +29,10 @@ export default function Actions() {
       <HStack className="items-center gap-1.5">
         <Pressable
           hitSlop={8}
-          className="justify-center items-center w-8 h-8 rounded-full active:bg-zinc-100"
+          className="justify-center items-center w-8 h-8 rounded-full active:bg-secondary"
           onPress={() => setOpen(true)}
         >
-          <EllipsisVerticalIcon size={16} color="#68707C" />
+          <EllipsisVerticalIcon size={16} color={colors.mutedForeground} />
         </Pressable>
       </HStack>
 
@@ -46,11 +49,12 @@ export default function Actions() {
               <Pressable
                 onPress={() => {
                   setOpen(false);
+                  if (preview) return;
                   router.push({ pathname: "/home/view-note", params: { noteId } });
                 }}
-                className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl"
+                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
-                <Eye size={20} color="gray" />
+                <Eye size={20} color={colors.mutedForeground} />
                 <Text variant="primary">
                   Visualizar nota
                 </Text>
@@ -58,49 +62,66 @@ export default function Actions() {
               <Pressable
                 onPress={() => {
                   setOpen(false);
+                  if (preview) return;
                   router.push(`/home/reply-note/${noteId}`);
                 }}
-                className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl"
+                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
-                <ReplyIcon size={20} color="gray" />
+                <ReplyIcon size={20} color={colors.mutedForeground} />
                 <Text variant="primary">Responder</Text>
               </Pressable>
               <Pressable
-                onPress={() => update.mutate({ noteId, data: { liked: !liked } })}
-                className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl"
+                onPress={() => {
+                  if (preview) {
+                    onPreviewUpdate({ liked: !liked });
+                    return;
+                  }
+                  update.mutate({ noteId, data: { liked: !liked } });
+                }}
+                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
                 <HeartIcon
-                  fill={liked ? "#EF4444" : "none"}
+                  fill={liked ? colors.destructive : "none"}
                   strokeWidth={liked ? 0 : 2}
                   size={20}
-                  color={liked ? "#EF4444" : "gray"}
+                  color={liked ? colors.destructive : colors.mutedForeground}
                 />
                 <Text variant="primary">
                   {liked ? "Remover" : "Guardar"}
                 </Text>
               </Pressable>
-              <Pressable onPress={() => update.mutate({ noteId, data: { fixed: !fixed } })} className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl">
+              <Pressable
+                onPress={() => {
+                  if (preview) {
+                    onPreviewUpdate({ fixed: !fixed });
+                    return;
+                  }
+                  update.mutate({ noteId, data: { fixed: !fixed } });
+                }}
+                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
+              >
 
-                <PinIcon size={20} color="gray" />
+                <PinIcon size={20} color={colors.mutedForeground} />
                 <Text variant="primary">
                   {fixed ? "Desfixar" : "Fixar"}
                 </Text>
               </Pressable>
               <Pressable
                 onPress={navigate}
-                className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl"
+                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
-                <PencilIcon size={20} color="gray" />
+                <PencilIcon size={20} color={colors.mutedForeground} />
                 <Text variant="primary">Editar</Text>
               </Pressable>
               <Pressable
                 onPress={() => {
                   setOpen(false);
+                  if (preview) return;
                   remove.mutate(noteId);
                 }}
-                className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl"
+                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
-                <TrashIcon size={20} color="#ef4444" />
+                <TrashIcon size={20} color={colors.destructive} />
                 <Text variant="destructive" weight="semibold">Excluir</Text>
               </Pressable>
             </DrawerBody>

@@ -1,17 +1,20 @@
 import { PropsWithChildren } from "react";
 import { Pressable } from "react-native";
 import NoteContextProvider from "./note-context";
+import { VStack } from "../ui/vstack";
 
 interface Props extends PropsWithChildren {
   note: Note
+  preview?: boolean
+  onPreviewUpdate?: (data: Partial<Note>) => void
 }
-export default function NoteShell({ note, children }: Props) {
+export default function NoteShell({ note, preview = false, onPreviewUpdate, children }: Props) {
   return (
-    <NoteContextProvider note={note}>
-      <Pressable className="border-b border-gray-200 px-4 py-4 bg-white gap-2.5 active:bg-zinc-50/70" >
+    <NoteContextProvider note={note} preview={preview} onPreviewUpdate={onPreviewUpdate}>
+      <VStack space="md" className={`${preview ? "" : "border-b border-border/85 active:bg-secondary/60 px-4 py-4"} bg-card`}>
         {children}
-      </Pressable >
+      </VStack >
 
-    </NoteContextProvider>
+    </NoteContextProvider >
   );
 }

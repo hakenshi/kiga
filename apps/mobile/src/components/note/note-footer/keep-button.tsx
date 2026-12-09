@@ -1,14 +1,20 @@
 import { useMutation } from "@tanstack/react-query";
 import { noteMutations } from "@/queries/notes/mutations";
+import { useThemeColors } from "@/components/theme-provider";
 import { HeartIcon } from "lucide-react-native";
 import { Text } from "@/components/ui/text";
 import { Pressable, type PressableProps } from "react-native";
 import { useNote } from "../note-context";
 
 export default function KeepButton(rest: PressableProps) {
-  const { note: { id: noteId, liked } } = useNote();
+  const { note: { id: noteId, liked }, preview, onPreviewUpdate } = useNote();
+  const colors = useThemeColors();
   const update = useMutation(noteMutations.update());
   const likeNote = () => {
+    if (preview) {
+      onPreviewUpdate({ liked: !liked });
+      return;
+    }
     update.mutate({ noteId, data: { liked: !liked } });
   };
 
@@ -16,16 +22,16 @@ export default function KeepButton(rest: PressableProps) {
     <Pressable
       hitSlop={8}
       onPress={likeNote}
-      className="flex-row items-center bg-zinc-100 py-2 px-4 rounded-full gap-1.5 active:opacity-60"
+      className="flex-row items-center bg-secondary py-2 px-4 rounded-full gap-1.5 active:opacity-60"
       {...rest}
     >
       <HeartIcon
-        fill={liked ? "#EF4444" : "none"}
+        fill={liked ? colors.destructive : "none"}
         strokeWidth={liked ? 0 : 2}
         size={12}
-        color={liked ? "#EF4444" : "#68707C"}
+        color={liked ? colors.destructive : colors.mutedForeground}
       />
-      <Text color="black" size="xs" weight="semibold">
+      <Text className="text-secondary-foreground" size="xs" weight="semibold">
         {liked ? "Remover" : "Guardar"}
       </Text>
     </Pressable>

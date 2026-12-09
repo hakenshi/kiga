@@ -1,10 +1,18 @@
 import { createContext, PropsWithChildren, useContext } from "react";
 
 
-interface NoteContextProps extends PropsWithChildren {
-  note: NoteReply
+interface NoteContextValue {
+  note: NoteReply;
+  preview: boolean;
+  onPreviewUpdate: (data: Partial<Note>) => void;
 }
-const NoteContext = createContext<NoteContextProps | null>(null)
+
+interface NoteContextProps extends PropsWithChildren {
+  note: NoteReply;
+  preview?: boolean;
+  onPreviewUpdate?: (data: Partial<Note>) => void;
+}
+const NoteContext = createContext<NoteContextValue | null>(null)
 
 export function useNote() {
   const context = useContext(NoteContext)
@@ -14,9 +22,14 @@ export function useNote() {
 
   return context
 }
-export default function NoteContextProvider({ note, children }: NoteContextProps) {
+export default function NoteContextProvider({
+  note,
+  preview = false,
+  onPreviewUpdate = () => {},
+  children,
+}: NoteContextProps) {
   return (
-    <NoteContext value={{ note }}>
+    <NoteContext value={{ note, preview, onPreviewUpdate }}>
       {children}
     </NoteContext>
   )
