@@ -10,10 +10,9 @@ import {
   FormControlLabelText,
 } from "@/components/ui/form-control";
 import { VStack } from "@/components/ui/vstack";
-import { registerSchema } from "@/lib/db/zod/schemas/auth.schema";
-import { validate } from "@/lib/validate";
+import { registerIdentityStepSchema } from "@/lib/db/zod/schemas/auth.schema";
+import { firstErrorResolver } from "@/lib/validate";
 import { useRegisterStore } from "@/stores/register-store";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
@@ -44,19 +43,17 @@ export default function IdentityPage() {
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterSchema["input"]>({
-    resolver: zodResolver(registerSchema, {}, { raw: true }),
+  } = useForm<RegisterIdentityStepSchema["input"], unknown, RegisterIdentityStepSchema["output"]>({
+    resolver: firstErrorResolver(registerIdentityStepSchema),
     defaultValues: {
       gender,
       pronoun,
     },
   });
 
-  const submit = async (formData: RegisterSchema["input"]) => {
-    await validate<RegisterSchema>(registerSchema, formData, (data) => {
-      updateRegister(data);
-      router.push("/(auth)/register/pin");
-    });
+  const submit = (data: RegisterIdentityStepSchema["output"]) => {
+    updateRegister(data);
+    router.push("/(auth)/register/pin");
   };
 
   const handleBack = () => {

@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
 import {
   loginSchema,
+  registerIdentityStepSchema,
+  registerPinStepSchema,
+  registerProfileStepSchema,
   registerSchema,
+  registerSecurityStepSchema,
+  userInsertBaseSchema,
   userInsertSchema,
   userUpdateSchema,
 } from "../../src/lib/db/zod/schemas/auth.schema";
@@ -88,6 +93,47 @@ describe("cadastro por etapas", () => {
   test("rejeita gênero e pronome fora das opções", () => {
     expect(registerSchema.safeParse({ gender: "inválido" }).success).toBe(false);
     expect(registerSchema.safeParse({ pronoun: "inválido" }).success).toBe(false);
+  });
+
+  test("exige campos obrigatórios em cada etapa do cadastro", () => {
+    const emptyProfile = registerProfileStepSchema.safeParse({});
+    expect(emptyProfile.success).toBe(false);
+    if (emptyProfile.success) throw new Error("A validação deveria falhar");
+    expect(emptyProfile.error.issues[0].message).toBe("Informe o primeiro nome");
+
+    const missingConfirm = registerSecurityStepSchema.safeParse({ password: "senha123" });
+    expect(missingConfirm.success).toBe(false);
+    if (missingConfirm.success) throw new Error("A validação deveria falhar");
+    expect(missingConfirm.error.issues[0]).toMatchObject({
+      path: ["confirmPassword"],
+      message: "Confirme sua senha",
+    });
+
+    const mismatchedSecurity = registerSecurityStepSchema.safeParse({
+      password: "senha123",
+      confirmPassword: "outra",
+    });
+    expect(mismatchedSecurity.success).toBe(false);
+    if (mismatchedSecurity.success) throw new Error("A validação deveria falhar");
+    expect(mismatchedSecurity.error.issues[0]).toMatchObject({
+      path: ["confirmPassword"],
+      message: "As senhas não coincidem",
+    });
+
+    const emptyIdentity = registerIdentityStepSchema.safeParse({});
+    expect(emptyIdentity.success).toBe(false);
+    if (emptyIdentity.success) throw new Error("A validação deveria falhar");
+    expect(emptyIdentity.error.issues[0].message).toBe("Selecione um gênero");
+
+    const emptyPin = registerPinStepSchema.safeParse({});
+    expect(emptyPin.success).toBe(false);
+    if (emptyPin.success) throw new Error("A validação deveria falhar");
+    expect(emptyPin.error.issues[0].message).toBe("Informe o PIN de segurança");
+
+    const incompleteInsert = userInsertBaseSchema.safeParse({ pin: "1234" });
+    expect(incompleteInsert.success).toBe(false);
+    if (incompleteInsert.success) throw new Error("A validação deveria falhar");
+    expect(incompleteInsert.error.issues[0].message).toBe("Informe o primeiro nome");
   });
 });
 

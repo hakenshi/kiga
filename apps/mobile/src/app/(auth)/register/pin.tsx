@@ -13,10 +13,9 @@ import {
 } from "@/components/ui/form-control";
 import { Input, InputField } from "@/components/ui/input";
 import { VStack } from "@/components/ui/vstack";
-import { registerSchema } from "@/lib/db/zod/schemas/auth.schema";
+import { registerPinStepSchema } from "@/lib/db/zod/schemas/auth.schema";
+import { firstErrorResolver } from "@/lib/validate";
 import { authMutations } from "@/queries/auth/mutations";
-import { useRegisterStore } from "@/stores/register-store";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Check, DeleteIcon } from "lucide-react-native";
@@ -40,28 +39,15 @@ export default function PinPage() {
     setValue,
     watch,
     formState: { errors },
-  } = useForm<RegisterSchema["input"]>({
-    resolver: zodResolver(registerSchema, {}, { raw: true }),
+  } = useForm<RegisterPinStepSchema["input"], unknown, RegisterPinStepSchema["output"]>({
+    resolver: firstErrorResolver(registerPinStepSchema),
     defaultValues: {
       pin: "",
     },
   });
 
-  const submit = (formData: RegisterSchema["input"]) => {
-    const { register } = useRegisterStore.getState();
-    if (
-      !register.firstName ||
-      !register.secondName ||
-      !register.username ||
-      !register.password ||
-      !register.birthDate ||
-      !formData.pin
-    ) {
-      router.push("/");
-      return;
-    }
-
-    registerAccount.mutate(formData.pin, {
+  const submit = (data: RegisterPinStepSchema["output"]) => {
+    registerAccount.mutate(data.pin, {
       onSuccess: () => router.replace("/home"),
     });
   };

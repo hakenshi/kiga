@@ -10,10 +10,9 @@ import {
 } from "@/components/ui/form-control";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { VStack } from "@/components/ui/vstack";
-import { registerSchema } from "@/lib/db/zod/schemas/auth.schema";
-import { validate } from "@/lib/validate";
+import { registerSecurityStepSchema } from "@/lib/db/zod/schemas/auth.schema";
+import { firstErrorResolver } from "@/lib/validate";
 import { useRegisterStore } from "@/stores/register-store";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { Eye, EyeOff, KeyRound, Lock } from "lucide-react-native";
 import { useState } from "react";
@@ -29,26 +28,20 @@ export default function SecurityPage() {
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterSchema["input"]>({
-    resolver: zodResolver(registerSchema, {}, { raw: true }),
+  } = useForm<RegisterSecurityStepSchema["input"], unknown, RegisterSecurityStepSchema["output"]>({
+    resolver: firstErrorResolver(registerSecurityStepSchema),
     defaultValues: {
-      password,
-      confirmPassword,
+      password: password ?? "",
+      confirmPassword: confirmPassword ?? "",
     },
   });
 
-  const submit = async (formData: RegisterSchema["input"]) => {
-    await validate<RegisterSchema>(registerSchema, formData, (data) => {
-      if (!data.password) {
-        return;
-      }
-
-      useRegisterStore.getState().updateRegister({
-        password: data.password,
-        confirmPassword: data.confirmPassword,
-      });
-      router.push("/(auth)/register/identity");
+  const submit = (data: RegisterSecurityStepSchema["output"]) => {
+    useRegisterStore.getState().updateRegister({
+      password: data.password,
+      confirmPassword: data.confirmPassword,
     });
+    router.push("/(auth)/register/identity");
   };
 
   const handleBack = () => {

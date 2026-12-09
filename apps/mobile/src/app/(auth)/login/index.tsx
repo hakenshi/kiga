@@ -11,8 +11,8 @@ import {
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { VStack } from "@/components/ui/vstack";
 import { loginSchema } from "@/lib/db/zod/schemas/auth.schema";
+import { firstErrorResolver } from "@/lib/validate";
 import { authMutations } from "@/queries/auth/mutations";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useRouter } from "expo-router";
 import { AtSign, Eye, EyeOff, Lock } from "lucide-react-native";
@@ -29,10 +29,9 @@ export default function LoginPage() {
   const {
     control,
     handleSubmit,
-    setError,
     formState: { errors },
   } = useForm<LoginSchema>({
-    resolver: zodResolver(loginSchema),
+    resolver: firstErrorResolver(loginSchema),
     defaultValues: {
       password: "",
       username: "",
@@ -42,12 +41,6 @@ export default function LoginPage() {
   const submit = (data: LoginSchema) => {
     login.mutate(data, {
       onSuccess: () => router.navigate("/home"),
-      onError: (error) => {
-        setError("username", {
-          type: "manual",
-          message: error.message,
-        });
-      },
     });
   };
 

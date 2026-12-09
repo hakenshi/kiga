@@ -87,31 +87,32 @@ const birthDateUpdateSchema = z.custom<Date | string>(
 
 // ─── TABELAS BASE (INSERT SCHEMAS VIA DRIZZLE-ZOD) ─────────────────────────
 export const userInsertBaseSchema = createInsertSchema(users, {
-  username: (s) =>
-    s
-      .trim()
-      .min(1, "Informe o nome de usuário")
-      .min(3, "O nome de usuário deve ter no mínimo 3 caracteres"),
-  password: (s) =>
-    s
-      .min(1, "Informe a senha")
-      .min(3, "A senha deve ter no mínimo 3 caracteres"),
-  pin: (s) =>
-    s
-      .min(1, "Informe o PIN de segurança")
-      .regex(/^\d+$/, "O PIN deve conter apenas números")
-      .min(4, "O PIN deve ter no mínimo 4 dígitos")
-      .max(6, "O PIN deve ter no máximo 6 dígitos"),
-  firstName: (s) =>
-    s
-      .trim()
-      .min(1, "Informe o primeiro nome")
-      .min(2, "O primeiro nome deve ter no mínimo 2 caracteres"),
-  secondName: (s) =>
-    s
-      .trim()
-      .min(1, "Informe o sobrenome")
-      .min(2, "O sobrenome deve ter no mínimo 2 caracteres"),
+  username: z
+    .string({ error: "Informe o nome de usuário" })
+    .trim()
+    .min(1, "Informe o nome de usuário")
+    .min(3, "O nome de usuário deve ter no mínimo 3 caracteres"),
+  password: z
+    .string({ error: "Informe a senha" })
+    .min(1, "Informe a senha")
+    .min(3, "A senha deve ter no mínimo 3 caracteres"),
+  pin: z
+    .string({ error: "Informe o PIN de segurança" })
+    .min(1, "Informe o PIN de segurança")
+    .regex(/^\d+$/, "O PIN deve conter apenas números")
+    .min(4, "O PIN deve ter no mínimo 4 dígitos")
+    .max(6, "O PIN deve ter no máximo 6 dígitos"),
+  firstName: z
+    .string({ error: "Informe o primeiro nome" })
+    .trim()
+    .min(1, "Informe o primeiro nome")
+    .min(2, "O primeiro nome deve ter no mínimo 2 caracteres"),
+  secondName: z
+    .string({ error: "Informe o sobrenome" })
+    .trim()
+    .min(1, "Informe o sobrenome")
+    .min(2, "O sobrenome deve ter no mínimo 2 caracteres"),
+  birthDate: z.date({ error: "Informe uma data de nascimento" }),
   gender: z.enum(genderEnum, { error: "Selecione um gênero" }),
   pronoun: z.enum(pronounEnum, { error: "Selecione um pronome" }),
   bannerColor: z.enum(bannerColorEnum, { error: "Selecione uma cor de capa" }).optional(),
@@ -149,17 +150,47 @@ export const loginSchema = userInsertBaseSchema.pick({
   password: true,
 });
 
-export const registerSchema = userInsertBaseSchema.extend({
-  confirmPassword: userInsertBaseSchema.shape.password,
+const registerBaseSchema = userInsertBaseSchema.extend({
+  confirmPassword: z
+    .string({ error: "Confirme sua senha" })
+    .min(1, "Confirme sua senha"),
   birthDate: birthDateSchema,
 }).omit({
   id: true,
-})
+});
+
+export const registerSchema = registerBaseSchema
   .partial()
   .refine(({ password, confirmPassword }) => !confirmPassword || !password || confirmPassword === password, {
     message: "As senhas não coincidem",
     path: ["confirmPassword"],
   });
+
+export const registerProfileStepSchema = registerBaseSchema.pick({
+  firstName: true,
+  secondName: true,
+  username: true,
+  birthDate: true,
+});
+
+export const registerSecurityStepSchema = registerBaseSchema
+  .pick({
+    password: true,
+    confirmPassword: true,
+  })
+  .refine(({ password, confirmPassword }) => confirmPassword === password, {
+    message: "As senhas não coincidem",
+    path: ["confirmPassword"],
+  });
+
+export const registerIdentityStepSchema = registerBaseSchema.pick({
+  gender: true,
+  pronoun: true,
+});
+
+export const registerPinStepSchema = registerBaseSchema.pick({
+  pin: true,
+});
 
 // ─── USUÁRIO COMPLETO COM RELACIONAMENTOS (SESSÃO) ─────────────────────────
 export const userWithRelationsSchema = userSelectBaseSchema.extend({

@@ -12,13 +12,12 @@ import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { formatDateMask } from "@/lib/utils";
-import { validate } from "@/lib/validate";
+import { firstErrorResolver } from "@/lib/validate";
 import { useRegisterStore } from "@/stores/register-store";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { AtSign, Calendar, User } from "lucide-react-native";
 import { Controller, useForm } from "react-hook-form";
-import { registerSchema } from "@/lib/db/zod/schemas/auth.schema";
+import { registerProfileStepSchema } from "@/lib/db/zod/schemas/auth.schema";
 
 export default function NamePage() {
   const router = useRouter();
@@ -29,21 +28,19 @@ export default function NamePage() {
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterSchema["input"]>({
-    resolver: zodResolver(registerSchema, {}, { raw: true }),
+  } = useForm<RegisterProfileStepSchema["input"], unknown, RegisterProfileStepSchema["output"]>({
+    resolver: firstErrorResolver(registerProfileStepSchema),
     defaultValues: {
-      firstName,
-      secondName,
-      username,
-      birthDate,
+      firstName: firstName ?? "",
+      secondName: secondName ?? "",
+      username: username ?? "",
+      birthDate: birthDate ?? "",
     },
   });
 
-  const submit = async (formData: RegisterSchema["input"]) => {
-    await validate<RegisterSchema>(registerSchema, formData, (data) => {
-      useRegisterStore.getState().updateRegister(data);
-      router.push("/(auth)/register/security");
-    });
+  const submit = (data: RegisterProfileStepSchema["output"]) => {
+    useRegisterStore.getState().updateRegister(data);
+    router.push("/(auth)/register/security");
   };
 
   const handleBack = () => {

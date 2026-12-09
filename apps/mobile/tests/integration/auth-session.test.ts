@@ -1,11 +1,15 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from "bun:test";
+import { MutationObserver } from "@tanstack/react-query";
 import { eq } from "drizzle-orm";
 import { sessions, users } from "../../src/lib/db/schema";
-import { queryClient } from "../../src/lib/query-client";
+import { createQueryClient, queryClient } from "../../src/lib/query-client";
 import { ForbiddenException } from "../../src/lib/exceptions/forbidden/index.exception";
+import { authMutations } from "../../src/queries/auth/mutations";
 import { AuthRepository } from "../../src/repositories/auth-repository";
 import { NoteRepository } from "../../src/repositories/note-repository";
 import { useAuthStore } from "../../src/stores/auth-store";
+import { useRegisterStore } from "../../src/stores/register-store";
+import { useToastStore } from "../../src/stores/toast-store";
 import { resetDatabase, testDb } from "../helpers/database";
 import { seedUsers } from "../helpers/seed";
 
@@ -19,6 +23,8 @@ beforeEach(() => {
 afterEach(() => {
   mock.restore();
   useAuthStore.getState().logout();
+  useRegisterStore.getState().reset();
+  useToastStore.getState().dismiss();
 });
 
 describe("sessão persistida e usuário carregado no AuthRepository", () => {
@@ -220,5 +226,47 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
     expect(testDb.select().from(sessions).all()).toEqual([]);
     expect(testDb.select().from(users).all()).toMatchObject([{ id: other.id }]);
     expect(() => AuthRepository.getSession()).toThrow(ForbiddenException);
+  });
+
+  test("cadastro incompleto não persiste usuário e apresenta uma única mensagem de validação", async () => {
+    const client = createQueryClient();
+    useRegisterStore.getState().reset();
+
+    await expect(new MutationObserver(client, authMutations.register()).mutate("1234")).rejects.toThrow();
+    expect(testDb.select().from(users).all()).toEqual([]);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useToastStore.getState().currentToast).toMatchObject({
+      type: "error",
+      message: "Informe o primeiro nome",
+    });
+  });
+
+  test("cadastro completo autentica com a senha escolhida sem expor senha nem PIN na sessão", async () => {
+    const client = createQueryClient();
+    useRegisterStore.getState().updateRegister({
+      firstName: "Ana",
+      secondName: "Silva",
+      username: "ana_nova",
+      birthDate: new Date(2000, 1, 29),
+      password: "segredo123",
+      confirmPassword: "segredo123",
+      gender: "female",
+      pronoun: "she_her",
+    });
+
+    await new MutationObserver(client, authMutations.register()).mutate("1234");
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().user).not.toHaveProperty("password");
+    expect(useAuthStore.getState().user).not.toHaveProperty("pin");
+    expect(useRegisterStore.getState().register).toEqual({});
+
+    useAuthStore.getState().logout();
+    const logged = await new MutationObserver(client, authMutations.login()).mutate({
+      username: "ana_nova",
+      password: "segredo123",
+    });
+    expect(logged.username).toBe("ana_nova");
+    expect(useAuthStore.getState().user).not.toHaveProperty("password");
+    expect(useAuthStore.getState().user).not.toHaveProperty("pin");
   });
 });

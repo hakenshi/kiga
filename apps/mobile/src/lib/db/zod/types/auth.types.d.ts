@@ -3,7 +3,11 @@ import type {
   loginSchema,
   profileImageInsertSchema,
   profileImageSelectSchema,
+  registerIdentityStepSchema,
+  registerPinStepSchema,
+  registerProfileStepSchema,
   registerSchema,
+  registerSecurityStepSchema,
   userInsertBaseSchema,
   userInsertSchema,
   userUpdateSchema,
@@ -29,6 +33,22 @@ declare global {
     input: z.input<typeof registerSchema>;
     output: z.output<typeof registerSchema>;
     full: z.infer<typeof registerSchema>;
+  };
+  type RegisterProfileStepSchema = {
+    input: z.input<typeof registerProfileStepSchema>;
+    output: z.output<typeof registerProfileStepSchema>;
+  };
+  type RegisterSecurityStepSchema = {
+    input: z.input<typeof registerSecurityStepSchema>;
+    output: z.output<typeof registerSecurityStepSchema>;
+  };
+  type RegisterIdentityStepSchema = {
+    input: z.input<typeof registerIdentityStepSchema>;
+    output: z.output<typeof registerIdentityStepSchema>;
+  };
+  type RegisterPinStepSchema = {
+    input: z.input<typeof registerPinStepSchema>;
+    output: z.output<typeof registerPinStepSchema>;
   };
   type ProfileUpdateSchema = {
     input: z.input<typeof userUpdateSchema>;

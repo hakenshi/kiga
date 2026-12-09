@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, expectTypeOf, mock, test } from "bun:test";
 import { z } from "zod/v4";
 import { ValidationException } from "../../src/lib/exceptions/validation/index.exception";
-import { validate } from "../../src/lib/validate";
+import { firstErrorResolver, validate } from "../../src/lib/validate";
 import { useToastStore } from "../../src/stores/toast-store";
 
 afterEach(() => {
@@ -88,6 +88,37 @@ describe("validate", () => {
     expect(useToastStore.getState().currentToast).toMatchObject({
       type: "error",
       message: error.message,
+    });
+  });
+});
+
+describe("firstErrorResolver", () => {
+  test("retorna apenas o primeiro erro quando vários campos falham", () => {
+    const schema = z.object({
+      firstName: z.string().min(1, "Informe o primeiro nome"),
+      username: z.string().min(1, "Informe o nome de usuário"),
+    });
+    const resolver = firstErrorResolver(schema);
+    const result = resolver({ firstName: "", username: "" }, undefined, {} as never);
+
+    expect(result).toEqual({
+      values: {},
+      errors: {
+        firstName: { type: "too_small", message: "Informe o primeiro nome" },
+      },
+    });
+  });
+
+  test("retorna os valores transformados quando o formulário é válido", () => {
+    const schema = z.object({
+      firstName: z.string().trim().min(1),
+    });
+    const resolver = firstErrorResolver(schema);
+    const result = resolver({ firstName: "  Ana  " }, undefined, {} as never);
+
+    expect(result).toEqual({
+      values: { firstName: "Ana" },
+      errors: {},
     });
   });
 });
