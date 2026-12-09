@@ -32,7 +32,7 @@ function MansonryItem({ uri }: { uri: string }) {
   const [ratio, setRatio] = useState(1);
 
   return (
-    <View className="w-full overflow-hidden rounded-xl border border-black">
+    <View className="w-full overflow-hidden rounded-xl border border-border/85">
       <Image
         source={{ uri }}
         recyclingKey={uri}
@@ -86,7 +86,7 @@ function ProfileNoteList({
 }) {
   return (
     <FlatList
-      className="flex-1 bg-zinc-50"
+      className="flex-1 bg-background"
       style={{ display: visible ? "flex" : "none" }}
       data={data}
       keyExtractor={(item) => String(item.id)}
@@ -151,7 +151,7 @@ export default function ProfilePage() {
   );
 
   return (
-    <View className="flex-1 bg-zinc-50">
+    <View className="flex-1 bg-background">
       <ProfileNoteList
         data={notes}
         visible={activeTab === "notes"}
@@ -179,7 +179,7 @@ export default function ProfilePage() {
 
       {visitedTabs.media && (
         <FlatList<never>
-          className="flex-1 bg-zinc-50"
+          className="flex-1 bg-background"
           style={{ display: activeTab === "media" ? "flex" : "none" }}
           data={[]}
           renderItem={() => null}

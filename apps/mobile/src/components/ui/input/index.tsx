@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { useThemeColors } from '@/components/theme-provider';
 import { createInput } from '@gluestack-ui/core/input/creator';
 import { View, Pressable, TextInput } from 'react-native';
 import { tva } from '@gluestack-ui/utils/nativewind-utils';
@@ -21,7 +22,7 @@ const UIInput = createInput({
 
 
 const inputStyle = tva({
-  base: 'min-h-9 w-full flex-row items-center rounded-xl bg-white border border-border dark:bg-input/30 overflow-hidden data-[focus=true]:outline-none data-[focus=true]:border-ring dark:data-[focus=true]:border-ring data-[focus=true]:web:ring-3 data-[focus=true]:web:ring-ring/50 data-[invalid=true]:border-destructive/40 dark:data-[invalid=true]:border-destructive/40 data-[invalid=true]:web:ring-destructive/20 dark:data-[invalid=true]:web:ring-destructive/40 data-[disabled=true]:pointer-events-none data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 px-3 gap-2',
+  base: 'min-h-9 w-full flex-row items-center rounded-xl bg-card border border-border overflow-hidden data-[focus=true]:outline-none data-[focus=true]:border-ring data-[focus=true]:web:ring-3 data-[focus=true]:web:ring-ring/50 data-[invalid=true]:border-destructive/40 data-[invalid=true]:web:ring-destructive/20 data-[disabled=true]:pointer-events-none data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 px-3 gap-2',
 });
 
 const inputIconStyle = tva({
@@ -54,6 +55,7 @@ const Input = React.forwardRef<React.ComponentRef<typeof UIInput>, IInputProps>(
 type IInputIconProps = React.ComponentProps<typeof UIInput.Icon> &
   VariantProps<typeof inputIconStyle> & {
     className?: string;
+    color?: string;
     height?: number;
     width?: number;
   };
@@ -61,11 +63,13 @@ type IInputIconProps = React.ComponentProps<typeof UIInput.Icon> &
 const InputIcon = React.forwardRef<
   React.ComponentRef<typeof UIInput.Icon>,
   IInputIconProps
->(function InputIcon({ className, ...props }, ref) {
+>(function InputIcon({ className, color, ...props }, ref) {
+  const colors = useThemeColors();
   return (
     <UIInput.Icon
       ref={ref}
       {...props}
+      color={color ?? colors.mutedForeground}
       className={inputIconStyle({ class: className })}
     />
   );
@@ -95,7 +99,8 @@ type IInputFieldProps = React.ComponentProps<typeof UIInput.Input> &
 const InputField = React.forwardRef<
   React.ComponentRef<typeof UIInput.Input>,
   IInputFieldProps
->(function InputField({ className, style, ...props }, ref) {
+>(function InputField({ className, style, placeholderTextColor, ...props }, ref) {
+  const colors = useThemeColors();
   const isBold =
     className?.includes('font-bold') || className?.includes('font-heading');
   const isSemiBold = className?.includes('font-semibold');
@@ -104,6 +109,7 @@ const InputField = React.forwardRef<
     <UIInput.Input
       ref={ref}
       {...props}
+      placeholderTextColor={placeholderTextColor ?? colors.mutedForeground}
       style={[
         {
           fontFamily: isBold

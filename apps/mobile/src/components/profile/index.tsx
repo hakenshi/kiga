@@ -4,7 +4,7 @@ import ProfileBackground from "./background";
 
 export default function ProfileShell({ children }: PropsWithChildren) {
   return (
-    <VStack className="bg-white w-full">
+    <VStack className="bg-card w-full">
       <ProfileBackground />
       {children}
     </VStack>

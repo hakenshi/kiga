@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/components/theme-provider";
 import { useAuthStore } from "@/stores/auth-store";
 import { Avatar, AvatarImage, AvatarFallbackText } from "../ui/avatar";
 import { HStack } from "../ui/hstack";
@@ -23,6 +24,7 @@ export default function ComposerTextArea({
   onReplaceImage,
 }: Props) {
   const firstName = useAuthStore((s) => s.user?.firstName);
+  const colors = useThemeColors();
 
   return (
     <HStack className="p-5 gap-3 items-start flex-1">
@@ -33,7 +35,7 @@ export default function ComposerTextArea({
       <VStack className="flex-1" space="md">
         <TextInput
           placeholder={placeholder}
-          placeholderTextColor="#9AA0AA"
+          placeholderTextColor={colors.mutedForeground}
           autoFocus={false}
           multiline={true}
           scrollEnabled={true}
@@ -43,13 +45,12 @@ export default function ComposerTextArea({
           style={{
             flex: 1,
             textAlignVertical: "top",
-            color: "#16181D",
+            color: colors.foreground,
             fontSize: 16,
             lineHeight: 22,
             paddingTop: 13,
             paddingBottom: 0,
-          }
-          }
+          }}
         />
         <Media images={images} onRemove={onRemoveImage} onReplace={onReplaceImage} />
       </VStack>

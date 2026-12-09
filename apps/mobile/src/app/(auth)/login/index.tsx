@@ -45,7 +45,7 @@ export default function LoginPage() {
   };
 
   return (
-    <VStack className="flex-1 px-5 py-20 justify-center">
+    <VStack className="flex-1 bg-background px-5 py-20 justify-center">
 
       <VStack className="items-center">
         <View className="items-center justify-center py-5">

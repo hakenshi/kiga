@@ -24,17 +24,19 @@ import Repost from "./note-header/repost";
 import NoteLinkShell from "./note-link-shell";
 import { RepostDrawer } from "./repost-drawer";
 import { ImageCarousel } from "@/components/image-carousel";
+import { useThemeColors } from "@/components/theme-provider";
 import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
 import { Sparkles } from "lucide-react-native";
 import { useRouter } from "expo-router";
 
 function EmptyList({ isSearching }: { isSearching: boolean }) {
+  const colors = useThemeColors();
 
   return (
     <VStack className="py-24 items-center justify-center px-6 gap-3">
-      <View className="w-14 h-14 rounded-full bg-zinc-100 items-center justify-center">
-        <Sparkles size={24} color="#71717A" />
+      <View className="w-14 h-14 rounded-full bg-secondary items-center justify-center">
+        <Sparkles size={24} color={colors.mutedForeground} />
       </View>
       <Text variant="heading" size="base" className="text-center">
         {isSearching ? "Nenhuma nota encontrada" : "Seu diário está em branco"}

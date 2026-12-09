@@ -15,7 +15,7 @@ export default function NoteLinkShell({ children, note }: Props) {
       <Link href={{ pathname: "/home/view-note", params: { noteId: note.id } }}
         push
         asChild>
-        <Pressable className="border-b border-gray-200 px-4 py-4 bg-white gap-2.5 active:bg-zinc-50/70">
+        <Pressable className="border-b border-border/85 px-4 py-4 bg-card gap-2.5 active:bg-secondary/60">
           {children}
         </Pressable>
       </Link>

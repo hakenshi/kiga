@@ -1,4 +1,5 @@
 'use client';
+import { useThemeColors } from '@/components/theme-provider';
 import {
   tva,
   useStyleContext,
@@ -104,12 +105,7 @@ const badgeIconStyle = tva({
   },
 });
 
-const variantColorMap: Record<string, string> = {
-  default: '#FFFFFF',
-  secondary: '#18181B',
-  outline: '#18181B',
-  muted: '#71717A',
-  destructive: '#FFFFFF',
+const semanticVariantColorMap: Record<string, string> = {
   thought: '#4B3B8F',
   emotion: '#1E4E8C',
   reaction: '#8A5A12',
@@ -255,14 +251,27 @@ type IBadgeIconProps = {
 const BadgeIcon = React.forwardRef<any, IBadgeIconProps>(
   ({ className, as: Component, size, color, children, ...props }, ref) => {
     const { size: parentSize, variant: parentVariant } = useStyleContext(SCOPE);
+    const colors = useThemeColors();
 
     const resolvedSize =
       typeof size === 'number'
         ? size
         : iconSizeMap[size ?? parentSize ?? 'sm'] ?? 12;
 
+    const themeVariantColorMap: Record<string, string> = {
+      default: colors.primaryForeground,
+      secondary: colors.secondaryForeground,
+      outline: colors.foreground,
+      muted: colors.mutedForeground,
+      destructive: colors.destructiveForeground,
+    };
+
     const resolvedColor =
-      color ?? (parentVariant ? variantColorMap[parentVariant] : undefined) ?? '#18181B';
+      color ??
+      (parentVariant
+        ? (themeVariantColorMap[parentVariant] ?? semanticVariantColorMap[parentVariant])
+        : undefined) ??
+      colors.foreground;
 
     if (Component) {
       return (

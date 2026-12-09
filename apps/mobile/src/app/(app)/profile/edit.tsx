@@ -7,7 +7,6 @@ import {
   AtSign,
   Calendar,
   Camera,
-  Check,
   ImagePlus,
   User,
   X,
@@ -25,6 +24,7 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ImageCropperModal from "@/components/composer/drawers/image-cropper-modal";
 import ProfileBackground from "@/components/profile/background";
+import { useThemeColors } from "@/components/theme-provider";
 import { Avatar, AvatarFallbackText, AvatarImage } from "@/components/ui/avatar";
 import {
   FormControl,
@@ -37,7 +37,6 @@ import { HStack } from "@/components/ui/hstack";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
-import { bannerColorEnum } from "@/lib/db/schema";
 import { userUpdateSchema } from "@/lib/db/zod/schemas/auth.schema";
 import { formatDateMask } from "@/lib/utils";
 import { authMutations } from "@/queries/auth/mutations";
@@ -65,6 +64,7 @@ const PROFILE_PRONOUN_OPTIONS = [
 export default function EditProfilePage() {
   const router = useRouter();
   const { top, bottom } = useSafeAreaInsets();
+  const colors = useThemeColors();
 
   const user = useAuthStore((u) => u.user);
   const initialAvatarUrl = useAuthStore(selectAvatarUrl);
@@ -101,7 +101,6 @@ export default function EditProfilePage() {
   const firstNamePreview = useWatch({ control, name: "firstName" });
   const avatarPreview = useWatch({ control, name: "avatarUrl" });
   const bannerPreview = useWatch({ control, name: "bannerUrl" });
-  const bannerColorPreview = useWatch({ control, name: "bannerColor" });
 
   const pickImage = async (target: "avatar" | "banner") => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -123,17 +122,17 @@ export default function EditProfilePage() {
   };
 
   return (
-    <VStack className="flex-1 bg-white" style={{ paddingTop: top }}>
+    <VStack className="flex-1 bg-background" style={{ paddingTop: top }}>
       {/* Modal Top Nav Bar */}
-      <HStack className="bg-white border-b border-zinc-200 px-4 py-2.5 items-center justify-between">
+      <HStack className="bg-card border-b border-border/90 px-4 py-2.5 items-center justify-between">
         <View className="w-18 items-start">
           <Pressable
             testID="edit-profile-close-button"
             onPress={() => router.back()}
             hitSlop={8}
-            className="size-8 rounded-full bg-zinc-100 items-center justify-center active:opacity-75"
+            className="size-8 rounded-full bg-secondary items-center justify-center active:opacity-75"
           >
-            <X size={17} color="#18181B" />
+            <X size={17} color={colors.foreground} />
           </Pressable>
         </View>
 
@@ -145,12 +144,12 @@ export default function EditProfilePage() {
           testID="edit-profile-save-button"
           onPress={handleSubmit(onSubmit)}
           disabled={updateProfile.isPending}
-          className="min-w-19 py-2 px-4 rounded-full bg-zinc-900 items-center justify-center active:opacity-85 disabled:opacity-50"
+          className="min-w-19 py-2 px-4 rounded-full bg-primary items-center justify-center active:opacity-85 disabled:opacity-50"
         >
           {updateProfile.isPending ? (
-            <ActivityIndicator size="small" color="#FAFAFA" />
+            <ActivityIndicator size="small" color={colors.primaryForeground} />
           ) : (
-            <Text weight="bold" size="xs" shade={50} className="text-[13px]">
+            <Text weight="bold" size="xs" className="text-[13px] text-primary-foreground">
               Salvar
             </Text>
           )}
@@ -159,15 +158,14 @@ export default function EditProfilePage() {
 
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView
-          className="flex-1 bg-white"
+          className="flex-1 bg-background"
           contentContainerStyle={{ paddingBottom: bottom + 24 }}
           keyboardShouldPersistTaps="handled"
         >
           {/* Editable Cover & Avatar Hero */}
-          <View className="w-full border-b border-zinc-100">
+          <View className="w-full bg-card border-b border-border/85">
             <ProfileBackground
               uri={bannerPreview}
-              color={bannerColorPreview ?? initialBannerColor}
               className="h-29"
             >
               <Pressable
@@ -185,7 +183,7 @@ export default function EditProfilePage() {
                     borderColor: "rgba(255, 255, 255, 0.38)",
                     borderWidth: 1,
                   }}
-                  className="flee-row items-center gap-1.5 px-3.5 py-2 rounded-full"
+                  className="flex-row items-center gap-1.5 px-3.5 py-2 rounded-full"
                 >
                   <ImagePlus size={14} color="#FAFAFA" />
                   <Text weight="semibold" size="xs" shade={50}>
@@ -201,8 +199,8 @@ export default function EditProfilePage() {
                 onPress={() => pickImage("avatar")}
                 className="absolute left-4 -top-[42px] z-10 active:opacity-90"
               >
-                <Avatar className="w-[84px] h-[84px] bg-zinc-900 border-4 border-white overflow-hidden">
-                  <AvatarFallbackText className="text-white text-2xl">
+                <Avatar className="w-[84px] h-[84px] bg-primary border-4 border-card overflow-hidden">
+                  <AvatarFallbackText className="text-primary-foreground text-2xl">
                     {firstNamePreview || user?.firstName}
                   </AvatarFallbackText>
                   <AvatarImage source={{ uri: avatarPreview }} />
@@ -231,37 +229,17 @@ export default function EditProfilePage() {
                 </Avatar>
               </Pressable>
 
-              <HStack className="items-center gap-2">
-                <Text variant="muted" weight="medium">
-                  Capa:
-                </Text>
-                <HStack className="items-center gap-[7px]">
-                  {bannerColorEnum.map((tone) => {
-                    const isSelected =
-                      (bannerColorPreview ?? initialBannerColor) === tone &&
-                      !bannerPreview;
-
-                    return (
-                      <Pressable
-                        key={tone}
-                        testID={`banner-tone-${tone}`}
-                        onPress={() => {
-                          setValue("bannerColor", tone, { shouldDirty: true });
-                          setValue("bannerUrl", "", { shouldDirty: true });
-                        }}
-                        hitSlop={4}
-                        style={{ backgroundColor: tone }}
-                        className={`w-[22px] h-[22px] rounded-full items-center justify-center ${isSelected
-                          ? "border-2 border-zinc-950"
-                          : "border border-zinc-200"
-                          }`}
-                      >
-                        {isSelected && <Check size={12} color="#FFFFFF" />}
-                      </Pressable>
-                    );
-                  })}
-                </HStack>
-              </HStack>
+              {Boolean(bannerPreview) && (
+                <Pressable
+                  onPress={() => setValue("bannerUrl", "", { shouldDirty: true })}
+                  hitSlop={6}
+                  className="px-3 py-1.5 rounded-full bg-secondary border border-border/85 active:opacity-75"
+                >
+                  <Text variant="secondary" size="xs" weight="semibold">
+                    Remover imagem
+                  </Text>
+                </Pressable>
+              )}
             </HStack>
           </View>
 
@@ -353,11 +331,6 @@ export default function EditProfilePage() {
                       onBlur={field.onBlur}
                       placeholder="Insira seu nome de usuário"
                     />
-                    <InputSlot>
-                      <Text variant="caption">
-                        Local
-                      </Text>
-                    </InputSlot>
                   </Input>
                   <FormControlError>
                     <FormControlErrorText>
@@ -420,15 +393,14 @@ export default function EditProfilePage() {
                           testID={`edit-gender-${option.value}`}
                           onPress={() => field.onChange(option.value)}
                           className={`px-3.5 py-2 rounded-full border items-center justify-center ${isSelected
-                            ? "bg-zinc-900 border-zinc-900"
-                            : "bg-zinc-100 border-zinc-200"
+                            ? "bg-primary border-primary"
+                            : "bg-secondary border-border/85"
                             }`}
                         >
                           <Text
                             weight={isSelected ? "semibold" : "medium"}
                             size="xs"
-                            shade={isSelected ? 50 : 600}
-                            className="text-[12.5px]"
+                            className={`text-[12.5px] ${isSelected ? "text-primary-foreground" : "text-secondary-foreground"}`}
                           >
                             {option.label}
                           </Text>
@@ -462,15 +434,14 @@ export default function EditProfilePage() {
                           testID={`edit-pronoun-${option.value}`}
                           onPress={() => field.onChange(option.value)}
                           className={`px-3.5 py-2 rounded-full border items-center justify-center ${isSelected
-                            ? "bg-zinc-900 border-zinc-900"
-                            : "bg-zinc-100 border-zinc-200"
+                            ? "bg-primary border-primary"
+                            : "bg-secondary border-border/85"
                             }`}
                         >
                           <Text
                             weight={isSelected ? "semibold" : "medium"}
                             size="xs"
-                            shade={isSelected ? 50 : 600}
-                            className="text-[12.5px]"
+                            className={`text-[12.5px] ${isSelected ? "text-primary-foreground" : "text-secondary-foreground"}`}
                           >
                             {option.label}
                           </Text>

@@ -19,6 +19,7 @@ import Fixed from "@/components/note/note-header/fixed";
 import Repost from "@/components/note/note-header/repost";
 import NoteShell from "@/components/note/note-shell";
 import { RepostDrawer } from "@/components/note/repost-drawer";
+import { useThemeColors } from "@/components/theme-provider";
 import { Drawer, DrawerBackdrop, DrawerBody, DrawerCloseButton, DrawerContent, DrawerHeader } from "@/components/ui/drawer";
 import { HStack } from "@/components/ui/hstack";
 import { CloseIcon, Icon } from "@/components/ui/icon";
@@ -56,6 +57,7 @@ export default function ViewNotePage() {
 
   const insets = useSafeAreaInsets()
   const router = useRouter()
+  const colors = useThemeColors()
 
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
   const { note } = useViewedNote(noteId);
@@ -63,7 +65,7 @@ export default function ViewNotePage() {
 
   if (!note) {
     return (
-      <View className="flex-1 notes-center justify-center bg-white">
+      <View className="flex-1 notes-center justify-center bg-background">
         <Text>Nota não encontrada</Text>
         <Pressable onPress={() => router.back()}><Text>Voltar</Text></Pressable>
       </View>
@@ -71,19 +73,19 @@ export default function ViewNotePage() {
   }
 
   return (
-    <VStack className="flex-1 bg-zinc-50">
+    <VStack className="flex-1 bg-background">
       <View
         style={{ paddingTop: insets.top }}
-        className="bg-white border-b border-zinc-200"
+        className="bg-card border-b border-border/90"
       >
         <HStack className="px-4 h-14 notes-center justify-between">
           <HStack className="notes-center gap-3">
             <Pressable
               onPress={() => router.back()}
               hitSlop={8}
-              className="w-9 h-9 rounded-full notes-center justify-center active:bg-zinc-100"
+              className="w-9 h-9 rounded-full notes-center justify-center active:bg-secondary"
             >
-              <ArrowLeft size={20} color="#18181B" />
+              <ArrowLeft size={20} color={colors.foreground} />
             </Pressable>
             <Text variant="heading" size="sm" className="mt-1">
               Thread
@@ -142,22 +144,22 @@ export default function ViewNotePage() {
               <Pressable onLongPress={() => setOpen(true)}>
                 <HStack space="md" className={`px-3 ${index === 0 ? "pt-4" : ""}`}>
                   <VStack className="items-center">
-                    <View className="bg-black size-7 items-center justify-center rounded-full">
-                      <Text variant="primary" color="white">
+                    <View className="bg-primary size-7 items-center justify-center rounded-full">
+                      <Text variant="primary" className="text-primary-foreground">
                         {index + 1}
                       </Text>
                     </View>
                     {!isLast && (
-                      <View className="w-0.5 flex-1 bg-zinc-200 my-1.5" />
+                      <View className="w-0.5 flex-1 bg-border my-1.5" />
                     )}
                   </VStack>
                   <NoteContextProvider note={reply}>
-                    <VStack className="flex-1 mb-4 border-zinc-200 bg-white border rounded-xl p-2 " space="md">
+                    <VStack className="flex-1 mb-4 border-border/85 bg-card border rounded-xl p-2 " space="md">
                       <NoteHeader>
                         <VStack className="flex-1 justify-center">
                           <HStack className="items-center gap-1.5 justify-between flex-wrap">
                             <View className="flex-row gap-2">
-                              <Text variant="primary" shade={800} className="capitalize">
+                              <Text variant="primary" className="capitalize">
                                 {format(reply.date, "E - HH:mm", { locale: ptBR })}
                               </Text>
                               <Text variant="muted" size="sm" weight="semibold">
@@ -199,17 +201,17 @@ export default function ViewNotePage() {
                     </DrawerCloseButton>
                   </DrawerHeader>
                   <DrawerBody>
-                    <Pressable className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl">
+                    <Pressable className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl">
 
-                      <PencilIcon size={20} color="gray" />
-                      <Text variant="body" weight="semibold" color="gray">Editar</Text>
+                      <PencilIcon size={20} color={colors.mutedForeground} />
+                      <Text variant="body" weight="semibold">Editar</Text>
 
                     </Pressable>
                     <Pressable
-                      className="flex-row items-center gap-3 p-4 active:bg-zinc-100 rounded-xl"
+                      className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
                     >
-                      <TrashIcon size={20} color="#ef4444" />
-                      <Text variant="destructive" weight="semibold" shade={500}>Excluir</Text>
+                      <TrashIcon size={20} color={colors.destructive} />
+                      <Text variant="destructive" weight="semibold">Excluir</Text>
                     </Pressable>
 
                   </DrawerBody>
@@ -222,14 +224,14 @@ export default function ViewNotePage() {
 
       < View
         style={{ paddingBottom: insets.bottom + 8 }}
-        className="absolute bottom-0 left-0 right-0 bg-white border-t border-zinc-200 px-4 pt-2.5"
+        className="absolute bottom-0 left-0 right-0 bg-card border-t border-border/90 px-4 pt-2.5"
       >
         <Link href={`/home/reply-note/${note.id}`} push asChild>
-          <Pressable className="bg-zinc-100 rounded-full px-4 py-2.5 flex-row notes-center justify-between active:opacity-75">
+          <Pressable className="bg-secondary rounded-full px-4 py-2.5 flex-row notes-center justify-between active:opacity-75">
             <Text variant="muted">
               Continuar esta nota...
             </Text>
-            <CornerDownRight size={15} color="#18181B" />
+            <CornerDownRight size={15} color={colors.foreground} />
           </Pressable>
         </Link>
       </View >

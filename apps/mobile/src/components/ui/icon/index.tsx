@@ -1,4 +1,5 @@
 import React from 'react';
+import { useThemeColors } from '@/components/theme-provider';
 import { createIcon } from '@gluestack-ui/core/icon/creator';
 import { Path } from 'react-native-svg';
 import { tva } from '@gluestack-ui/utils/nativewind-utils';
@@ -38,12 +39,20 @@ type IIConProps = IPrimitiveIcon &
   React.ComponentPropsWithoutRef<typeof UIIcon>;
 
 const Icon = React.forwardRef<React.ComponentRef<typeof UIIcon>, IIConProps>(
-  function Icon({ size = 'md', className, ...props }, ref) {
+  function Icon({ size = 'md', className, color, ...props }, ref) {
+    const colors = useThemeColors();
+    const resolvedColor =
+      color ??
+      (className?.includes('muted-foreground')
+        ? colors.mutedForeground
+        : colors.foreground);
+
     if (typeof size === 'number') {
       return (
         <StyledUIIcon
           ref={ref}
           {...props}
+          color={resolvedColor}
           className={iconStyle({ class: className })}
           size={size}
         />
@@ -56,6 +65,7 @@ const Icon = React.forwardRef<React.ComponentRef<typeof UIIcon>, IIConProps>(
         <StyledUIIcon
           ref={ref}
           {...props}
+          color={resolvedColor}
           className={iconStyle({ class: className })}
         />
       );
@@ -64,6 +74,7 @@ const Icon = React.forwardRef<React.ComponentRef<typeof UIIcon>, IIConProps>(
       <StyledUIIcon
         ref={ref}
         {...props}
+        color={resolvedColor}
         className={iconStyle({ size, class: className })}
       />
     );

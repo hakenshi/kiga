@@ -136,26 +136,26 @@ interface TextVariantConfig {
   weight: TextWeight;
   color: TextColor;
   shade: ColorShade;
-  useThemeDestructive?: boolean;
+  themeColorClass: string;
 }
 
 const TEXT_VARIANTS = {
-  default: { size: 'sm', weight: 'normal', color: 'zinc', shade: 900 },
-  body: { size: 'sm', weight: 'normal', color: 'zinc', shade: 900 },
-  title: { size: '2xl', weight: 'bold', color: 'zinc', shade: 950 },
-  heading: { size: 'lg', weight: 'bold', color: 'zinc', shade: 900 },
-  subtitle: { size: 'base', weight: 'normal', color: 'zinc', shade: 500 },
-  primary: { size: 'sm', weight: 'semibold', color: 'zinc', shade: 950 },
-  secondary: { size: 'sm', weight: 'normal', color: 'zinc', shade: 600 },
-  muted: { size: 'xs', weight: 'normal', color: 'zinc', shade: 500 },
-  caption: { size: 'xs', weight: 'medium', color: 'zinc', shade: 400 },
-  label: { size: 'xs', weight: 'semibold', color: 'zinc', shade: 700 },
+  default: { size: 'sm', weight: 'normal', color: 'zinc', shade: 900, themeColorClass: 'text-foreground' },
+  body: { size: 'sm', weight: 'normal', color: 'zinc', shade: 900, themeColorClass: 'text-foreground' },
+  title: { size: '2xl', weight: 'bold', color: 'zinc', shade: 950, themeColorClass: 'text-foreground' },
+  heading: { size: 'lg', weight: 'bold', color: 'zinc', shade: 900, themeColorClass: 'text-foreground' },
+  subtitle: { size: 'base', weight: 'normal', color: 'zinc', shade: 500, themeColorClass: 'text-muted-foreground' },
+  primary: { size: 'sm', weight: 'semibold', color: 'zinc', shade: 950, themeColorClass: 'text-foreground' },
+  secondary: { size: 'sm', weight: 'normal', color: 'zinc', shade: 600, themeColorClass: 'text-muted-foreground' },
+  muted: { size: 'xs', weight: 'normal', color: 'zinc', shade: 500, themeColorClass: 'text-muted-foreground' },
+  caption: { size: 'xs', weight: 'medium', color: 'zinc', shade: 400, themeColorClass: 'text-muted-foreground' },
+  label: { size: 'xs', weight: 'semibold', color: 'zinc', shade: 700, themeColorClass: 'text-foreground' },
   destructive: {
     size: 'sm',
     weight: 'medium',
     color: 'red',
     shade: 600,
-    useThemeDestructive: true,
+    themeColorClass: 'text-destructive',
   },
 } as const satisfies Record<string, TextVariantConfig>;
 
@@ -249,10 +249,9 @@ const Text = React.forwardRef<React.ComponentRef<typeof RNText>, ITextProps>(
     const resolvedShade: ColorShade =
       shade !== undefined ? (Number(shade) as ColorShade) : preset.shade;
 
-    const colorClass =
-      preset.useThemeDestructive && !hasCustomColorOrShade
-        ? 'text-destructive'
-        : resolveColorClass(resolvedColor, resolvedShade);
+    const colorClass = hasCustomColorOrShade
+      ? resolveColorClass(resolvedColor, resolvedShade)
+      : preset.themeColorClass;
     const mergedClass = [colorClass, className].filter(Boolean).join(' ');
 
     return (

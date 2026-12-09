@@ -33,15 +33,15 @@ export default function RepostNotePage() {
       />
 
       {note ? (
-        <VStack className="mx-5 mb-4 p-4 bg-zinc-50 border border-zinc-200 rounded-2xl gap-2.5">
+        <VStack className="mx-5 mb-4 p-4 bg-card border border-border/85 rounded-2xl gap-2.5">
           <HStack className="justify-between items-center">
             <HStack className="items-center gap-2">
-              <Avatar className="w-6 h-6 bg-zinc-200">
-                <AvatarFallbackText className="text-zinc-700 text-xs font-semibold">
+              <Avatar className="w-6 h-6">
+                <AvatarFallbackText className="text-xs font-semibold">
                   {`${user.firstName} ${user.secondName}`}
                 </AvatarFallbackText>
               </Avatar>
-              <Text variant="label" shade={800}>
+              <Text variant="label">
                 {user.firstName} {user.secondName}
               </Text>
               <Text variant="caption">·</Text>
@@ -63,7 +63,7 @@ export default function RepostNotePage() {
             )}
           </HStack>
 
-          <Text numberOfLines={4} variant="body" shade={700} className="leading-5">
+          <Text numberOfLines={4} variant="body" className="leading-5">
             {note.content}
           </Text>
 

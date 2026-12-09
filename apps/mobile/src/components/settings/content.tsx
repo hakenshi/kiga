@@ -1,9 +1,12 @@
 import { PropsWithChildren } from "react";
 import { VStack } from "../ui/vstack";
 
-export default function SettingsContent({ children }: PropsWithChildren) {
+interface Props extends PropsWithChildren {
+  className?: string
+}
+export default function SettingsContent({ children, className }: Props) {
   return (
-    <VStack className="bg-white px-4 py-3" space="md">
+    <VStack className={`${className ?? ""} bg-card px-4 py-3`} space="md">
       {children}
     </VStack>
   )

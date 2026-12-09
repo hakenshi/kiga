@@ -15,7 +15,7 @@ export default function RegisterLayout() {
   const pathName = usePathname()
 
   return (
-    <VStack className="flex-1 pt-14">
+    <VStack className="flex-1 bg-background pt-14">
       <View className="w-full p-5">
         <Progress orientation="horizontal" value={PATH_PERCENTAGE[pathName as keyof typeof PATH_PERCENTAGE]} className="bg-secondary">
           <ProgressFilledTrack className="rounded-full bg-primary" />

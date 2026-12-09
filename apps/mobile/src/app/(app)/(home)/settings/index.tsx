@@ -9,6 +9,7 @@ import SettingsHeader from "@/components/settings/header";
 import SettingsShell from "@/components/settings";
 import SettingsItem from "@/components/settings/list/item";
 import SettingsContent from "@/components/settings/content";
+import { useThemeColors } from "@/components/theme-provider";
 
 type SettingsListItem = {
   title: string
@@ -57,11 +58,12 @@ const settingsListItems: {
   ]
 }
 export default function SettingsPage() {
+  const colors = useThemeColors();
   return (
-    <VStack className="flex-1 " space="xl">
+    <VStack className="flex-1 bg-background" space="xl">
       <SettingsShell>
         <SettingsHeader>
-          <Text weight="bold" size="lg" shade={950}>
+          <Text weight="bold" size="lg">
             Configurações
           </Text>
         </SettingsHeader>
@@ -71,7 +73,7 @@ export default function SettingsPage() {
               <SettingsItem title={item.title} subtitle={item.subtitle} borderVisible={i !== 0} />
             </Link>
           ))}
-          <Text className="border-t border-zinc-200 pt-4" weight="semibold" size="lg">
+          <Text className="border-t border-border/85 pt-4" weight="semibold" size="lg">
             Segurança
           </Text>
           {settingsListItems.backupSettings.map((item, i) => (
@@ -79,10 +81,10 @@ export default function SettingsPage() {
               <SettingsItem title={item.title} subtitle={item.subtitle} borderVisible={i !== 0} />
             </Link>
           ))}
-          <Text className="border-t border-zinc-200 pt-4" weight="semibold" size="lg">
+          <Text className="border-t border-border/85 pt-4" weight="semibold" size="lg">
             Sobre
           </Text>
-          <HStack className={`bg-white border-t items-center border-zinc-200 p-2 justify-between`}>
+          <HStack className="bg-card border-t items-center border-border/85 p-2 justify-between">
             <VStack>
               <Text weight="semibold" size="base">
                 Dúvidas Frequentes
@@ -91,7 +93,7 @@ export default function SettingsPage() {
                 Clique aqui para entender melhor sobre o kiga
               </Text>
             </VStack>
-            <ChevronRightIcon color="gray" size={16} />
+            <ChevronRightIcon color={colors.mutedForeground} size={16} />
           </HStack>
         </SettingsContent>
       </SettingsShell >

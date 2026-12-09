@@ -20,9 +20,9 @@ export default function ProfileTabs({ value, onChange }: ProfileTabsProps) {
       onValueChange={(v) => onChange(v as ProfileTab)}
       defaultValue="notes"
       variant="underlined"
-      className="bg-white border-b border-zinc-200 pb-8"
+      className="border-b border-border/85 pb-8"
     >
-      <TabsList>
+      <TabsList className="bg-transparent">
         <TabsTrigger value="notes">
           <TabsTriggerText>Registros</TabsTriggerText>
         </TabsTrigger>

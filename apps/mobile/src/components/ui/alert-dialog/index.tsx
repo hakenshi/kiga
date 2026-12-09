@@ -71,7 +71,7 @@ const alertDialogBackdropStyle = tva({
 });
 
 const alertDialogContentStyle = tva({
-  base: 'bg-white rounded-2xl p-6 overflow-hidden border border-gray-100',
+  base: 'bg-card rounded-2xl p-6 overflow-hidden border border-border/85',
   parentVariants: {
     size: {
       xs: 'w-3/5 max-w-90',

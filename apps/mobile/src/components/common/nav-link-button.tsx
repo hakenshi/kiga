@@ -1,6 +1,7 @@
 import { Href, Link, usePathname } from "expo-router";
 import { LucideIcon } from "lucide-react-native";
 import { PropsWithChildren } from "react";
+import { useThemeColors } from "@/components/theme-provider";
 import { Text } from "@/components/ui/text";
 import { Pressable, View } from "react-native";
 
@@ -13,6 +14,7 @@ interface Props extends PropsWithChildren {
 
 export default function NavLinkButton({ Icon, onPress, path, className, children }: Props) {
   const currentPath = usePathname();
+  const colors = useThemeColors();
   const isActive = currentPath.includes(path);
 
   return (
@@ -23,7 +25,7 @@ export default function NavLinkButton({ Icon, onPress, path, className, children
           } ${className ?? ""}`}
       >
         <View className="w-6 h-6 items-center justify-center">
-          <Icon size={20} color={isActive ? "#18181b" : "#71717a"} />
+          <Icon size={20} color={isActive ? colors.foreground : colors.mutedForeground} />
         </View>
         <Text
           variant={isActive ? "primary" : "muted"}

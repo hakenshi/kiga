@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/components/theme-provider";
 import { Text } from "@/components/ui/text";
 import Media from "@/components/composer/media";
 import { Avatar, AvatarFallbackText } from "@/components/ui/avatar";
@@ -30,6 +31,7 @@ import { ScrollView, TextInput, View } from "react-native";
 //
 export default function ReplyNotePage() {
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
+  const colors = useThemeColors();
   const user = useAuthStore(s => s.user!);
   const { note, formattedDate, mood } = useViewedNote(noteId);
   const draft = useReplyNoteCacheStore((s) => s.note);
@@ -44,12 +46,12 @@ export default function ReplyNotePage() {
         <VStack className="px-4 pt-4 pb-2">
           <HStack className="gap-3 items-stretch">
             <VStack className="items-center">
-              <Avatar className="w-8 h-8 bg-zinc-100 border border-zinc-200">
-                <AvatarFallbackText className="text-zinc-700 text-xs font-semibold">
+              <Avatar className="w-8 h-8">
+                <AvatarFallbackText className="text-xs font-semibold">
                   {`${user.firstName} ${user.secondName}`}
                 </AvatarFallbackText>
               </Avatar>
-              <View className="w-0.5 bg-zinc-200 flex-1 my-1" />
+              <View className="w-0.5 bg-border flex-1 my-1" />
             </VStack>
 
             <VStack className="flex-1 pb-4 gap-2">
@@ -77,7 +79,7 @@ export default function ReplyNotePage() {
                 )}
               </HStack>
 
-              <Text numberOfLines={3} variant="body" shade={700} className="leading-5">
+              <Text numberOfLines={3} variant="body" className="leading-5">
                 {note.content}
               </Text>
 
@@ -99,7 +101,7 @@ export default function ReplyNotePage() {
               </HStack>
 
               <HStack className="items-center gap-1.5 pt-0.5">
-                <CornerDownRight size={12} color="#71717A" />
+                <CornerDownRight size={12} color={colors.mutedForeground} />
                 <Text variant="muted">
                   Respondendo à sua nota de {formattedDate}
                 </Text>
@@ -108,8 +110,8 @@ export default function ReplyNotePage() {
           </HStack>
 
           <HStack className="gap-3 items-start pt-1">
-            <Avatar className="w-8 h-8 bg-zinc-900">
-              <AvatarFallbackText className="text-white text-xs font-semibold">
+            <Avatar className="w-8 h-8 bg-primary">
+              <AvatarFallbackText className="text-primary-foreground text-xs font-semibold">
                   {`${user.firstName} ${user.secondName}`}
               </AvatarFallbackText>
             </Avatar>
@@ -118,7 +120,7 @@ export default function ReplyNotePage() {
                 <Text variant="primary">
                   {user.firstName} {user.secondName}
                 </Text>
-                <View className="bg-zinc-100 border border-zinc-200 rounded-full px-2 py-0.5">
+                <View className="bg-secondary border border-border/85 rounded-full px-2 py-0.5">
                   <Text variant="label">Reflexão</Text>
                 </View>
               </HStack>
@@ -127,13 +129,13 @@ export default function ReplyNotePage() {
                 value={draft.content ?? ""}
                 onChangeText={(content) => update({ content })}
                 placeholder="Continuar esta nota..."
-                placeholderTextColor="#9AA0AA"
+                placeholderTextColor={colors.mutedForeground}
                 multiline
                 scrollEnabled={false}
                 style={{
                   minHeight: 72,
                   textAlignVertical: "top",
-                  color: "#16181D",
+                  color: colors.foreground,
                   fontSize: 16,
                   lineHeight: 22,
                 }}

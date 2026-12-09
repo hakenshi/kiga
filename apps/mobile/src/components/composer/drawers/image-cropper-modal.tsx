@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/components/theme-provider";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
@@ -109,6 +110,7 @@ export default function ImageCropperModal({
   onComplete,
 }: ImageCropperModalProps) {
   const { top, bottom } = useSafeAreaInsets();
+  const colors = useThemeColors();
   const [workingUri, setWorkingUri] = useState<string | null>(null);
   const [prevInputKey, setPrevInputKey] = useState<string>("");
   const [naturalSize, setNaturalSize] = useState({ width: 1, height: 1 });
@@ -416,17 +418,17 @@ export default function ImageCropperModal({
       onRequestClose={onClose}
     >
       <VStack
-        className="flex-1 bg-white"
+        className="flex-1 bg-background"
         style={{ paddingTop: top + 8, paddingBottom: bottom + 12 }}
       >
         {/* Top Studio Bar */}
-        <HStack className="px-4 py-2.5 items-center justify-between border-b border-gray-200">
+        <HStack className="px-4 py-2.5 items-center justify-between bg-card border-b border-border/90">
           <Pressable
             onPress={onClose}
             hitSlop={10}
-            className="w-10 h-10 rounded-full bg-gray-100 items-center justify-center active:opacity-75"
+            className="w-10 h-10 rounded-full bg-secondary items-center justify-center active:opacity-75"
           >
-            <X size={18} color="#16181D" />
+            <X size={18} color={colors.foreground} />
           </Pressable>
 
           <VStack className="items-center">
@@ -441,16 +443,16 @@ export default function ImageCropperModal({
           <Pressable
             onPress={handleConfirm}
             disabled={isProcessing || dispW <= 0}
-            className="h-10 px-4 rounded-full bg-zinc-900 flex-row items-center justify-center gap-1.5 active:opacity-85 disabled:opacity-50"
+            className="h-10 px-4 rounded-full bg-primary flex-row items-center justify-center gap-1.5 active:opacity-85 disabled:opacity-50"
           >
-            <Check size={16} color="#FFFFFF" />
-            <Text color="white" size="sm" weight="bold">Aplicar</Text>
+            <Check size={16} color={colors.primaryForeground} />
+            <Text className="text-primary-foreground" size="sm" weight="bold">Aplicar</Text>
           </Pressable>
         </HStack>
 
         {/* Interactive Crop Stage */}
         <View
-          className="flex-1 items-center justify-center bg-zinc-100"
+          className="flex-1 items-center justify-center bg-secondary"
           onLayout={(e) => {
             const { width, height } = e.nativeEvent.layout;
             setStageSize({ width, height });
@@ -656,16 +658,16 @@ export default function ImageCropperModal({
         {/* Bottom Studio Controls */}
         <VStack
           space="md"
-          className="px-5 pt-3 bg-white border-t border-gray-200"
+          className="px-5 pt-3 bg-card border-t border-border/90"
         >
           {/* Quick Actions: Rotate & Reset */}
           <HStack className="justify-center items-center gap-3">
             <Pressable
               onPress={handleRotate}
               disabled={isProcessing}
-              className="flex-row items-center gap-2 px-4 py-2 rounded-full bg-gray-100 border border-gray-200 active:opacity-75"
+              className="flex-row items-center gap-2 px-4 py-2 rounded-full bg-secondary border border-border/85 active:opacity-75"
             >
-              <RotateCw size={15} color="#16181D" />
+              <RotateCw size={15} color={colors.foreground} />
               <Text variant="body" size="xs" weight="medium">
                 Girar 90°
               </Text>
@@ -674,9 +676,9 @@ export default function ImageCropperModal({
             <Pressable
               onPress={() => applyAspectPreset("original")}
               disabled={isProcessing}
-              className="flex-row items-center gap-2 px-4 py-2 rounded-full bg-gray-100 border border-gray-200 active:opacity-75"
+              className="flex-row items-center gap-2 px-4 py-2 rounded-full bg-secondary border border-border/85 active:opacity-75"
             >
-              <Maximize2 size={15} color="#5A606B" />
+              <Maximize2 size={15} color={colors.mutedForeground} />
               <Text variant="secondary" size="xs" weight="medium">
                 Centralizar
               </Text>
@@ -685,7 +687,7 @@ export default function ImageCropperModal({
 
           {/* Aspect Ratio Preset Pills (hidden when aspectRatio is fixed by caller) */}
           {!aspectRatio && (
-            <HStack className="justify-between items-center bg-gray-100 p-1.5 rounded-2xl border border-gray-200">
+            <HStack className="justify-between items-center bg-secondary p-1.5 rounded-2xl border border-border/85">
               {ASPECT_PRESETS.map((item) => {
                 const isSelected = preset === item.id;
                 return (
@@ -693,25 +695,25 @@ export default function ImageCropperModal({
                     key={item.id}
                     onPress={() => applyAspectPreset(item.id)}
                     className={`flex-1 py-2 rounded-xl items-center justify-center flex-row gap-1 ${
-                      isSelected ? "bg-zinc-900" : "bg-transparent"
+                      isSelected ? "bg-primary" : "bg-transparent"
                     }`}
                   >
                     {item.id === "free" ? (
                       <SlidersHorizontal
                         size={12}
-                        color={isSelected ? "#FFFFFF" : "#5A606B"}
+                        color={isSelected ? colors.primaryForeground : colors.mutedForeground}
                       />
                     ) : item.id === "1:1" ? (
                       <Square
                         size={12}
-                        color={isSelected ? "#FFFFFF" : "#5A606B"}
+                        color={isSelected ? colors.primaryForeground : colors.mutedForeground}
                       />
                     ) : null}
                     <Text
                       variant="secondary"
                       size="xs"
                       weight={isSelected ? "bold" : "medium"}
-                      color={isSelected ? "white" : "zinc"}
+                      className={isSelected ? "text-primary-foreground" : "text-muted-foreground"}
                     >
                       {item.label}
                     </Text>

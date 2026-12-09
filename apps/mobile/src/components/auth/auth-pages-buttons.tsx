@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react-native"
 import { PropsWithChildren } from "react"
-import { ButtonText, Button, ButtonGroup } from "../ui/button"
+import { Button, ButtonGroup, ButtonIcon, ButtonText } from "../ui/button"
 import { useRouter } from "expo-router"
 
 interface AuthPagesButtonsProps extends React.PropsWithChildren {
@@ -20,7 +20,7 @@ export function AuthButtonBack({ disabled, testId, onPress, children, variant }:
       disabled={disabled}
       variant="secondary"
     >
-      <ArrowLeftIcon size={16} />
+      <ButtonIcon as={ArrowLeftIcon} />
       <ButtonText>
         {children}
       </ButtonText>
@@ -39,7 +39,7 @@ export function AuthButtonNext({ disabled, testId, onPress, children, variant = 
       <ButtonText>
         {children}
       </ButtonText>
-      <ArrowRightIcon color="white" size={16} />
+      <ButtonIcon as={ArrowRightIcon} />
     </Button>
   )
 }

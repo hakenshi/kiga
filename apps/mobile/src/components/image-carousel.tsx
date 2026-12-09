@@ -93,7 +93,7 @@ export const ImageCarousel = memo(function ImageCarousel({
           {/* Borda decorativa sobreposta */}
           <View
             pointerEvents="none"
-            className="absolute inset-0 rounded-2xl border border-gray-200/80"
+            className="absolute inset-0 rounded-2xl border border-border/80"
           />
 
           {isComposerMode && onRemove && (
@@ -199,7 +199,7 @@ export const ImageCarousel = memo(function ImageCarousel({
             {/* Borda decorativa sobreposta sem vazar fotos vizinhas */}
             <View
               pointerEvents="none"
-              className="absolute inset-0 rounded-2xl border border-gray-200/80"
+              className="absolute inset-0 rounded-2xl border border-border/80"
             />
 
             {/* Badge numérica de slide */}
@@ -223,7 +223,7 @@ export const ImageCarousel = memo(function ImageCarousel({
               return (
                 <View
                   key={`dot-${i}`}
-                  className={`rounded-full ${isActive ? "w-4 h-1.5 bg-zinc-900" : "w-1.5 h-1.5 bg-zinc-300"
+                  className={`rounded-full ${isActive ? "w-4 h-1.5 bg-primary" : "w-1.5 h-1.5 bg-border"
                     }`}
                 />
               );

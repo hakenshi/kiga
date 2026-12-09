@@ -1,5 +1,6 @@
 import { Brain, Check, Plus, Search, X } from "lucide-react-native";
 import NavButton from "@/components/common/nav-button";
+import { useThemeColors } from "@/components/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import { Drawer, DrawerBackdrop, DrawerBody, DrawerCloseButton, DrawerContent, DrawerFooter, DrawerHeader } from "@/components/ui/drawer";
 import { FormControl, FormControlError, FormControlErrorText } from "@/components/ui/form-control";
@@ -24,6 +25,7 @@ interface Props {
 
 export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle: toggleThought }: Props) {
   const { top, bottom } = useSafeAreaInsets();
+  const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const { data: thoughts = [] } = useQuery({ ...thoughtQueries.list(searchQuery), enabled: open });
@@ -61,12 +63,12 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
       <Drawer isOpen={open} onClose={() => setOpen(false)} size="full" anchor="bottom">
         <DrawerBackdrop />
         <DrawerContent
-          className="h-full rounded-none px-6 bg-white"
+          className="h-full rounded-none px-6 bg-background"
           style={{ paddingTop: top + 12, paddingBottom: bottom + 16 }}
         >
           <DrawerHeader className="pb-4 flex-row items-center gap-3">
-            <DrawerCloseButton className="w-10 h-10 rounded-full bg-gray-100 items-center justify-center p-0 active:opacity-75">
-              <X size={18} color="#16181D" />
+            <DrawerCloseButton className="w-10 h-10 rounded-full bg-secondary items-center justify-center p-0 active:opacity-75">
+              <X size={18} color={colors.foreground} />
             </DrawerCloseButton>
             <VStack space="xs" className="flex-1">
               <Text variant="heading">
@@ -79,7 +81,7 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
           </DrawerHeader>
           <VStack
             space="xs"
-            className="mb-3 p-3.5 rounded-xl bg-gray-100 border border-gray-200"
+            className="mb-3 p-3.5 rounded-xl bg-secondary border border-border/85"
           >
             <Text variant="secondary" size="xs" weight="medium">
               Novo pensamento desta nota:
@@ -90,7 +92,7 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
               render={({ field, fieldState }) => (
                 <FormControl isInvalid={Boolean(fieldState.error)}>
                   <HStack space="sm" className="items-center">
-                    <Input className="flex-1 h-10 rounded-lg bg-white border-gray-200 shadow-none px-3">
+                    <Input className="flex-1 h-10 rounded-lg bg-card border-border/85 shadow-none px-3">
                       <InputField
                         value={field.value}
                         onChangeText={field.onChange}
@@ -104,11 +106,11 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
                     <Button
                       size="sm"
                       rounding="lg"
-                      className="h-10 px-3.5 bg-zinc-900"
+                      className="h-10 px-3.5"
                       disabled={createThought.isPending}
                       onPress={handleSubmit(onSubmitThought)}
                     >
-                      <Plus size={14} color="#FFFFFF" />
+                      <Plus size={14} color={colors.primaryForeground} />
                       <ButtonText>Adicionar</ButtonText>
                     </Button>
                   </HStack>
@@ -121,8 +123,8 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
               )}
             />
           </VStack>
-          <Input className="h-11 rounded-xl bg-gray-100 border-transparent data-[focus=true]:bg-white data-[focus=true]:border-zinc-900 shadow-none px-3.5 mb-2">
-            <Search size={18} color="#9AA0AA" />
+          <Input className="h-11 rounded-xl bg-secondary border-transparent data-[focus=true]:bg-card data-[focus=true]:border-ring shadow-none px-3.5 mb-2">
+            <Search size={18} color={colors.mutedForeground} />
             <InputField
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -131,7 +133,7 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
             />
             {searchQuery.length > 0 && (
               <Pressable onPress={() => setSearchQuery("")} hitSlop={8}>
-                <X size={16} color="#9AA0AA" />
+                <X size={16} color={colors.mutedForeground} />
               </Pressable>
             )}
           </Input>
@@ -145,13 +147,13 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
                     onPress={() => toggleThought(item.id)}
                     className={`flex-row items-center rounded-xl px-3.5 py-3 gap-2.5 border ${isSelected
                       ? "bg-violet-100 border-violet-900"
-                      : "bg-white border-gray-200"
+                      : "bg-card border-border/85"
                       }`}
                   >
                     {isSelected && <Check size={16} color="#4B3B8F" />}
                     <Text
                       variant="body"
-                      color={isSelected ? "violet" : "zinc"}
+                      color={isSelected ? "violet" : undefined}
                       weight={isSelected ? "medium" : "normal"}
                       className="flex-1"
                     >
@@ -168,8 +170,8 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
             </VStack>
           </DrawerBody>
           <DrawerFooter className="pt-2">
-            <Button rounding="2xl" className="w-full h-13 bg-zinc-900" onPress={() => setOpen(false)}>
-              <ButtonText className="text-base font-semibold text-white">
+            <Button rounding="2xl" className="w-full h-13" onPress={() => setOpen(false)}>
+              <ButtonText className="text-base font-semibold">
                 {selectedThoughts.length === 0 && "Concluir"}
                 {selectedThoughts.length > 0 &&
                   `Adicionar ${selectedThoughts.length} pensamento${selectedThoughts.length === 1 ? "" : "s"}`}

@@ -8,14 +8,10 @@ import {
 import { Image, type ImageProps } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { tva, type VariantProps } from '@gluestack-ui/utils/nativewind-utils';
+import { useThemeColors } from '@/components/theme-provider';
+import { resolveBannerGradient } from '@/lib/data/colors';
 
 type GradientColors = readonly [ColorValue, ColorValue, ...ColorValue[]];
-
-const DEFAULT_BANNER_COLORS: GradientColors = [
-  '#18181B',
-  '#27272A',
-  '#3F3F46',
-];
 
 interface BannerContextValue {
   imageLoaded: boolean;
@@ -28,7 +24,7 @@ const BannerContext = React.createContext<BannerContextValue>({
 });
 
 const bannerStyle = tva({
-  base: 'relative flex w-full shrink-0 overflow-hidden bg-zinc-900',
+  base: 'relative flex w-full shrink-0 overflow-hidden bg-card',
   variants: {
     size: {
       sm: 'h-28',
@@ -86,10 +82,12 @@ const BannerFallback = React.forwardRef<
   React.ComponentRef<typeof View>,
   IBannerFallbackProps
 >(function BannerFallback(
-  { className, colors = DEFAULT_BANNER_COLORS, children, ...props },
+  { className, colors, children, ...props },
   ref
 ) {
   const { imageLoaded } = React.useContext(BannerContext);
+  const themeColors = useThemeColors();
+  const gradientColors = colors ?? resolveBannerGradient(themeColors.primary);
 
   if (imageLoaded) return null;
 
@@ -99,7 +97,12 @@ const BannerFallback = React.forwardRef<
       {...props}
       className={bannerFallbackStyle({ class: className })}
     >
-      <LinearGradient colors={colors} style={StyleSheet.absoluteFill} />
+      <LinearGradient
+        colors={gradientColors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
       {children}
     </View>
   );

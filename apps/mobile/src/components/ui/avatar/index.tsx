@@ -16,11 +16,11 @@ const UIAvatar = createAvatar({
 });
 
 const avatarStyle = tva({
-  base: 'relative flex h-12 w-12 shrink-0 rounded-full bg-muted items-center justify-center group-[.avatar-group]/avatar-group:-ml-2.5',
+  base: 'relative flex h-12 w-12 shrink-0 rounded-full bg-primary items-center justify-center group-[.avatar-group]/avatar-group:-ml-2.5',
 });
 
 const avatarFallbackTextStyle = tva({
-  base: 'text-foreground text-lg font-bold uppercase',
+  base: 'text-primary-foreground text-lg font-bold uppercase',
 });
 
 const avatarGroupStyle = tva({

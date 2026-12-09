@@ -6,7 +6,7 @@ export default function StatisticsPage() {
   const { top } = useSafeAreaInsets();
 
   return (
-    <View style={{ paddingTop: top + 16, flex: 1, paddingHorizontal: 20 }}>
+    <View className="bg-background" style={{ paddingTop: top + 16, flex: 1, paddingHorizontal: 20 }}>
       <Text>Statistics page</Text>
     </View>
   );

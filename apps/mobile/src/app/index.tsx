@@ -15,7 +15,7 @@ export default function Index() {
   }
 
   return (
-    <VStack className="flex-1 justify-center items-center px-5 py-20" >
+    <VStack className="flex-1 bg-background justify-center items-center px-5 py-20" >
       <VStack className="flex-1 justify-center items-center gap-4">
         <Logo size="xl" />
         <Text variant="title" className="text-center">

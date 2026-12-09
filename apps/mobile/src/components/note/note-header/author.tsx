@@ -14,8 +14,8 @@ export default function Author() {
 
   return (
     <HStack space="sm" className="items-center flex-1 pr-2">
-      <Avatar className="bg-zinc-100 border border-gray-200">
-        <AvatarFallbackText className="text-zinc-900 font-heading">
+      <Avatar>
+        <AvatarFallbackText className="font-heading">
           {user?.firstName?.charAt(0) || "U"}
         </AvatarFallbackText>
         <AvatarImage source={{ uri: avatarUrl }} />

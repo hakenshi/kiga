@@ -1,4 +1,5 @@
 import Logo from "@/components/common/logo";
+import { useThemeColors } from "@/components/theme-provider";
 import { Button, ButtonGroup, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { HStack } from "@/components/ui/hstack";
 import { Input, InputField, InputIcon } from "@/components/ui/input";
@@ -23,6 +24,7 @@ const TABS = [
 
 export default function HomeLayout() {
   const { bottom } = useSafeAreaInsets();
+  const colors = useThemeColors();
   const currentPath = usePathname();
   const user = useAuthStore(s => s.user);
   const [hidden, setHidden] = useState(true)
@@ -150,7 +152,7 @@ export default function HomeLayout() {
               ))}
             </ButtonGroup>
             {activeFilterLabel && (
-              <HStack className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 items-center justify-between">
+              <HStack className="w-full bg-secondary border border-border/85 rounded-xl px-3 py-2 items-center justify-between">
                 <Text variant="secondary" size="xs" weight="medium">
                   {activeFilterLabel}
                 </Text>
@@ -159,7 +161,7 @@ export default function HomeLayout() {
                   hitSlop={8}
                   className="flex-row items-center gap-1 active:opacity-70"
                 >
-                  <X size={13} color="#18181B" />
+                  <X size={13} color={colors.foreground} />
                   <Text variant="primary" size="xs">
                     Ver todos
                   </Text>
@@ -169,11 +171,11 @@ export default function HomeLayout() {
 
             <Drawer isOpen={yearDrawerOpen} onClose={() => setYearDrawerOpen(false)} anchor="bottom" size="sm">
               <DrawerBackdrop />
-              <DrawerContent className="bg-white rounded-t-3xl pb-6 h-auto">
+              <DrawerContent className="bg-card rounded-t-3xl pb-6 h-auto">
                 <View className="w-full items-center pb-2">
-                  <View className="w-10 h-1 rounded-full bg-zinc-300" />
+                  <View className="w-10 h-1 rounded-full bg-border" />
                 </View>
-                <DrawerHeader className="border-b border-zinc-100 pb-3">
+                <DrawerHeader className="border-b border-border/85 pb-3">
                   <VStack className="flex-1">
                     <Text variant="heading" size="base">
                       Selecionar ano
@@ -182,8 +184,8 @@ export default function HomeLayout() {
                       Apenas anos desde a criação da sua conta
                     </Text>
                   </VStack>
-                  <DrawerCloseButton className="w-8 h-8 rounded-full bg-zinc-100 items-center justify-center p-0">
-                    <X size={16} color="#52525B" />
+                  <DrawerCloseButton className="w-8 h-8 rounded-full bg-secondary items-center justify-center p-0">
+                    <X size={16} color={colors.mutedForeground} />
                   </DrawerCloseButton>
                 </DrawerHeader>
                 <DrawerBody className="mt-3 mb-0">
@@ -197,27 +199,25 @@ export default function HomeLayout() {
                           setYearDrawerOpen(false)
                         }}
                         className={`flex-1 min-w-[30%] h-18 rounded-2xl p-3 border justify-between ${y.isSelected
-                          ? "bg-zinc-900 border-zinc-900"
+                          ? "bg-primary border-primary"
                           : y.disabled
-                            ? "bg-zinc-100/60 border-zinc-100 opacity-50"
-                            : "bg-zinc-50 border-zinc-200 active:bg-zinc-100"
+                            ? "bg-secondary/50 border-border/60 opacity-50"
+                            : "bg-secondary border-border/85 active:opacity-80"
                           }`}
                       >
                         <HStack className="justify-between items-center">
                           <Text
                             variant="heading"
                             size="base"
-                            color={y.isSelected ? "white" : "zinc"}
-                            shade={y.disabled ? 400 : 900}
+                            className={y.isSelected ? "text-primary-foreground" : y.disabled ? "text-muted-foreground" : "text-foreground"}
                           >
                             {y.label}
                           </Text>
-                          {y.isSelected && <Check size={15} color="#FFFFFF" />}
+                          {y.isSelected && <Check size={15} color={colors.primaryForeground} />}
                         </HStack>
                         <Text
                           variant="muted"
-                          shade={y.isSelected ? 400 : y.disabled ? 300 : 500}
-                          className="text-[11px]"
+                          className={`text-[11px] ${y.isSelected ? "text-primary-foreground/75" : ""}`}
                         >
                           {y.subtitle}
                         </Text>
@@ -230,11 +230,11 @@ export default function HomeLayout() {
 
             <Drawer isOpen={monthDrawerOpen} onClose={() => setMonthDrawerOpen(false)} anchor="bottom" size="md">
               <DrawerBackdrop />
-              <DrawerContent className="bg-white rounded-t-3xl pb-6 h-auto">
+              <DrawerContent className="bg-card rounded-t-3xl pb-6 h-auto">
                 <View className="w-full items-center pb-2">
-                  <View className="w-10 h-1 rounded-full bg-zinc-300" />
+                  <View className="w-10 h-1 rounded-full bg-border" />
                 </View>
-                <DrawerHeader className="border-b border-zinc-100 pb-3">
+                <DrawerHeader className="border-b border-border/85 pb-3">
                   <VStack className="flex-1">
                     <Text variant="heading" size="base">
                       Selecionar mês
@@ -243,8 +243,8 @@ export default function HomeLayout() {
                       {yearLabel} • Meses futuros ou sem notas ficam bloqueados
                     </Text>
                   </VStack>
-                  <DrawerCloseButton className="w-8 h-8 rounded-full bg-zinc-100 items-center justify-center p-0">
-                    <X size={16} color="#52525B" />
+                  <DrawerCloseButton className="w-8 h-8 rounded-full bg-secondary items-center justify-center p-0">
+                    <X size={16} color={colors.mutedForeground} />
                   </DrawerCloseButton>
                 </DrawerHeader>
                 <DrawerBody className="mt-3 mb-0">
@@ -258,27 +258,25 @@ export default function HomeLayout() {
                           setMonthDrawerOpen(false)
                         }}
                         className={`w-[31%] h-15 rounded-2xl px-2.5 border items-center justify-center gap-0.5 ${m.isSelected
-                          ? "bg-zinc-900 border-zinc-900"
+                          ? "bg-primary border-primary"
                           : m.disabled
-                            ? "bg-zinc-100/60 border-zinc-100"
-                            : "bg-zinc-50 border-zinc-200 active:bg-zinc-100"
+                            ? "bg-secondary/50 border-border/60 opacity-50"
+                            : "bg-secondary border-border/85 active:opacity-80"
                           }`}
                       >
                         <HStack className="items-center gap-1">
                           <Text
                             variant="primary"
                             size="xs"
-                            color={m.isSelected ? "white" : "zinc"}
-                            shade={m.disabled ? 300 : 900}
+                            className={m.isSelected ? "text-primary-foreground" : m.disabled ? "text-muted-foreground" : "text-foreground"}
                           >
                             {m.label}
                           </Text>
-                          {m.isSelected && <Check size={12} color="#FFFFFF" />}
+                          {m.isSelected && <Check size={12} color={colors.primaryForeground} />}
                         </HStack>
                         <Text
                           variant="muted"
-                          shade={m.isSelected ? 400 : m.disabled ? 300 : 500}
-                          className="text-[10px]"
+                          className={`text-[10px] ${m.isSelected ? "text-primary-foreground/75" : ""}`}
                         >
                           {m.subtitle}
                         </Text>
@@ -291,11 +289,11 @@ export default function HomeLayout() {
 
             <Drawer isOpen={weekDrawerOpen} onClose={() => setWeekDrawerOpen(false)} anchor="bottom" size="md">
               <DrawerBackdrop />
-              <DrawerContent className="bg-white rounded-t-3xl pb-6 h-auto">
+              <DrawerContent className="bg-card rounded-t-3xl pb-6 h-auto">
                 <View className="w-full items-center pb-2">
-                  <View className="w-10 h-1 rounded-full bg-zinc-300" />
+                  <View className="w-10 h-1 rounded-full bg-border" />
                 </View>
-                <DrawerHeader className="border-b border-zinc-100 pb-3">
+                <DrawerHeader className="border-b border-border/85 pb-3">
                   <VStack className="flex-1">
                     <Text variant="heading" size="base">
                       Selecionar semana
@@ -304,8 +302,8 @@ export default function HomeLayout() {
                       {monthLabel} de {yearLabel} • Apenas semanas até hoje
                     </Text>
                   </VStack>
-                  <DrawerCloseButton className="w-8 h-8 rounded-full bg-zinc-100 items-center justify-center p-0">
-                    <X size={16} color="#52525B" />
+                  <DrawerCloseButton className="w-8 h-8 rounded-full bg-secondary items-center justify-center p-0">
+                    <X size={16} color={colors.mutedForeground} />
                   </DrawerCloseButton>
                 </DrawerHeader>
                 <DrawerBody className="mt-3 mb-0">
@@ -319,27 +317,23 @@ export default function HomeLayout() {
                           setWeekDrawerOpen(false)
                         }}
                         className={`flex-row items-center justify-between px-3.5 py-3 rounded-2xl border ${mw.isSelected
-                          ? "bg-zinc-900 border-zinc-900"
+                          ? "bg-primary border-primary"
                           : mw.disabled
-                            ? "bg-zinc-100/60 border-zinc-100"
-                            : "bg-zinc-50 border-zinc-200 active:bg-zinc-100"
+                            ? "bg-secondary/50 border-border/60 opacity-50"
+                            : "bg-secondary border-border/85 active:opacity-80"
                           }`}
                       >
                         <HStack className="items-center gap-3 flex-1">
                           <View
                             className={`w-8 h-8 rounded-xl border items-center justify-center ${mw.isSelected
-                              ? "bg-zinc-800 border-zinc-700"
-                              : mw.disabled
-                                ? "bg-zinc-100 border-zinc-200"
-                                : "bg-white border-zinc-200"
+                              ? "bg-primary-foreground/15 border-primary-foreground/25"
+                              : "bg-card border-border/85"
                               }`}
                           >
                             <Text
                               variant="heading"
                               size="xs"
-                              color={mw.isSelected ? "white" : "zinc"}
-                              shade={mw.disabled ? 300 : 900}
-                              className="text-[11px]"
+                              className={`text-[11px] ${mw.isSelected ? "text-primary-foreground" : mw.disabled ? "text-muted-foreground" : "text-foreground"}`}
                             >
                               {mw.indexLabel}
                             </Text>
@@ -348,15 +342,13 @@ export default function HomeLayout() {
                             <Text
                               variant="primary"
                               size="xs"
-                              color={mw.isSelected ? "white" : "zinc"}
-                              shade={mw.disabled ? 300 : 900}
+                              className={mw.isSelected ? "text-primary-foreground" : mw.disabled ? "text-muted-foreground" : "text-foreground"}
                             >
                               {mw.title}
                             </Text>
                             <Text
                               variant="muted"
-                              shade={mw.isSelected ? 400 : mw.disabled ? 300 : 500}
-                              className="text-[11px]"
+                              className={`text-[11px] ${mw.isSelected ? "text-primary-foreground/75" : ""}`}
                             >
                               {mw.subtitle}
                             </Text>
@@ -364,19 +356,17 @@ export default function HomeLayout() {
                         </HStack>
                         <HStack className="items-center gap-2">
                           {mw.isCurrentWeek && (
-                            <View className={`px-2 py-0.5 rounded-full ${mw.isSelected ? "bg-zinc-800" : "bg-zinc-200"}`}>
+                            <View className={`px-2 py-0.5 rounded-full ${mw.isSelected ? "bg-primary-foreground/15" : "bg-accent"}`}>
                               <Text
                                 variant="primary"
                                 size="xs"
-                                color={mw.isSelected ? "white" : "zinc"}
-                                shade={900}
-                                className="text-[10px]"
+                                className={`text-[10px] ${mw.isSelected ? "text-primary-foreground" : "text-accent-foreground"}`}
                               >
                                 Esta semana
                               </Text>
                             </View>
                           )}
-                          {mw.isSelected && <Check size={16} color="#FFFFFF" />}
+                          {mw.isSelected && <Check size={16} color={colors.primaryForeground} />}
                         </HStack>
                       </Pressable>
                     ))}
@@ -423,7 +413,7 @@ export default function HomeLayout() {
                       }`}
                   >
                     <View className="w-6 h-6 items-center justify-center">
-                      <tab.icon size={20} color={isFocused ? "#18181b" : "#71717a"} />
+                      <tab.icon size={20} color={isFocused ? colors.foreground : colors.mutedForeground} />
                     </View>
                     <Text
                       variant={isFocused ? "primary" : "muted"}

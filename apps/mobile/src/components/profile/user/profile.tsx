@@ -18,8 +18,8 @@ export default function ProfileUser() {
   return (
     <VStack space="sm" className="flex-1 px-2">
       <HStack className="relative w-full justify-end items-center min-h-[40px]">
-        <Avatar className="absolute left-0 -top-14 z-10 w-[84px] h-[84px] bg-zinc-900 border-4 border-white">
-          <AvatarFallbackText className="text-white text-2xl">
+        <Avatar className="absolute left-0 -top-14 z-10 w-[84px] h-[84px] bg-primary border-4 border-card">
+          <AvatarFallbackText className="text-primary-foreground text-2xl">
             {user?.firstName}
           </AvatarFallbackText>
           <AvatarImage source={{ uri: avatarUrl }} />

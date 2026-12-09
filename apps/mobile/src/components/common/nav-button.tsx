@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/components/theme-provider";
 import { Text } from "@/components/ui/text";
 import { usePathname } from "expo-router";
 import { LucideIcon } from "lucide-react-native";
@@ -21,6 +22,7 @@ export default function NavButton({
   badge,
 }: Props) {
   const currentPath = usePathname();
+  const colors = useThemeColors();
   const isActive = path ? currentPath.includes(path) : false;
   const hasBadge = badge !== undefined && badge > 0;
   const isHighlighted = isActive || hasBadge;
@@ -35,7 +37,7 @@ export default function NavButton({
       <View className="w-7 h-6 items-center justify-center relative">
         <Icon
           size={20}
-          color={isHighlighted ? "#16181D" : "#71717A"}
+          color={isHighlighted ? colors.foreground : colors.mutedForeground}
           strokeWidth={isHighlighted ? 2.1 : 1.8}
         />
         {hasBadge && (
@@ -47,21 +49,20 @@ export default function NavButton({
               minWidth: 18,
               height: 18,
               borderRadius: 9,
-              backgroundColor: "#16181D",
+              backgroundColor: colors.primary,
               borderWidth: 1.5,
-              borderColor: "#FFFFFF",
+              borderColor: colors.card,
               alignItems: "center",
               justifyContent: "center",
               paddingHorizontal: 3,
             }}
           >
             <Text
-              color="white"
               weight="bold"
               style={{
                 fontSize: 10,
                 lineHeight: 12,
-                color: "#FFFFFF",
+                color: colors.primaryForeground,
                 includeFontPadding: false,
                 textAlign: "center",
               }}

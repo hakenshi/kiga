@@ -3,6 +3,7 @@ import BehaviorsDrawer from "@/components/composer/drawers/behaviors-drawer";
 import EmotionsDrawer from "@/components/composer/drawers/emotions-drawer";
 import ReactionsDrawer from "@/components/composer/drawers/reactions-drawer";
 import ThoughtsDrawer from "@/components/composer/drawers/thoughts-drawer";
+import { useThemeColors } from "@/components/theme-provider";
 import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
 import { ImageIcon, Lock } from "lucide-react-native";
@@ -33,6 +34,7 @@ function WordCount({ wordCount }: { wordCount: number }) {
 
 export default function ComposerShell({ draftStore, draft, header, children }: Props) {
   const { bottom } = useSafeAreaInsets();
+  const colors = useThemeColors();
   const storedDraft = useStore(draftStore);
   const { note, update, toggleResource, removeResources, addImages } = draft ?? storedDraft;
   const wordCount = useStore(draftStore, state => selectDraftWordCount(draft ?? state));
@@ -48,16 +50,16 @@ export default function ComposerShell({ draftStore, draft, header, children }: P
   };
 
   return (
-    <VStack className="flex-1 bg-white" style={{ paddingBottom: bottom }}>
+    <VStack className="flex-1 bg-background" style={{ paddingBottom: bottom }}>
       {header}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         {children}
 
-        <VStack className="bg-white border-t border-gray-200 pt-2 pb-1">
+        <VStack className="bg-card border-t border-border/85 pt-2 pb-1">
           <HStack className="justify-between px-5 pb-1.5 items-center">
             <WordCount wordCount={wordCount} />
             <HStack className="items-center gap-1">
-              <Lock size={11} color="#9AA0AA" />
+              <Lock size={11} color={colors.mutedForeground} />
               <Text variant="caption" weight="normal">
                 Salvo só neste aparelho
               </Text>

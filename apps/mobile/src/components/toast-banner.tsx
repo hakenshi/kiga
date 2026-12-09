@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/components/theme-provider";
 import { useToastStore } from "@/stores/toast-store";
 import { AlertCircle, Info, X } from "lucide-react-native";
 import { memo } from "react";
@@ -9,6 +10,7 @@ export const ToastBanner = memo(function ToastBanner() {
   const currentToast = useToastStore((s) => s.currentToast);
   const dismiss = useToastStore((s) => s.dismiss);
   const { top } = useSafeAreaInsets();
+  const colors = useThemeColors();
 
   if (!currentToast) return null;
 
@@ -22,7 +24,7 @@ export const ToastBanner = memo(function ToastBanner() {
       className="absolute left-4 right-4 z-50 items-center"
     >
       <View
-        className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3.5 shadow-2xl flex-row items-center justify-between gap-3"
+        className="w-full max-w-md bg-primary border border-border rounded-2xl px-4 py-3.5 shadow-2xl flex-row items-center justify-between gap-3"
         style={{
           elevation: 10,
           shadowColor: "#000",
@@ -31,21 +33,18 @@ export const ToastBanner = memo(function ToastBanner() {
           shadowRadius: 12,
         }}
       >
-        {/* Ícone de status */}
         <View className="shrink-0">
           {isError ? (
-            <AlertCircle size={18} color="#EF4444" />
+            <AlertCircle size={18} color={colors.destructive} />
           ) : (
-            <Info size={18} color="#A1A1AA" />
+            <Info size={18} color={colors.primaryForeground} />
           )}
         </View>
 
-        {/* Mensagem simples e direta */}
-        <Text color="white" size="sm" weight="bold" className="leading-tight flex-1">
+        <Text className="text-primary-foreground leading-tight flex-1" size="sm" weight="bold">
           {currentToast.message}
         </Text>
 
-        {/* Botão de ação (ex: Desfazer) */}
         {isAction && currentToast.onAction && currentToast.actionLabel && (
           <Pressable
             onPress={() => {
@@ -53,21 +52,20 @@ export const ToastBanner = memo(function ToastBanner() {
               dismiss();
             }}
             hitSlop={8}
-            className="px-3 py-1.5 rounded-full bg-white active:bg-zinc-200"
+            className="px-3 py-1.5 rounded-full bg-card active:opacity-80"
           >
-            <Text color="black" size="xs" weight="bold">
+            <Text className="text-foreground" size="xs" weight="bold">
               {currentToast.actionLabel}
             </Text>
           </Pressable>
         )}
 
-        {/* Botão fechar */}
         <Pressable
           onPress={dismiss}
           hitSlop={8}
-          className="w-6 h-6 rounded-full items-center justify-center active:bg-white/10"
+          className="w-6 h-6 rounded-full items-center justify-center active:opacity-70"
         >
-          <X size={14} color="#71717A" />
+          <X size={14} color={colors.primaryForeground} />
         </Pressable>
       </View>
     </View>

@@ -1,4 +1,5 @@
 'use client';
+import { useThemeColors } from '@/components/theme-provider';
 import { createButton } from '@gluestack-ui/core/button/creator';
 import { UIIcon } from '@gluestack-ui/core/icon/creator';
 import {
@@ -29,10 +30,10 @@ const buttonStyle = tva({
       default: 'bg-primary data-[hover=true]:bg-primary/90 data-[active=true]:bg-primary/90',
       secondary: 'border border-border bg-secondary text-secondary-foreground data-[hover=true]:bg-secondary/80 data-[active=true]:bg-secondary/80',
       outline:
-        'border border-border bg-background data-[hover=true]:bg-accent data-[active=true]:bg-accent dark:bg-input/4.5 dark:border-border/90 dark:data-[hover=true]:bg-input/7.5 dark:data-[active=true]:bg-input/7.5',
-      ghost: 'data-[hover=true]:bg-accent data-[active=true]:bg-accent dark:data-[hover=true]:bg-accent/50 dark:data-[active=true]:bg-accent/50',
+        'border border-border bg-background data-[hover=true]:bg-accent data-[active=true]:bg-accent',
+      ghost: 'data-[hover=true]:bg-accent data-[active=true]:bg-accent',
       destructive:
-        'bg-destructive data-[hover=true]:bg-destructive/90 data-[active=true]:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60',
+        'bg-destructive data-[hover=true]:bg-destructive/90 data-[active=true]:bg-destructive/90 focus-visible:ring-destructive/20',
       tertiary: 'bg-muted data-[hover=true]:bg-muted/80 data-[active=true]:bg-muted/80',
       navigation: 'bg-secondary data-[hover=true]:bg-accent data-[active=true]:bg-accent',
       link: 'text-primary underline-offset-4 data-[hover=true]:underline data-[active=true]:underline',
@@ -213,19 +214,39 @@ type IButtonIcon = React.ComponentPropsWithoutRef<typeof UIButton.Icon> &
   VariantProps<typeof buttonIconStyle> & {
     className?: string | undefined;
     as?: React.ElementType;
+    color?: string;
     height?: number;
     width?: number;
   };
 const ButtonIcon = React.forwardRef<
   React.ElementRef<typeof UIButton.Icon>,
   IButtonIcon
->(({ className, size, ...props }, ref) => {
+>(({ className, size, color, ...props }, ref) => {
   const { size: parentSize, variant: parentVariant } = useStyleContext(SCOPE);
+  const colors = useThemeColors();
+
+  const variantIconColors = {
+    default: colors.primaryForeground,
+    secondary: colors.secondaryForeground,
+    outline: colors.foreground,
+    ghost: colors.foreground,
+    destructive: colors.destructiveForeground,
+    tertiary: colors.mutedForeground,
+    navigation: colors.foreground,
+    link: colors.primary,
+  } as const;
+
+  const resolvedColor =
+    color ??
+    variantIconColors[(parentVariant as keyof typeof variantIconColors) ?? 'default'] ??
+    colors.primaryForeground;
+
   if (typeof size === 'number') {
     return (
       <UIButton.Icon
         ref={ref}
         {...props}
+        color={resolvedColor}
         className={buttonIconStyle({ class: className })}
         size={size}
       />
@@ -238,6 +259,7 @@ const ButtonIcon = React.forwardRef<
       <UIButton.Icon
         ref={ref}
         {...props}
+        color={resolvedColor}
         className={buttonIconStyle({ class: className })}
       />
     );
@@ -245,6 +267,7 @@ const ButtonIcon = React.forwardRef<
   return (
     <UIButton.Icon
       {...props}
+      color={resolvedColor}
       className={buttonIconStyle({
         parentVariants: {
           size: parentSize,

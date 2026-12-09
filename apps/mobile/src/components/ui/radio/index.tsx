@@ -1,4 +1,5 @@
 'use client';
+import { useThemeColors } from '@/components/theme-provider';
 import { UIIcon } from '@gluestack-ui/core/icon/creator';
 import { createRadio } from '@gluestack-ui/core/radio/creator';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
@@ -55,7 +56,7 @@ const radioIconStyle = tva({
 });
 
 const radioIndicatorStyle = tva({
-  base: 'relative justify-center items-center aspect-square h-4 w-4 shrink-0 rounded-full border border-border  dark:bg-input/30 shadow-xs web:outline-none web:data-[focus-visible=true]:ring-[3px] web:data-[focus-visible=true]:ring-ring/50 web:data-[focus-visible=true]:border-ring data-[invalid=true]:ring-destructive/20 data-[invalid=true]:border-destructive data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50',
+  base: 'relative justify-center items-center aspect-square h-4 w-4 shrink-0 rounded-full border border-border shadow-xs web:outline-none web:data-[focus-visible=true]:ring-[3px] web:data-[focus-visible=true]:ring-ring/50 web:data-[focus-visible=true]:border-ring data-[invalid=true]:ring-destructive/20 data-[invalid=true]:border-destructive data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50',
   parentVariants: {
     size: {
       sm: 'h-4 w-4',
@@ -154,20 +155,26 @@ const RadioLabel = React.forwardRef<
 
 type IRadioIconProps = React.ComponentProps<typeof UIRadio.Icon> &
   VariantProps<typeof radioIconStyle> & {
+    color?: string;
     height?: number;
     width?: number;
   };
 const RadioIcon = React.forwardRef<
   React.ComponentRef<typeof UIRadio.Icon>,
   IRadioIconProps
->(function RadioIcon({ className, size, ...props }, ref) {
+>(function RadioIcon({ className, size, color, fill, ...props }, ref) {
   const { size: parentSize } = useStyleContext(SCOPE);
+  const colors = useThemeColors();
+  const resolvedColor = color ?? colors.primary;
+  const resolvedFill = fill ?? colors.primary;
 
   if (typeof size === 'number') {
     return (
       <UIRadio.Icon
         ref={ref}
         {...props}
+        color={resolvedColor}
+        fill={resolvedFill}
         className={radioIconStyle({ class: className })}
         size={size}
       />
@@ -180,6 +187,8 @@ const RadioIcon = React.forwardRef<
       <UIRadio.Icon
         ref={ref}
         {...props}
+        color={resolvedColor}
+        fill={resolvedFill}
         className={radioIconStyle({ class: className })}
       />
     );
@@ -188,6 +197,8 @@ const RadioIcon = React.forwardRef<
   return (
     <UIRadio.Icon
       {...props}
+      color={resolvedColor}
+      fill={resolvedFill}
       className={radioIconStyle({
         parentVariants: {
           size: parentSize,
