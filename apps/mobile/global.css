@@ -106,6 +106,10 @@
   --ring: #18181b;
 
   --indicator-primary: #18181b;
+
+  --banner-from: #9f9fa9;
+  --banner-via: #71717b;
+  --banner-to: #52525c;
 }
 
 .dark,

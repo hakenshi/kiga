@@ -1,9 +1,9 @@
 import { db } from "@/lib/db";
-import { themes } from "@/lib/db/schema";
+import { themes, ThemeVariant } from "@/lib/db/schema";
 import { themeBaseInsertSchema, themesUpdateSchema } from "@/lib/db/zod/schemas/theme/index.schema";
 import { DatabaseException } from "@/lib/exceptions/database/index.exception";
 import { ValidationException } from "@/lib/exceptions/validation/index.exception";
-import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, like, or, type SQL } from "drizzle-orm";
 import { AuthRepository } from "./auth-repository";
 import { BaseRepository } from "./base-repository";
 
@@ -11,6 +11,11 @@ export type GroupedTheme = {
   name: string;
   light?: Theme;
   dark?: Theme;
+};
+
+type ThemeSearchOptions = {
+  variant?: ThemeVariant;
+  active?: boolean;
 };
 
 export class ThemeRepository extends BaseRepository {
@@ -38,24 +43,22 @@ export class ThemeRepository extends BaseRepository {
     });
   }
 
-  public static findMany(): GroupedTheme[] {
-    const user = AuthRepository.getSession();
-    const rows = db.query.themes.findMany({
-      where: or(isNull(themes.userId), eq(themes.userId, user.id)),
-      orderBy: [asc(themes.id)],
+  public static findMany() {
+    return this.search("");
+  }
+
+  public static search(query = "", options: ThemeSearchOptions = {}) {
+    const trimmed = query.trim();
+    const conditions: SQL[] = [];
+
+    if (trimmed) conditions.push(like(themes.name, `%${trimmed}%`));
+    if (options.variant) conditions.push(eq(themes.variant, options.variant));
+    if (typeof options.active === "boolean") conditions.push(eq(themes.active, options.active));
+
+    return db.query.themes.findMany({
+      ...(conditions.length > 0 && { where: and(...conditions) }),
+      orderBy: [desc(themes.active), asc(themes.id)],
     }).sync();
-
-    const grouped = new Map<string, GroupedTheme>();
-    for (const row of rows) {
-      let group = grouped.get(row.name);
-      if (!group) {
-        group = { name: row.name };
-        grouped.set(row.name, group);
-      }
-      group[row.variant] = row;
-    }
-
-    return Array.from(grouped.values());
   }
 
   public static findOne(themeId: number) {
@@ -76,18 +79,38 @@ export class ThemeRepository extends BaseRepository {
       throw new ValidationException("Erro de validação");
     }
 
-    const [updated] = db
-      .update(themes)
-      .set({ ...values, userId })
-      .where(and(eq(themes.userId, userId), eq(themes.id, themeId)))
-      .returning()
-      .all();
+    return db.transaction((tx) => {
+      const target = tx.query.themes.findFirst({
+        where: and(
+          eq(themes.id, themeId),
+          or(isNull(themes.userId), eq(themes.userId, userId)),
+        ),
+      }).sync();
 
-    if (!updated) {
-      throw new DatabaseException("O tema não foi encontrado ou não pode ser alterado.");
-    }
+      if (!target) {
+        throw new DatabaseException("O tema não foi encontrado ou não pode ser alterado.");
+      }
 
-    return updated;
+      if (values.active) {
+        tx.update(themes)
+          .set({ active: false })
+          .where(eq(themes.variant, target.variant))
+          .run();
+      }
+
+      const [updated] = tx
+        .update(themes)
+        .set(values)
+        .where(eq(themes.id, target.id))
+        .returning()
+        .all();
+
+      if (!updated) {
+        throw new DatabaseException("O tema não foi encontrado ou não pode ser alterado.");
+      }
+
+      return updated;
+    });
   }
 
   public static delete(themeId: number) {

@@ -21,6 +21,7 @@ import { Newsreader_400Regular } from "@expo-google-fonts/newsreader/400Regular"
 import { useFonts } from "expo-font";
 
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
+import { ThemeProvider, useThemeColors } from "@/components/theme-provider";
 import { ToastBanner } from "@/components/toast-banner";
 import migrations from "../../drizzle/migrations";
 import { bundledFontFamilies, defaultFontName } from "@/lib/data/fonts";
@@ -29,10 +30,26 @@ import { seedDatabase } from "@/lib/db/seed";
 import { DatabaseExceptionFilter } from "@/lib/exceptions/database/filter.exception";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useAuthStore } from "@/stores/auth-store";
+import { useThemeSwitcher } from "@/stores/theme-switcher-store";
 
 SplashScreen.preventAutoHideAsync().catch(() => { });
 
+function ThemedStack() {
+  const colors = useThemeColors();
+
+  return (
+    <Stack
+      screenOptions={{
+        animation: "none",
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    />
+  );
+}
+
 export default function RootLayout() {
+  const themeMode = useThemeSwitcher((s) => s.mode);
 
   const [fontsLoaded, fontError] = useFonts({
     [bundledFontFamilies[defaultFontName]]: PlusJakartaSans_400Regular,
@@ -106,12 +123,14 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
-        <GluestackUIProvider mode="system">
-          <KeyboardProvider>
-            <Stack screenOptions={{ animation: "none", headerShown: false }} />
-            <ToastBanner />
-          </KeyboardProvider>
-        </GluestackUIProvider>
+        <ThemeProvider>
+          <GluestackUIProvider mode={themeMode}>
+            <KeyboardProvider>
+              <ThemedStack />
+              <ToastBanner />
+            </KeyboardProvider>
+          </GluestackUIProvider>
+        </ThemeProvider>
       </QueryClientProvider>
     </GestureHandlerRootView >
   );

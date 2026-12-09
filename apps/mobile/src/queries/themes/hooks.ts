@@ -1,12 +1,10 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import type { GroupedTheme } from "@/repositories/theme-repository";
 import { themeMutations } from "./mutations";
 import { themeQueries } from "./queries";
+import { ThemeVariant } from "@/lib/db/schema";
 
-const emptyThemes: GroupedTheme[] = [];
-
-export function useThemes({ enabled = true }: { enabled?: boolean } = {}) {
-  const { data = emptyThemes } = useQuery(themeQueries.list(enabled));
+export function useThemes(variant: ThemeVariant) {
+  const { data = [] } = useQuery(themeQueries.list(variant));
   return data;
 }
 

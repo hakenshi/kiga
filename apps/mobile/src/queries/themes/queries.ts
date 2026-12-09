@@ -3,16 +3,15 @@ import { readInitialData } from "@/lib/query-client";
 import { AuthRepository } from "@/repositories/auth-repository";
 import { ThemeRepository } from "@/repositories/theme-repository";
 import { themeKeys } from "./keys";
+import { ThemeVariant } from "@/lib/db/schema";
 
 export const themeQueries = {
-  list: (enabled = true) => {
-    const { id: userId } = AuthRepository.getSession();
-    const read = () => ThemeRepository.findMany();
+  list: (variant: ThemeVariant) => {
+    const read = () => ThemeRepository.search("", { variant });
     return queryOptions({
-      queryKey: themeKeys.list(userId),
-      enabled,
+      queryKey: themeKeys.list(variant),
       queryFn: read,
-      initialData: enabled ? () => readInitialData(read) : undefined,
+      initialData: () => readInitialData(read),
     });
   },
   findOne: (themeId: string | number) => {
