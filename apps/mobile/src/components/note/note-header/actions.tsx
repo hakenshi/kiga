@@ -39,13 +39,13 @@ export default function Actions() {
       {open && (
         <Drawer anchor="bottom" isOpen={open} onClose={() => setOpen(false)} size="md">
           <DrawerBackdrop />
-          <DrawerContent>
+          <DrawerContent className="rounded-t-3xl h-auto">
             <DrawerHeader>
               <DrawerCloseButton>
                 <Icon as={CloseIcon} className="stroke-foreground" />
               </DrawerCloseButton>
             </DrawerHeader>
-            <DrawerBody className="gap-1 pb-6">
+            <DrawerBody className="gap-1 pb-2">
               <Pressable
                 onPress={() => {
                   setOpen(false);

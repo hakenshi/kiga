@@ -22,7 +22,7 @@ export default function KeepButton(rest: PressableProps) {
     <Pressable
       hitSlop={8}
       onPress={likeNote}
-      className="flex-row items-center bg-secondary py-2 px-4 rounded-full gap-1.5 active:opacity-60"
+      className="flex-row items-center bg-secondary py-2 px-3 rounded-full gap-1.5 active:opacity-60"
       {...rest}
     >
       <HeartIcon

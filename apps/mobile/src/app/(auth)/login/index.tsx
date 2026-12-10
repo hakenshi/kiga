@@ -19,10 +19,12 @@ import { AtSign, Eye, EyeOff, Lock } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Logo from "@/components/common/logo";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { top, bottom } = useSafeAreaInsets();
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const login = useMutation(authMutations.login());
 
@@ -45,16 +47,26 @@ export default function LoginPage() {
   };
 
   return (
-    <VStack className="flex-1 bg-background px-5 py-20 justify-center">
-
-      <VStack className="items-center">
-        <View className="items-center justify-center py-5">
-          <Logo />
-        </View>
-        <AuthTitle>Bem-vindo de volta!</AuthTitle>
-        <AuthSubtitle>Acesse sua conta para continuar no Kiga</AuthSubtitle>
-      </VStack>
-      <VStack space="lg" className=" flex-1 pt-20">
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingHorizontal: 20,
+        paddingTop: top + 24,
+        paddingBottom: Math.max(bottom, 16) + 16,
+      }}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
+      <VStack className="flex-1 justify-between">
+        <VStack className="items-center">
+          <View className="items-center justify-center py-4">
+            <Logo size="lg" />
+          </View>
+          <AuthTitle>Bem-vindo de volta!</AuthTitle>
+          <AuthSubtitle>Acesse sua conta para continuar no Kiga</AuthSubtitle>
+        </VStack>
+        <VStack space="lg" className="flex-1 pt-8">
         <Controller
           control={control}
           name="username"
@@ -158,6 +170,7 @@ export default function LoginPage() {
           </ButtonGroup>
         </VStack>
       </AuthButtonsContainer>
-    </VStack>
+      </VStack>
+    </ScrollView>
   );
 }

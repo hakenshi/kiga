@@ -23,22 +23,22 @@ export default function ProfileHeader({
         <ProfileUser />
       </ProfileUserShell>
 
-      <HStack space="md" className="items-center justify-evenly py-4">
-        <HStack space="xs">
-          <Text weight="bold">{stats.notesCount}</Text>
-          <Text variant="muted" size="sm">Notas</Text>
+      <HStack className="items-center justify-between flex-wrap gap-x-3 gap-y-1 px-2 py-3">
+        <HStack space="xs" className="items-center">
+          <Text weight="bold" size="xs">{stats.notesCount}</Text>
+          <Text variant="muted" size="xs">Notas</Text>
         </HStack>
-        <HStack space="xs">
-          <Text weight="bold">{stats.threadsCount}</Text>
-          <Text variant="muted" size="sm">Threads</Text>
+        <HStack space="xs" className="items-center">
+          <Text weight="bold" size="xs">{stats.threadsCount}</Text>
+          <Text variant="muted" size="xs">Threads</Text>
         </HStack>
-        <HStack space="xs">
-          <Text weight="bold">{stats.likeCount}</Text>
-          <Text variant="muted" size="sm">Guardados</Text>
+        <HStack space="xs" className="items-center">
+          <Text weight="bold" size="xs">{stats.likeCount}</Text>
+          <Text variant="muted" size="xs">Guardados</Text>
         </HStack>
-        <HStack space="xs">
-          <Text weight="bold">{stats.mediaCount}</Text>
-          <Text variant="muted" size="sm">Mídias</Text>
+        <HStack space="xs" className="items-center">
+          <Text weight="bold" size="xs">{stats.mediaCount}</Text>
+          <Text variant="muted" size="xs">Mídias</Text>
         </HStack>
       </HStack>
 

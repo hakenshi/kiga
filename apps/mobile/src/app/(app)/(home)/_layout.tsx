@@ -23,7 +23,7 @@ const TABS = [
 ] as const;
 
 export default function HomeLayout() {
-  const { bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const colors = useThemeColors();
   const currentPath = usePathname();
   const user = useAuthStore(s => s.user);
@@ -61,7 +61,7 @@ export default function HomeLayout() {
   }, [currentPath, syncFilters, user?.createdAt, user?.id]);
 
   return (
-    <VStack className="flex-1 bg-background">
+    <VStack className="flex-1 bg-background" style={{ paddingTop: top }}>
       <HStack className={`${currentPath !== "/home" ? "hidden" : "flex"} ${hidden && "border-b border-border"} ${hidden ? "p-3" : "px-3 pt-3"} `} space="md">
         <Logo size="sm" />
         {currentPath === "/home" && (
@@ -85,10 +85,11 @@ export default function HomeLayout() {
       {
         !hidden && currentPath === "/home" && (
           <VStack space="md" className="border-b border-border p-3">
-            <ButtonGroup className="w-full items-center justify-evenly">
+            <ButtonGroup className="w-full items-center" space="xs">
               <Button
                 variant="secondary"
                 size="sm"
+                className="flex-1 px-2"
                 onPress={() => {
                   syncFilters(user?.id, user?.createdAt)
                   setYearDrawerOpen(true)
@@ -96,7 +97,7 @@ export default function HomeLayout() {
                 disabled={yearDrawerOpen}
               >
                 <ButtonIcon as={CalendarIcon} />
-                <ButtonText className="font-semibold">
+                <ButtonText numberOfLines={1} className="font-semibold">
                   {yearLabel}
                 </ButtonText>
                 <ButtonIcon as={ChevronDown} />
@@ -104,6 +105,7 @@ export default function HomeLayout() {
               <Button
                 variant="secondary"
                 size="sm"
+                className="flex-1 px-2"
                 onPress={() => {
                   syncFilters(user?.id, user?.createdAt)
                   setMonthDrawerOpen(true)
@@ -111,7 +113,7 @@ export default function HomeLayout() {
                 disabled={monthDrawerOpen}
               >
                 <ButtonIcon as={CalendarIcon} />
-                <ButtonText className="font-semibold">
+                <ButtonText numberOfLines={1} className="font-semibold">
                   {monthLabel}
                 </ButtonText>
                 <ButtonIcon as={ChevronDown} />
@@ -119,6 +121,7 @@ export default function HomeLayout() {
               <Button
                 variant="secondary"
                 size="sm"
+                className="flex-1 px-2"
                 onPress={() => {
                   syncFilters(user?.id, user?.createdAt)
                   setWeekDrawerOpen(true)
@@ -126,13 +129,13 @@ export default function HomeLayout() {
                 disabled={weekDrawerOpen}
               >
                 <ButtonIcon as={CalendarIcon} />
-                <ButtonText className="font-semibold">
+                <ButtonText numberOfLines={1} className="font-semibold">
                   {weekLabel}
                 </ButtonText>
                 <ButtonIcon as={ChevronDown} />
               </Button>
             </ButtonGroup>
-            <ButtonGroup className="justify-center" space="md">
+            <ButtonGroup className="w-full justify-between" space="xs">
               {days.map((day) => (
                 <Button
                   key={day.value}
@@ -140,12 +143,12 @@ export default function HomeLayout() {
                   variant={day.isSelected ? "default" : "secondary"}
                   disabled={day.disabled}
                   onPress={() => updateWeekDaysCurrent(day.date)}
-                  className={`flex-col ${day.disabled ? "opacity-40" : ""}`}
+                  className={`flex-1 px-0 py-1.5 flex-col gap-0.5 ${day.disabled ? "opacity-40" : ""}`}
                 >
-                  <ButtonText>
+                  <ButtonText numberOfLines={1}>
                     {day.dayName}
                   </ButtonText>
-                  <ButtonText>
+                  <ButtonText numberOfLines={1}>
                     {day.dayNumber}
                   </ButtonText>
                 </Button>
@@ -384,8 +387,8 @@ export default function HomeLayout() {
 
           return (
             <HStack
-              className="bg-background border-t border-border py-5 px-4 w-full justify-around"
-              style={{ paddingBottom: bottom }}
+              className="bg-background border-t border-border pt-2.5 px-2 w-full justify-around"
+              style={{ paddingBottom: Math.max(bottom, 12) }}
             >
               {TABS.map((tab) => {
                 const isFocused = currentRouteName === tab.name || currentPath.startsWith(tab.path);
@@ -409,13 +412,16 @@ export default function HomeLayout() {
                   <Pressable
                     key={tab.name}
                     onPress={handlePress}
-                    className={`flex-1 items-center justify-center py-2 px-2 rounded-2xl active:opacity-70 ${isFocused ? "bg-secondary" : ""
+                    className={`flex-1 items-center justify-center py-2 px-1 rounded-2xl active:opacity-70 ${isFocused ? "bg-secondary" : ""
                       }`}
                   >
                     <View className="w-6 h-6 items-center justify-center">
                       <tab.icon size={20} color={isFocused ? colors.foreground : colors.mutedForeground} />
                     </View>
                     <Text
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.85}
                       variant={isFocused ? "primary" : "muted"}
                       size="xs"
                       className="mt-1"

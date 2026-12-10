@@ -57,7 +57,7 @@ export default function NoteList() {
   const search = useNoteSearch(query, dateRange);
   const feed = useNotes({ enabled: !search.isSearching });
   const { notes, loadMore } = search.isSearching ? search : feed;
-  const { top, bottom } = useSafeAreaInsets()
+  const { bottom } = useSafeAreaInsets()
 
   useEffect(() => {
     syncFilters(user.id, user.createdAt);
@@ -70,7 +70,7 @@ export default function NoteList() {
       ListEmptyComponent={<EmptyList isSearching={search.isSearching} />}
       data={notes}
       keyExtractor={(n) => String(n.id)}
-      contentContainerStyle={{ paddingTop: top, paddingBottom: bottom + 88 }}
+      contentContainerStyle={{ paddingBottom: bottom + 88 }}
       showsHorizontalScrollIndicator={false}
       showsVerticalScrollIndicator={false}
       initialNumToRender={20}

@@ -65,7 +65,7 @@ export default function ViewNotePage() {
 
   if (!note) {
     return (
-      <View className="flex-1 notes-center justify-center bg-background">
+      <View className="flex-1 items-center justify-center bg-background">
         <Text>Nota não encontrada</Text>
         <Pressable onPress={() => router.back()}><Text>Voltar</Text></Pressable>
       </View>
@@ -78,12 +78,12 @@ export default function ViewNotePage() {
         style={{ paddingTop: insets.top }}
         className="bg-card border-b border-border/90"
       >
-        <HStack className="px-4 h-14 notes-center justify-between">
-          <HStack className="notes-center gap-3">
+        <HStack className="px-4 h-14 items-center justify-between">
+          <HStack className="items-center gap-3">
             <Pressable
               onPress={() => router.back()}
               hitSlop={8}
-              className="w-9 h-9 rounded-full notes-center justify-center active:bg-secondary"
+              className="w-9 h-9 rounded-full items-center justify-center active:bg-secondary"
             >
               <ArrowLeft size={20} color={colors.foreground} />
             </Pressable>
@@ -191,7 +191,7 @@ export default function ViewNotePage() {
                 size="sm"
               >
                 <DrawerBackdrop />
-                <DrawerContent>
+                <DrawerContent className="rounded-t-3xl h-auto">
                   <DrawerHeader className="justify-between flex-row">
                     <Text>
                       Editando Thread
@@ -227,7 +227,7 @@ export default function ViewNotePage() {
         className="absolute bottom-0 left-0 right-0 bg-card border-t border-border/90 px-4 pt-2.5"
       >
         <Link href={`/home/reply-note/${note.id}`} push asChild>
-          <Pressable className="bg-secondary rounded-full px-4 py-2.5 flex-row notes-center justify-between active:opacity-75">
+          <Pressable className="bg-secondary rounded-full px-4 py-2.5 flex-row items-center justify-between active:opacity-75">
             <Text variant="muted">
               Continuar esta nota...
             </Text>

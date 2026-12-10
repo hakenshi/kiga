@@ -10,7 +10,7 @@ export default function RevisitButton({ onPress, ...rest }: PressableProps) {
     <Pressable
       hitSlop={8}
       onPress={onPress}
-      className="flex-row items-center bg-secondary py-2 px-4 rounded-full gap-1.5 active:opacity-60"
+      className="flex-row items-center bg-secondary py-2 px-3 rounded-full gap-1.5 active:opacity-60"
       {...rest}
     >
       <RefreshCcw size={12} color={colors.secondaryForeground} />

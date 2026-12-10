@@ -2,6 +2,7 @@
 import { createModal as createDrawer, ModalContext } from '@gluestack-ui/core/modal/creator';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import {
@@ -267,8 +268,13 @@ const DrawerBackdrop = React.forwardRef<any, IDrawerBackdropProps>(
 );
 
 const DrawerContent = React.forwardRef<any, IDrawerContentProps>(
-  function DrawerContent({ className, ...props }, ref) {
+  function DrawerContent({ className, style, ...props }, ref) {
     const { size: parentSize, anchor: parentAnchor } = useStyleContext(SCOPE);
+    const { bottom } = useSafeAreaInsets();
+    const bottomInsetStyle =
+      parentAnchor === 'bottom' && parentSize !== 'full'
+        ? { paddingBottom: Math.max(bottom, 16) + 8 }
+        : undefined;
 
     // Calculate positioning classes
     const customClass =
@@ -301,6 +307,7 @@ const DrawerContent = React.forwardRef<any, IDrawerContentProps>(
         entering={enteringAnimation}
         exiting={exitingAnimation}
         {...props}
+        style={[bottomInsetStyle, style]}
         className={drawerContentStyle({
           parentVariants: {
             size: parentSize,

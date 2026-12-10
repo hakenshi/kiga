@@ -6,16 +6,21 @@ import { VStack } from "@/components/ui/vstack";
 import { useAuthStore } from "@/stores/auth-store";
 import { Link, Redirect } from "expo-router";
 import { ArrowRightIcon, UserIcon } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Index() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { top, bottom } = useSafeAreaInsets();
 
   if (isAuthenticated) {
     return <Redirect href="/home" />;
   }
 
   return (
-    <VStack className="flex-1 bg-background justify-center items-center px-5 py-20" >
+    <VStack
+      className="flex-1 bg-background justify-center items-center px-5"
+      style={{ paddingTop: top + 24, paddingBottom: Math.max(bottom, 16) + 16 }}
+    >
       <VStack className="flex-1 justify-center items-center gap-4">
         <Logo size="xl" />
         <Text variant="title" className="text-center">
@@ -37,7 +42,7 @@ export default function Index() {
             </ButtonText>
           </Button>
         </Link>
-        <HStack className="items-center justify-center pt-8 gap-1">
+        <HStack className="items-center justify-center flex-wrap pt-6 gap-1">
           <Text variant="muted" size="sm">
             Já possui uma conta?
           </Text>

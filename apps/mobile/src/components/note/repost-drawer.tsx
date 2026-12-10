@@ -89,7 +89,7 @@ export function RepostDrawer() {
       <RevisitButton onPress={() => setOpen(true)} />
       <Drawer anchor="bottom" isOpen={open} onClose={close} size="sm">
         <DrawerBackdrop />
-        <DrawerContent className="rounded-t-3xl pb-6">
+        <DrawerContent className="rounded-t-3xl h-auto">
           <DrawerHeader className="border-b border-border/85 pb-3">
             <Text variant="heading" size="sm">
               Revisitar nota
