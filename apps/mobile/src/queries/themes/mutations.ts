@@ -15,8 +15,13 @@ export const themeMutations = {
     return mutationOptions({
       mutationFn: async ({ themeId, data }: { themeId: number; data: ThemeUpdate }) =>
         ThemeRepository.update(data, themeId),
-      onSuccess: (_theme, _variables, _result, { client }) =>
-        client.invalidateQueries({ queryKey: themeKeys.root }),
+      onSuccess: (updated, _variables, _result, { client }) => {
+        client.setQueryData(
+          themeKeys.list(updated.variant),
+          ThemeRepository.search("", { variant: updated.variant }),
+        );
+        return client.invalidateQueries({ queryKey: themeKeys.root });
+      },
     });
   },
   remove: () => {

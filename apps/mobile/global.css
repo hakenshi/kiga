@@ -112,7 +112,6 @@
   --banner-to: #52525c;
 }
 
-.dark,
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #09090b;

@@ -3,7 +3,7 @@ import { Text } from "@/components/ui/text";
 import { useThemeSwitcher, type ThemeMode } from "@/stores/theme-switcher-store";
 import { Moon, Smartphone, Sun, type LucideIcon } from "lucide-react-native";
 import { useEffect } from "react";
-import { Appearance, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, {
   Easing,
   Extrapolation,
@@ -22,9 +22,10 @@ const MODE_CONFIG: Record<ThemeMode, { label: string; Icon: LucideIcon }> = {
 };
 
 const TRACK_PADDING = 3;
+const TRACK_BORDER = 1;
 const PILL_HEIGHT = 34;
 const INACTIVE_WIDTH = 36;
-const ACTIVE_WIDTH = 98;
+const ACTIVE_WIDTH = 94;
 const GAP = 2;
 
 const TIMING_CONFIG = {
@@ -64,7 +65,7 @@ function SwitcherOption({
     const distance = Math.abs(activeIndex.get() - index);
     const amount = interpolate(distance, [0, 1], [1, 0], Extrapolation.CLAMP);
     return {
-      maxWidth: interpolate(amount, [0, 1], [0, 62], Extrapolation.CLAMP),
+      maxWidth: interpolate(amount, [0, 1], [0, 60], Extrapolation.CLAMP),
       marginLeft: interpolate(amount, [0, 1], [0, 5], Extrapolation.CLAMP),
       opacity: interpolate(amount, [0.45, 1], [0, 1], Extrapolation.CLAMP),
     };
@@ -73,7 +74,12 @@ function SwitcherOption({
   const iconColor = isActive ? colors.primaryForeground : colors.mutedForeground;
 
   return (
-    <Animated.View style={[{ height: PILL_HEIGHT }, optionStyle]}>
+    <Animated.View
+      style={[
+        { height: PILL_HEIGHT, width: isActive ? ACTIVE_WIDTH : INACTIVE_WIDTH },
+        optionStyle,
+      ]}
+    >
       <Pressable
         hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
         accessibilityRole="button"
@@ -123,9 +129,14 @@ export default function ThemeSwitcher<T extends ThemeMode = ThemeMode>({
       return;
     }
 
-    Appearance.setColorScheme(next === "system" ? "unspecified" : next);
     setStoreMode(next);
   };
+
+  const totalWidth =
+    TRACK_PADDING * 2 +
+    TRACK_BORDER * 2 +
+    ACTIVE_WIDTH +
+    Math.max(0, options.length - 1) * (INACTIVE_WIDTH + GAP);
 
   const currentIndex = Math.max(0, options.indexOf(active));
   const activeIndex = useSharedValue(currentIndex);
@@ -142,6 +153,9 @@ export default function ThemeSwitcher<T extends ThemeMode = ThemeMode>({
     <View
       className="flex-row items-center rounded-full border border-border/85 bg-secondary"
       style={{
+        width: totalWidth,
+        flexShrink: 0,
+        overflow: "hidden",
         padding: TRACK_PADDING,
         gap: GAP,
       }}
