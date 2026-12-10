@@ -2,13 +2,13 @@ import { createContext, PropsWithChildren, useContext } from "react";
 
 
 interface NoteContextValue {
-  note: NoteReply;
+  note: Note | NoteReply;
   preview: boolean;
   onPreviewUpdate: (data: Partial<Note>) => void;
 }
 
 interface NoteContextProps extends PropsWithChildren {
-  note: NoteReply;
+  note: Note | NoteReply;
   preview?: boolean;
   onPreviewUpdate?: (data: Partial<Note>) => void;
 }
