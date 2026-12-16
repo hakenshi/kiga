@@ -99703,6 +99703,1027 @@
           ]
         }
       ]
+    },
+    {
+      "type": "page",
+      "id": "d6wu8",
+      "name": "Minhas listas • Cabeçalhos",
+      "children": [
+        {
+          "type": "frame",
+          "id": "XxGu7",
+          "x": 0,
+          "y": 0,
+          "name": "Minhas listas · Emoções",
+          "width": 390,
+          "fill": "#FFFFFF",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "GT17s",
+              "name": "Cabeçalho",
+              "width": "fill_container",
+              "height": 54,
+              "gap": 12,
+              "padding": [
+                0,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "gSrwd",
+                  "name": "arrow-left",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "arrow-left",
+                  "fill": "#15151B"
+                },
+                {
+                  "type": "text",
+                  "id": "CNdMZ",
+                  "name": "Minhas listas",
+                  "fill": "#15151B",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 18,
+                  "fontWeight": "700",
+                  "content": "Minhas listas"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "tQRsc",
+              "name": "Abas",
+              "width": "fill_container",
+              "height": 46,
+              "stroke": "#E1E1E6",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                10
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Sx3dl",
+                  "name": "Emoções",
+                  "width": "fill_container",
+                  "height": 46,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "u1ZDBP",
+                      "name": "Rótulo",
+                      "height": 46,
+                      "stroke": "#15151B",
+                      "strokeWidth": {
+                        "bottom": 2
+                      },
+                      "padding": [
+                        0,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nCZne",
+                          "name": "Emoções",
+                          "fill": "#15151B",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "Emoções"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "hmZpZ",
+                  "name": "Pensamentos",
+                  "width": "fill_container",
+                  "height": 46,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ZTCEH",
+                      "name": "Rótulo",
+                      "height": 46,
+                      "padding": [
+                        0,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dCmox",
+                          "name": "Pensamentos",
+                          "fill": "#646471",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Pensamentos"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "i3EjY6",
+                  "name": "Reações",
+                  "width": "fill_container",
+                  "height": 46,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "OdZ9J",
+                      "name": "Rótulo",
+                      "height": 46,
+                      "padding": [
+                        0,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "hVq2i",
+                          "name": "Reações",
+                          "fill": "#646471",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Reações"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "UbvtO",
+              "name": "Cadastro",
+              "width": "fill_container",
+              "height": 76,
+              "gap": 10,
+              "padding": [
+                0,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "MVRrF",
+                  "name": "Criar categoria",
+                  "width": "fill_container",
+                  "height": 44,
+                  "stroke": "#E1E1E6",
+                  "strokeWidth": 1,
+                  "cornerRadius": 12,
+                  "gap": 7,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "DJrpg",
+                      "name": "folder-plus",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "folder-plus",
+                      "fill": "#15151B"
+                    },
+                    {
+                      "type": "text",
+                      "id": "wrI12",
+                      "name": "Nova categoria",
+                      "fill": "#15151B",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "content": "Nova categoria"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "A1cGQx",
+                  "name": "Adicionar à lista",
+                  "width": "fill_container",
+                  "height": 44,
+                  "fill": "#15151B",
+                  "cornerRadius": 12,
+                  "gap": 7,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "hth2s",
+                      "name": "plus",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "plus",
+                      "fill": "#FFFFFF"
+                    },
+                    {
+                      "type": "text",
+                      "id": "rkBv1",
+                      "name": "Nova emoção",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Nova emoção"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kyDb0",
+              "name": "Categoria",
+              "width": "fill_container",
+              "height": 40,
+              "fill": "#F6F6F8",
+              "padding": [
+                0,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Y8bysp",
+                  "name": "Alegria",
+                  "fill": "#646471",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "content": "Alegria"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "G1Hdlr",
+              "name": "Entusiasmo",
+              "width": "fill_container",
+              "height": 52,
+              "stroke": "#E1E1E6",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                16
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "m7nrjn",
+                  "name": "Entusiasmo",
+                  "fill": "#15151B",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 15,
+                  "fontWeight": "500",
+                  "content": "Entusiasmo"
+                },
+                {
+                  "type": "icon",
+                  "id": "l87AqB",
+                  "name": "chevron-right",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "chevron-right",
+                  "fill": "#646471"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "OCXYl",
+              "name": "Gratidão",
+              "width": "fill_container",
+              "height": 52,
+              "stroke": "#E1E1E6",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                16
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "FZu3p",
+                  "name": "Gratidão",
+                  "fill": "#15151B",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 15,
+                  "fontWeight": "500",
+                  "content": "Gratidão"
+                },
+                {
+                  "type": "icon",
+                  "id": "Qu0Br",
+                  "name": "chevron-right",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "chevron-right",
+                  "fill": "#646471"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "s8qO0",
+          "x": 430,
+          "y": 0,
+          "name": "Minhas listas · Pensamentos",
+          "width": 390,
+          "fill": "#FFFFFF",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "rX4JF",
+              "name": "Cabeçalho",
+              "width": "fill_container",
+              "height": 54,
+              "gap": 12,
+              "padding": [
+                0,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "S1Oj5c",
+                  "name": "arrow-left",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "arrow-left",
+                  "fill": "#15151B"
+                },
+                {
+                  "type": "text",
+                  "id": "O1o15k",
+                  "name": "Minhas listas",
+                  "fill": "#15151B",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 18,
+                  "fontWeight": "700",
+                  "content": "Minhas listas"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "tFpNR",
+              "name": "Abas",
+              "width": "fill_container",
+              "height": 46,
+              "stroke": "#E1E1E6",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                10
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "t4WcP0",
+                  "name": "Emoções",
+                  "width": "fill_container",
+                  "height": 46,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UCpKa",
+                      "name": "Rótulo",
+                      "height": 46,
+                      "padding": [
+                        0,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MXiQM",
+                          "name": "Emoções",
+                          "fill": "#646471",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Emoções"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OlX6C",
+                  "name": "Pensamentos",
+                  "width": "fill_container",
+                  "height": 46,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "GjXAv",
+                      "name": "Rótulo",
+                      "height": 46,
+                      "stroke": "#15151B",
+                      "strokeWidth": {
+                        "bottom": 2
+                      },
+                      "padding": [
+                        0,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "z3Z6ex",
+                          "name": "Pensamentos",
+                          "fill": "#15151B",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "Pensamentos"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "W1NJah",
+                  "name": "Reações",
+                  "width": "fill_container",
+                  "height": 46,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ENUz4",
+                      "name": "Rótulo",
+                      "height": 46,
+                      "padding": [
+                        0,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v9TulN",
+                          "name": "Reações",
+                          "fill": "#646471",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Reações"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "XEBd5",
+              "name": "Cadastro",
+              "width": "fill_container",
+              "height": 76,
+              "gap": 10,
+              "padding": [
+                0,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "T9NOlc",
+                  "name": "Adicionar à lista",
+                  "width": "fill_container",
+                  "height": 44,
+                  "fill": "#15151B",
+                  "cornerRadius": 12,
+                  "gap": 7,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "aCYmc",
+                      "name": "plus",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "plus",
+                      "fill": "#FFFFFF"
+                    },
+                    {
+                      "type": "text",
+                      "id": "DMvsP",
+                      "name": "Novo pensamento",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Novo pensamento"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "wmDIY",
+              "name": "“Eu consegui.”",
+              "width": "fill_container",
+              "height": 52,
+              "stroke": "#E1E1E6",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                16
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "L7R8Qn",
+                  "name": "“Eu consegui.”",
+                  "fill": "#15151B",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 15,
+                  "fontWeight": "500",
+                  "content": "“Eu consegui.”"
+                },
+                {
+                  "type": "icon",
+                  "id": "QB1CK",
+                  "name": "chevron-right",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "chevron-right",
+                  "fill": "#646471"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "d3aC4",
+              "name": "“Preciso de um tempo.”",
+              "width": "fill_container",
+              "height": 52,
+              "stroke": "#E1E1E6",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                16
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "HwUei",
+                  "name": "“Preciso de um tempo.”",
+                  "fill": "#15151B",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 15,
+                  "fontWeight": "500",
+                  "content": "“Preciso de um tempo.”"
+                },
+                {
+                  "type": "icon",
+                  "id": "P5Phn",
+                  "name": "chevron-right",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "chevron-right",
+                  "fill": "#646471"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ayx3R",
+          "x": 860,
+          "y": 0,
+          "name": "Minhas listas · Reações",
+          "width": 390,
+          "fill": "#FFFFFF",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "KS3Xd",
+              "name": "Cabeçalho",
+              "width": "fill_container",
+              "height": 54,
+              "gap": 12,
+              "padding": [
+                0,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "IQ3cB",
+                  "name": "arrow-left",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "arrow-left",
+                  "fill": "#15151B"
+                },
+                {
+                  "type": "text",
+                  "id": "sR0o9",
+                  "name": "Minhas listas",
+                  "fill": "#15151B",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 18,
+                  "fontWeight": "700",
+                  "content": "Minhas listas"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "PpMzw",
+              "name": "Abas",
+              "width": "fill_container",
+              "height": 46,
+              "stroke": "#E1E1E6",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                10
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "O538A",
+                  "name": "Emoções",
+                  "width": "fill_container",
+                  "height": 46,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "YUY9I",
+                      "name": "Rótulo",
+                      "height": 46,
+                      "padding": [
+                        0,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "M19tsy",
+                          "name": "Emoções",
+                          "fill": "#646471",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Emoções"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "d3wZT",
+                  "name": "Pensamentos",
+                  "width": "fill_container",
+                  "height": 46,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Pgrby",
+                      "name": "Rótulo",
+                      "height": 46,
+                      "padding": [
+                        0,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NqT3V",
+                          "name": "Pensamentos",
+                          "fill": "#646471",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Pensamentos"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "JN5Md",
+                  "name": "Reações",
+                  "width": "fill_container",
+                  "height": 46,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Cq1WQ",
+                      "name": "Rótulo",
+                      "height": 46,
+                      "stroke": "#15151B",
+                      "strokeWidth": {
+                        "bottom": 2
+                      },
+                      "padding": [
+                        0,
+                        6
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Ch46k",
+                          "name": "Reações",
+                          "fill": "#15151B",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 13,
+                          "fontWeight": "700",
+                          "content": "Reações"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "inZrG",
+              "name": "Cadastro",
+              "width": "fill_container",
+              "height": 76,
+              "gap": 10,
+              "padding": [
+                0,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "UH7NC",
+                  "name": "Criar categoria",
+                  "width": "fill_container",
+                  "height": 44,
+                  "stroke": "#E1E1E6",
+                  "strokeWidth": 1,
+                  "cornerRadius": 12,
+                  "gap": 7,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "jghkl",
+                      "name": "folder-plus",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "folder-plus",
+                      "fill": "#15151B"
+                    },
+                    {
+                      "type": "text",
+                      "id": "H3y0j",
+                      "name": "Nova categoria",
+                      "fill": "#15151B",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "content": "Nova categoria"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "O2JxO",
+                  "name": "Adicionar à lista",
+                  "width": "fill_container",
+                  "height": 44,
+                  "fill": "#15151B",
+                  "cornerRadius": 12,
+                  "gap": 7,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "zK2me",
+                      "name": "plus",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "plus",
+                      "fill": "#FFFFFF"
+                    },
+                    {
+                      "type": "text",
+                      "id": "rS9dn",
+                      "name": "Nova reação",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Nova reação"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "P8e31",
+              "name": "Categoria",
+              "width": "fill_container",
+              "height": 40,
+              "fill": "#F6F6F8",
+              "padding": [
+                0,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "UwzHP",
+                  "name": "Sensações físicas",
+                  "fill": "#646471",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 13,
+                  "fontWeight": "600",
+                  "content": "Sensações físicas"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "XTs04",
+              "name": "Coração acelerado",
+              "width": "fill_container",
+              "height": 52,
+              "stroke": "#E1E1E6",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                16
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "NpKTZ",
+                  "name": "Coração acelerado",
+                  "fill": "#15151B",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 15,
+                  "fontWeight": "500",
+                  "content": "Coração acelerado"
+                },
+                {
+                  "type": "icon",
+                  "id": "ZyjfN",
+                  "name": "chevron-right",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "chevron-right",
+                  "fill": "#646471"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "XWnsL",
+              "name": "Mãos frias",
+              "width": "fill_container",
+              "height": 52,
+              "stroke": "#E1E1E6",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                16
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "L2OJp",
+                  "name": "Mãos frias",
+                  "fill": "#15151B",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 15,
+                  "fontWeight": "500",
+                  "content": "Mãos frias"
+                },
+                {
+                  "type": "icon",
+                  "id": "ewFu9",
+                  "name": "chevron-right",
+                  "width": 18,
+                  "height": 18,
+                  "library": "lucide",
+                  "icon": "chevron-right",
+                  "fill": "#646471"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "variables": {
