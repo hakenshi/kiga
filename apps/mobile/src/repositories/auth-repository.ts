@@ -31,7 +31,7 @@ export class AuthRepository extends BaseRepository {
     const session = db.query.sessions.findFirst({
       with: {
         user: {
-          columns: { password: false, pin: false },
+          columns: { password: false },
           with: { profileImages: true },
         },
       },

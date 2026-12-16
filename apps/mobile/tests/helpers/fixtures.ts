@@ -18,7 +18,6 @@ export const userInsert: UserInsertBase = {
   gender: "other",
   pronoun: "other",
   password: "senha-local",
-  pin: "1234",
 };
 
 export function makeNote(overrides: Partial<Note> = {}): Note {

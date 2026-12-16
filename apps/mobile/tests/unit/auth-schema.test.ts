@@ -2,7 +2,6 @@ import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
 import {
   loginSchema,
   registerIdentityStepSchema,
-  registerPinStepSchema,
   registerProfileStepSchema,
   registerSchema,
   registerSecurityStepSchema,
@@ -38,7 +37,6 @@ describe("cadastro por etapas", () => {
   test("aceita uma etapa parcial e transforma a data em Date", () => {
     const result = registerSchema.parse({ firstName: "  Ana  ", birthDate: "29/02/2000" });
     expect(result).toEqual({ firstName: "Ana", birthDate: new Date(2000, 1, 29) });
-    expect(registerSchema.parse({ pin: "1234" })).toEqual({ pin: "1234" });
   });
 
   test.each([
@@ -72,22 +70,6 @@ describe("cadastro por etapas", () => {
       message: "As senhas não coincidem",
     });
     expect(registerSchema.safeParse({ password: "senha1", confirmPassword: "senha1" }).success).toBe(true);
-  });
-
-  test.each([
-    ["", "Informe o PIN de segurança"],
-    ["abcd", "O PIN deve conter apenas números"],
-    ["123", "O PIN deve ter no mínimo 4 dígitos"],
-    ["1234567", "O PIN deve ter no máximo 6 dígitos"],
-  ])("rejeita PIN %j", (pin, message) => {
-    const result = registerSchema.safeParse({ pin });
-    expect(result.success).toBe(false);
-    if (result.success) throw new Error("A validação deveria falhar");
-    expect(result.error.issues[0].message).toBe(message);
-  });
-
-  test.each(["0123", "12345", "123456"])("aceita PIN %s sem perder zeros", (pin) => {
-    expect(registerSchema.parse({ pin }).pin).toBe(pin);
   });
 
   test("rejeita gênero e pronome fora das opções", () => {
@@ -125,12 +107,7 @@ describe("cadastro por etapas", () => {
     if (emptyIdentity.success) throw new Error("A validação deveria falhar");
     expect(emptyIdentity.error.issues[0].message).toBe("Selecione um gênero");
 
-    const emptyPin = registerPinStepSchema.safeParse({});
-    expect(emptyPin.success).toBe(false);
-    if (emptyPin.success) throw new Error("A validação deveria falhar");
-    expect(emptyPin.error.issues[0].message).toBe("Informe o PIN de segurança");
-
-    const incompleteInsert = userInsertBaseSchema.safeParse({ pin: "1234" });
+    const incompleteInsert = userInsertBaseSchema.safeParse({});
     expect(incompleteInsert.success).toBe(false);
     if (incompleteInsert.success) throw new Error("A validação deveria falhar");
     expect(incompleteInsert.error.issues[0].message).toBe("Informe o primeiro nome");
@@ -149,11 +126,10 @@ describe("dados do usuário", () => {
     })).toEqual({ ...userInsert, firstName: "Ana", secondName: "Silva", username: "ana", password: "senha" });
   });
 
-  test("a seleção para sessão exclui senha e PIN", () => {
-    const result = userSelectBaseSchema.parse({ ...user, password: "segredo", pin: "1234" });
+  test("a seleção para sessão exclui senha", () => {
+    const result = userSelectBaseSchema.parse({ ...user, password: "segredo" });
     expect(result).toEqual(user);
     expect(result).not.toHaveProperty("password");
-    expect(result).not.toHaveProperty("pin");
   });
 
   test("atualização parcial não exige os outros campos e aceita data mascarada, mídia e cor de capa", () => {

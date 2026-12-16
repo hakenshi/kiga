@@ -16,12 +16,9 @@ export const authMutations = {
     }),
   register: () =>
     mutationOptions({
-      mutationFn: async (pin: string) => {
+      mutationFn: async () => {
         const { register } = useRegisterStore.getState();
-        const parsed = userInsertBaseSchema.parse({
-          ...register,
-          pin,
-        });
+        const parsed = userInsertBaseSchema.parse(register);
         const password = await Crypto.digestStringAsync(
           Crypto.CryptoDigestAlgorithm.MD5,
           parsed.password,

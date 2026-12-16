@@ -7,7 +7,6 @@ import { createSelectSchema } from "drizzle-zod";
 
 export const userSelectBaseSchema = createSelectSchema(users).omit({
   password: true,
-  pin: true,
   uiFontOverride: true,
   noteFontOverride: true,
 });

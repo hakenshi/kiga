@@ -33,7 +33,6 @@ export const users = sqliteTable("users", {
   secondName: text().notNull(),
   username: text().notNull().unique(),
   password: text().notNull(),
-  pin: text().notNull(),
   birthDate: integer({ mode: "timestamp" }).notNull(),
   gender: text({ enum: genderEnum }),
   pronoun: text({ enum: pronounEnum }),

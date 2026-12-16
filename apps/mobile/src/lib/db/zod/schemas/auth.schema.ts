@@ -96,12 +96,6 @@ export const userInsertBaseSchema = createInsertSchema(users, {
     .string({ error: "Informe a senha" })
     .min(1, "Informe a senha")
     .min(3, "A senha deve ter no mínimo 3 caracteres"),
-  pin: z
-    .string({ error: "Informe o PIN de segurança" })
-    .min(1, "Informe o PIN de segurança")
-    .regex(/^\d+$/, "O PIN deve conter apenas números")
-    .min(4, "O PIN deve ter no mínimo 4 dígitos")
-    .max(6, "O PIN deve ter no máximo 6 dígitos"),
   firstName: z
     .string({ error: "Informe o primeiro nome" })
     .trim()
@@ -186,10 +180,6 @@ export const registerSecurityStepSchema = registerBaseSchema
 export const registerIdentityStepSchema = registerBaseSchema.pick({
   gender: true,
   pronoun: true,
-});
-
-export const registerPinStepSchema = registerBaseSchema.pick({
-  pin: true,
 });
 
 // ─── USUÁRIO COMPLETO COM RELACIONAMENTOS (SESSÃO) ─────────────────────────

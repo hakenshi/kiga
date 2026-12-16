@@ -33,8 +33,8 @@ const user: User = {
 beforeEach(() => {
   resetDatabase();
   testDb.insert(users).values([
-    { ...user, password: "hash", pin: "1234" },
-    { ...user, id: 8, username: "outra_conta", password: "hash", pin: "1234" },
+    { ...user, password: "hash" },
+    { ...user, id: 8, username: "outra_conta", password: "hash" },
   ]).run();
   values.clear();
   useAuthStore.getState().setUser({ user, isAuthenticated: true });

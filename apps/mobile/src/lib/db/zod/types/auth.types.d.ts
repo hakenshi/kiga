@@ -4,7 +4,6 @@ import type {
   profileImageInsertSchema,
   profileImageSelectSchema,
   registerIdentityStepSchema,
-  registerPinStepSchema,
   registerProfileStepSchema,
   registerSchema,
   registerSecurityStepSchema,
@@ -45,10 +44,6 @@ declare global {
   type RegisterIdentityStepSchema = {
     input: z.input<typeof registerIdentityStepSchema>;
     output: z.output<typeof registerIdentityStepSchema>;
-  };
-  type RegisterPinStepSchema = {
-    input: z.input<typeof registerPinStepSchema>;
-    output: z.output<typeof registerPinStepSchema>;
   };
   type ProfileUpdateSchema = {
     input: z.input<typeof userUpdateSchema>;

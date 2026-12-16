@@ -25,7 +25,7 @@ bun run maestro:studio
 
 - `navigation-flow.yaml`: início, cadastro e login offline.
 - `login-validation.yaml`: campos inválidos e credenciais inexistentes.
-- `register-validation.yaml`: cadastro por etapas, confirmação de senha e teclado do PIN.
+- `register-validation.yaml`: cadastro por etapas, confirmação de senha e identidade.
 - `protected-route.yaml`: bloqueio da área privada sem sessão.
 - `thread-flow.yaml`: cria uma nota, salva duas respostas e confere a conversa após reabrir o app.
 

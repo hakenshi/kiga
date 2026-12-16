@@ -56,16 +56,5 @@ appId: com.kiga.mobile
     id: "pronoun-other"
 - tapOn:
     id: "register-identity-continue-button"
-- assertVisible: "PIN"
-- assertVisible: "Crie um PIN de 4 a 6 dígitos para proteger sua conta"
-- tapOn: "^1$"
-- tapOn: "^2$"
-- tapOn: "^3$"
-- tapOn:
-    id: "register-pin-submit-button"
-- assertVisible: "O PIN deve ter no mínimo 4 dígitos"
-- tapOn: "^4$"
-- tapOn:
-    id: "register-pin-submit-button"
 - assertVisible: "Feed"
 - assertVisible: "Filtros"

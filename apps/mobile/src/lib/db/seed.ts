@@ -28,7 +28,6 @@ function seedInitialData() {
       birthDate: new Date("2003-08-18"),
       firstName: "Felipe",
       secondName: "Kafka",
-      pin: "5123",
       password: "e10adc3949ba59abbe56e057f20f883e", // Hash da senha do usuário de exemplo: 123456.
       username: "yoru",
     }).run()

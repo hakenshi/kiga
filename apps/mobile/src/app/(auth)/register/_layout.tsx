@@ -5,12 +5,10 @@ import { Progress, ProgressFilledTrack } from "@/components/ui/progress";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const PATH_PERCENTAGE = {
-  "/register": 25,
-  "/register/security": 50,
-  "/register/identity": 75,
-  "/register/pin": 100,
-
-}
+  "/register": 33,
+  "/register/security": 66,
+  "/register/identity": 100,
+};
 
 export default function RegisterLayout() {
   const pathName = usePathname();

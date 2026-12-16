@@ -43,7 +43,7 @@ describe("AuthRepository com SQLite", () => {
   });
 
   test("valida antes de inserir e propaga o ZodError", () => {
-    expect(() => AuthRepository.register({ ...userInsert, pin: "abc" })).toThrow(z.ZodError);
+    expect(() => AuthRepository.register({ ...userInsert, username: "ab" })).toThrow(z.ZodError);
     expect(testDb.select().from(users).all()).toEqual([]);
   });
 

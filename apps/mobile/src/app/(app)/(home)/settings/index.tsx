@@ -41,11 +41,6 @@ const settingsListItems: {
   ],
   backupSettings: [
     {
-      title: "PIN e biometria",
-      subtitle: "Altere seu pin ou biometria",
-      url: "/settings/security"
-    },
-    {
       url: "/settings/backup",
       title: "Backup",
       subtitle: "Faça backup dos seus dados",

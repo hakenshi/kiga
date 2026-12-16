@@ -72,8 +72,8 @@ test("uma nota aceita relações selecionadas sem exigir as demais", () => {
   expect(noteSelectSchema.parse(withRelations)).toEqual(withRelations);
 });
 
-test("a relação user não inclui senha nem PIN", () => {
-  const session = { id: 1, userId: user.id, user: { ...user, password: "segredo", pin: "1234" } };
+test("a relação user não inclui senha", () => {
+  const session = { id: 1, userId: user.id, user: { ...user, password: "segredo" } };
 
   expect(sessionSelectSchema.parse(session)).toEqual({ ...session, user });
 });

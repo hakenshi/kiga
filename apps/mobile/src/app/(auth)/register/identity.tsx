@@ -1,7 +1,7 @@
-import { AuthButtonBack, AuthButtonNext, AuthButtonsContainer } from "@/components/auth/auth-pages-buttons";
+import { AuthButtonBack, AuthButtonsContainer } from "@/components/auth/auth-pages-buttons";
 import { AuthHeader, AuthSubtitle, AuthTitle } from "@/components/auth/auth-pages-header";
 import AuthPagesShell from "@/components/auth/auth-pages-shell";
-import { Button, ButtonText } from "@/components/ui/button";
+import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import {
   FormControl,
   FormControlError,
@@ -12,8 +12,11 @@ import {
 import { VStack } from "@/components/ui/vstack";
 import { registerIdentityStepSchema } from "@/lib/db/zod/schemas/auth.schema";
 import { firstErrorResolver } from "@/lib/validate";
+import { authMutations } from "@/queries/auth/mutations";
 import { useRegisterStore } from "@/stores/register-store";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
+import { Check } from "lucide-react-native";
 import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
 
@@ -34,6 +37,7 @@ export const PRONOUN_OPTIONS = [
 
 export default function IdentityPage() {
   const router = useRouter();
+  const registerAccount = useMutation(authMutations.register());
 
   const gender = useRegisterStore((s) => s.register.gender);
   const pronoun = useRegisterStore((s) => s.register.pronoun);
@@ -53,7 +57,9 @@ export default function IdentityPage() {
 
   const submit = (data: RegisterIdentityStepSchema["output"]) => {
     updateRegister(data);
-    router.push("/(auth)/register/pin");
+    registerAccount.mutate(undefined, {
+      onSuccess: () => router.replace("/home"),
+    });
   };
 
   const handleBack = () => {
@@ -139,14 +145,15 @@ export default function IdentityPage() {
         <AuthButtonBack onPress={handleBack} variant="half">
           Voltar
         </AuthButtonBack>
-        <AuthButtonNext
-          testId="register-identity-continue-button"
-          disabled={isSubmitting}
+        <Button
+          testID="register-identity-continue-button"
+          className="w-1/2 flex-row items-center justify-center gap-2"
+          disabled={isSubmitting || registerAccount.isPending}
           onPress={handleSubmit(submit)}
-          variant="half"
         >
-          Continuar
-        </AuthButtonNext>
+          <ButtonText>Concluir Cadastro</ButtonText>
+          <ButtonIcon as={Check} size="sm" />
+        </Button>
       </AuthButtonsContainer>
     </AuthPagesShell>
   );

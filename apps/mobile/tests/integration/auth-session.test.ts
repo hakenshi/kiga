@@ -35,7 +35,6 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
     expect(testDb.select().from(sessions).all()).toEqual([{ id: 1, userId: owner.id }]);
     expect(useAuthStore.getState().user).toBe(AuthRepository.getSession());
     expect(AuthRepository.getSession()).not.toHaveProperty("password");
-    expect(AuthRepository.getSession()).not.toHaveProperty("pin");
   });
 
   test("getSession reutiliza o usuário em memória sem consultar o banco", () => {
@@ -232,7 +231,7 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
     const client = createQueryClient();
     useRegisterStore.getState().reset();
 
-    await expect(new MutationObserver(client, authMutations.register()).mutate("1234")).rejects.toThrow();
+    await expect(new MutationObserver(client, authMutations.register()).mutate()).rejects.toThrow();
     expect(testDb.select().from(users).all()).toEqual([]);
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
     expect(useToastStore.getState().currentToast).toMatchObject({
@@ -241,7 +240,7 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
     });
   });
 
-  test("cadastro completo autentica com a senha escolhida sem expor senha nem PIN na sessão", async () => {
+  test("cadastro completo autentica com a senha escolhida sem expor senha na sessão", async () => {
     const client = createQueryClient();
     useRegisterStore.getState().updateRegister({
       firstName: "Ana",
@@ -254,10 +253,9 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
       pronoun: "she_her",
     });
 
-    await new MutationObserver(client, authMutations.register()).mutate("1234");
+    await new MutationObserver(client, authMutations.register()).mutate();
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
     expect(useAuthStore.getState().user).not.toHaveProperty("password");
-    expect(useAuthStore.getState().user).not.toHaveProperty("pin");
     expect(useRegisterStore.getState().register).toEqual({});
 
     useAuthStore.getState().logout();
@@ -267,6 +265,5 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
     });
     expect(logged.username).toBe("ana_nova");
     expect(useAuthStore.getState().user).not.toHaveProperty("password");
-    expect(useAuthStore.getState().user).not.toHaveProperty("pin");
   });
 });
