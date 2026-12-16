@@ -27,5 +27,13 @@ export const noteReplyRowSelectSchema = createSelectSchema(noteReplies);
 export const noteRepostRowSelectSchema = createSelectSchema(noteReposts);
 export const noteThoughtRowSelectSchema = createSelectSchema(noteThoughts);
 export const seedSelectSchema = createSelectSchema(seeds);
-export const fontSelectSchema = createSelectSchema(fonts);
-export const themesSelectSchema = createSelectSchema(themes);
+export const fontRowSelectSchema = createSelectSchema(fonts);
+export const themeRowSelectSchema = createSelectSchema(themes);
+export const themesSelectSchema = themeRowSelectSchema.extend({
+  user: userSelectBaseSchema.nullable().optional(),
+});
+export const fontSelectSchema = fontRowSelectSchema.extend({
+  user: userSelectBaseSchema.nullable().optional(),
+  themeUiFont: themesSelectSchema.array().optional(),
+  themeNoteFont: themesSelectSchema.array().optional(),
+});

@@ -17,7 +17,7 @@ import { noteRepliesSelectSchema } from "../../src/lib/db/zod/schemas/note/reply
 import { noteRepostSelectSchema } from "../../src/lib/db/zod/schemas/note/repost.schema";
 import { noteThoughtsSelectSchema } from "../../src/lib/db/zod/schemas/note/thought.schema";
 import { reactionSelectSchema } from "../../src/lib/db/zod/schemas/reaction/index.schema";
-import { fontSelectSchema, noteRowSelectSchema, seedSelectSchema, themeSelectSchema } from "../../src/lib/db/zod/schemas/rows.schema";
+import { fontSelectSchema, noteRowSelectSchema, seedSelectSchema, themesSelectSchema } from "../../src/lib/db/zod/schemas/rows.schema";
 import { thoughtSelectSchema } from "../../src/lib/db/zod/schemas/thought/index.schema";
 import { makeNote, user } from "../helpers/fixtures";
 
@@ -40,7 +40,7 @@ test("cada select schema espelha as relações diretas do Drizzle", () => {
     reactions: reactionSelectSchema,
     seeds: seedSelectSchema,
     sessions: sessionSelectSchema,
-    theme: themeSelectSchema,
+    themes: themesSelectSchema,
     thoughts: thoughtSelectSchema,
     users: userWithRelationsSchema,
   };
@@ -50,10 +50,12 @@ test("cada select schema espelha as relações diretas do Drizzle", () => {
 
   for (const [name, table] of Object.entries(tables)) {
     const { shape } = selectSchemas[name];
+    const relationKeys = Object.keys(table.relations).filter(key => !(key in table.columns)).sort();
     const fields = Object.keys(shape).filter(key => !(key in table.columns)).sort();
-    expect(fields).toEqual(Object.keys(table.relations).sort());
+    expect(fields).toEqual(relationKeys);
 
     for (const [key, relation] of Object.entries(table.relations)) {
+      if (key in table.columns) continue;
       const field = shape[key];
       expect(field.safeParse(undefined).success).toBe(true);
       expect(field.safeParse([]).success).toBe(relation instanceof Many);

@@ -201,30 +201,31 @@ export const noteBehaviorsRelations = relations(noteBehaviors, ({ one }) => ({
 }));
 export const themesRelations = relations(themes, ({ one }) => ({
   uiFont: one(fonts, {
-    fields: [themes.id],
-    references: [fonts.id]
+    fields: [themes.uiFont],
+    references: [fonts.id],
+    relationName: "uiFont",
   }),
   user: one(users, {
-    fields: [themes.id],
+    fields: [themes.userId],
     references: [users.id],
   }),
   noteFont: one(fonts, {
-    fields: [themes.id],
-    references: [fonts.id]
-  })
+    fields: [themes.noteFont],
+    references: [fonts.id],
+    relationName: "noteFont",
+  }),
 }))
 
 export const fontsRelations = relations(fonts, ({ one, many }) => ({
   user: one(users, {
-    fields: [fonts.id],
+    fields: [fonts.userId],
     references: [users.id],
-  },
-  ),
+  }),
   themeUiFont: many(themes, {
-    relationName: "uiFont"
+    relationName: "uiFont",
   }),
   themeNoteFont: many(themes, {
-    relationName: "noteFont"
-  })
+    relationName: "noteFont",
+  }),
 }))
 
