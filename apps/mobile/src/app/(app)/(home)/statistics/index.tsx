@@ -9,7 +9,7 @@ import { Text } from "@/components/ui/text";
 import { useNoteStatistics } from "@/queries/notes/hooks";
 
 export default function StatisticsPage() {
-  const { period, periods, setPeriod, view } = useNoteStatistics();
+  const { view } = useNoteStatistics();
 
   return (
     <StatisticsShell>
@@ -17,7 +17,7 @@ export default function StatisticsPage() {
         <Text weight="bold" size="lg">
           Estatísticas
         </Text>
-        <PeriodSwitcher options={periods} value={period} onChange={setPeriod} />
+        <PeriodSwitcher />
       </StatisticsHeader>
 
       <ScrollView
