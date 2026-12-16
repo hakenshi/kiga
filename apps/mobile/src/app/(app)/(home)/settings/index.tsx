@@ -46,9 +46,9 @@ const settingsListItems: {
       subtitle: "Faça backup dos seus dados",
     },
     {
-      title: "Dados",
-      subtitle: "Informações sobre os seus dados.",
-      url: "/settings/data"
+      title: "Armazenamento",
+      subtitle: "Dados localmente armazenados pelo kiga",
+      url: "/settings/storage"
     }
   ]
 }
