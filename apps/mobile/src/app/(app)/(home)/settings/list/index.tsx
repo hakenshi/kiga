@@ -1,4 +1,5 @@
 import SettingsShell from "@/components/settings";
+import ItemDrawer, { type ListItem } from "@/components/settings/list/item-drawer";
 import SettingsHeader from "@/components/settings/header";
 import SettingsItem from "@/components/settings/list/item";
 import { useThemeColors } from "@/components/theme-provider";
@@ -18,20 +19,24 @@ import { FlatList, Pressable } from "react-native";
 
 type TabState = "emotion" | "thought" | "reaction";
 
-function ListGroup({ title, items }: { title: string; items: { id: number; name: string }[] }) {
+type ListProps = { onSelect: (item: ListItem) => void };
+
+function ListGroup({ title, items, onSelect }: ListProps & { title: string; items: ListItem[] }) {
   return (
     <VStack className="bg-card">
       <Text weight="semibold" size="sm" variant="secondary" className="bg-secondary px-4 py-2.5">
         {title}
       </Text>
       {items.map((item, index) => (
-        <SettingsItem key={item.id} title={item.name} borderVisible={index !== 0} />
+        <Pressable key={item.id} accessibilityRole="button" onPress={() => onSelect(item)}>
+          <SettingsItem title={item.name} borderVisible={index !== 0} />
+        </Pressable>
       ))}
     </VStack>
   );
 }
 
-function EmotionsFlatList() {
+function EmotionsFlatList({ onSelect }: ListProps) {
   const emotions = useEmotions();
   const { data: uncategorized = [] } = useQuery(emotionQueries.uncategorized());
 
@@ -41,20 +46,20 @@ function EmotionsFlatList() {
       data={emotions}
       keyExtractor={(category) => String(category.id)}
       showsVerticalScrollIndicator={false}
-      ListHeaderComponent={uncategorized.length > 0 ? <ListGroup title="Sem categoria" items={uncategorized} /> : null}
+      ListHeaderComponent={uncategorized.length > 0 ? <ListGroup title="Sem categoria" items={uncategorized} onSelect={onSelect} /> : null}
       ListEmptyComponent={uncategorized.length === 0 ? (
         <Text variant="secondary" className="text-center py-10">
           Sua lista está vazia.
         </Text>
       ) : null}
       renderItem={({ item: category }) => (
-        <ListGroup title={category.name} items={category.emotions} />
+        <ListGroup title={category.name} items={category.emotions} onSelect={onSelect} />
       )}
     />
   );
 }
 
-function ThoughtsFlatList() {
+function ThoughtsFlatList({ onSelect }: ListProps) {
   const thoughts = useThoughts();
 
   return (
@@ -69,13 +74,15 @@ function ThoughtsFlatList() {
         </Text>
       }
       renderItem={({ item, index }) => (
-        <SettingsItem title={`“${item.name}”`} borderVisible={index !== 0} />
+        <Pressable accessibilityRole="button" onPress={() => onSelect(item)}>
+          <SettingsItem title={`“${item.name}”`} borderVisible={index !== 0} />
+        </Pressable>
       )}
     />
   );
 }
 
-function ReactionsFlatList() {
+function ReactionsFlatList({ onSelect }: ListProps) {
   const reactions = useReactions();
   const { data: uncategorized = [] } = useQuery(reactionQueries.uncategorized());
 
@@ -85,14 +92,14 @@ function ReactionsFlatList() {
       data={reactions}
       keyExtractor={(category) => String(category.id)}
       showsVerticalScrollIndicator={false}
-      ListHeaderComponent={uncategorized.length > 0 ? <ListGroup title="Sem categoria" items={uncategorized} /> : null}
+      ListHeaderComponent={uncategorized.length > 0 ? <ListGroup title="Sem categoria" items={uncategorized} onSelect={onSelect} /> : null}
       ListEmptyComponent={uncategorized.length === 0 ? (
         <Text variant="secondary" className="text-center py-10">
           Sua lista está vazia.
         </Text>
       ) : null}
       renderItem={({ item: category }) => (
-        <ListGroup title={category.name} items={category.reactions} />
+        <ListGroup title={category.name} items={category.reactions} onSelect={onSelect} />
       )}
     />
   );
@@ -102,6 +109,7 @@ export default function ListPage() {
   const colors = useThemeColors()
 
   const [tab, setTab] = useState<TabState>("emotion")
+  const [selected, setSelected] = useState<ListItem>()
 
   return (
     <SettingsShell>
@@ -115,7 +123,10 @@ export default function ListPage() {
           Minhas listas
         </Text>
       </SettingsHeader>
-      <Tabs value={tab} variant="underlined" onValueChange={v => setTab(v as TabState)}>
+      <Tabs value={tab} variant="underlined" onValueChange={v => {
+        setSelected(undefined)
+        setTab(v as TabState)
+      }}>
         <TabsList className="bg-card border-b border-border">
           <TabsTrigger value="emotion" className="px-1">
             <TabsTriggerText className="text-[13px]">Emoções</TabsTriggerText>
@@ -129,10 +140,11 @@ export default function ListPage() {
           <TabsIndicator />
         </TabsList>
       </Tabs>
+      <ItemDrawer key={`${tab}-${selected?.id ?? "new"}`} type={tab} selected={selected} onClose={() => setSelected(undefined)} />
 
-      {tab === "emotion" && <EmotionsFlatList />}
-      {tab === "thought" && <ThoughtsFlatList />}
-      {tab === "reaction" && <ReactionsFlatList />}
+      {tab === "emotion" && <EmotionsFlatList onSelect={setSelected} />}
+      {tab === "thought" && <ThoughtsFlatList onSelect={setSelected} />}
+      {tab === "reaction" && <ReactionsFlatList onSelect={setSelected} />}
     </SettingsShell>
   )
 }
