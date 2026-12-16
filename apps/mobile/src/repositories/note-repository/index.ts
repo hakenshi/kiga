@@ -14,7 +14,7 @@ import { noteThoughtsInsertSchema } from "@/lib/db/zod/schemas/note/thought.sche
 import { DatabaseException } from "@/lib/exceptions/database/index.exception";
 import { NotFoundException } from "@/lib/exceptions/not-found/index.exception";
 import { ValidationException } from "@/lib/exceptions/validation/index.exception";
-import { and, asc, desc, eq, exists, gte, isNotNull, isNull, like, lte, notExists, sql } from "drizzle-orm";
+import { and, asc, desc, eq, exists, gte, inArray, isNotNull, isNull, like, lte, notExists, sql } from "drizzle-orm";
 import { eachDayOfInterval, endOfDay, endOfWeek, format, startOfDay, startOfWeek, subDays, subWeeks } from "date-fns";
 import { unionAll } from "drizzle-orm/sqlite-core";
 import type { StatisticsPeriod } from "@/stores/statistics-store";
@@ -63,7 +63,7 @@ export class NoteRepository extends BaseRepository {
   public static findAll({ limit, offset = 0 }: { limit?: number; offset?: number } = {}) {
     const user = AuthRepository.getSession();
     return db.query.notes.findMany({
-      where: and(eq(notes.userId, user.id), isNull(notes.deletedAt), eq(notes.noteType, "note")),
+      where: and(eq(notes.userId, user.id), isNull(notes.deletedAt), inArray(notes.noteType, ["note", "repost"])),
       orderBy: [desc(notes.fixed), desc(notes.id)],
       limit,
       offset,
@@ -106,7 +106,7 @@ export class NoteRepository extends BaseRepository {
       where: and(
         eq(notes.userId, user.id),
         isNull(notes.deletedAt),
-        eq(notes.noteType, "note"),
+        inArray(notes.noteType, ["note", "repost"]),
         text ? like(notes.content, `%${text}%`) : undefined,
         dateRange ? gte(notes.date, dateRange.start) : undefined,
         dateRange ? lte(notes.date, dateRange.end) : undefined,
@@ -122,6 +122,9 @@ export class NoteRepository extends BaseRepository {
     const user = AuthRepository.getSession();
     if (data.noteType === "reply") {
       throw new ValidationException("Use a nota original para adicionar uma resposta.");
+    }
+    if (data.noteType === "repost") {
+      throw new ValidationException("Use a nota original para adicionar um repost.");
     }
     const {
       noteBehaviors: behaviorIds = [], noteEmotions: emotionIds = [],
@@ -141,7 +144,6 @@ export class NoteRepository extends BaseRepository {
       for (const reactionId of reactionIds) this.insert(tx, { noteId: created.id, reactionId }, noteReactionsInsertSchema, noteReactions);
       for (const thoughtsId of thoughtIds) this.insert(tx, { noteId: created.id, thoughtsId }, noteThoughtsInsertSchema, noteThoughts);
 
-      if (created.noteType === "repost") this.insert(tx, { noteId: created.id }, noteRepostInsertSchema, noteReposts);
       const note = this.findOne(created.id);
       if (!note) throw new DatabaseException("Falha ao consultar a nota criada.");
       return note;
@@ -175,6 +177,34 @@ export class NoteRepository extends BaseRepository {
 
       const note = this.findOne(noteId);
       if (!note) throw new DatabaseException("Falha ao consultar a nota respondida.");
+      return note;
+    });
+  }
+
+  public static repost(noteId: number, data: NoteInsert): Note {
+    const user = AuthRepository.getSession();
+    const {
+      noteBehaviors: behaviorIds = [], noteEmotions: emotionIds = [],
+      noteImages: images = [], noteReactions: reactionIds = [],
+      noteThoughts: thoughtIds = [], ...values
+    } = noteInsertSchema.parse({ ...data, noteType: "repost" });
+
+    return db.transaction((tx) => {
+      const original = this.findOne(noteId);
+      if (!original) throw new NotFoundException("Nota original não encontrada.");
+
+      const [repost] = this.insert(tx, { ...values, userId: user.id }, noteRecordInsertSchema, notes);
+      if (!repost) throw new DatabaseException("Falha ao criar o repost.");
+      this.insert(tx, { noteId, repostId: repost.id }, noteRepostInsertSchema, noteReposts);
+
+      for (const behaviorId of behaviorIds) this.insert(tx, { noteId: repost.id, behaviorId }, noteBehaviorInsertSchema, noteBehaviors);
+      for (const emotionId of emotionIds) this.insert(tx, { noteId: repost.id, emotionId }, noteEmotionsInsertSchema, noteEmotions);
+      for (const imageUrl of images) this.insert(tx, { noteId: repost.id, imageUrl }, noteImagesInsertSchema, noteImages);
+      for (const reactionId of reactionIds) this.insert(tx, { noteId: repost.id, reactionId }, noteReactionsInsertSchema, noteReactions);
+      for (const thoughtsId of thoughtIds) this.insert(tx, { noteId: repost.id, thoughtsId }, noteThoughtsInsertSchema, noteThoughts);
+
+      const note = this.findOne(repost.id);
+      if (!note) throw new DatabaseException("Falha ao consultar o repost criado.");
       return note;
     });
   }

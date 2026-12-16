@@ -13,6 +13,7 @@ import { useToastStore } from "@/stores/toast-store";
 import { noteKeys } from "./keys";
 
 const noteIdSchema = z.coerce.number().int().positive("Informe a nota que está sendo respondida.");
+const repostNoteIdSchema = z.coerce.number().int().positive("Informe a nota que está sendo revisitada.");
 
 export const noteMutations = {
   create: () => {
@@ -79,14 +80,15 @@ export const noteMutations = {
       },
     });
   },
-  repostDraft: () => {
+  repostDraft: (noteId: string) => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
       mutationFn: async () => {
+        const id = repostNoteIdSchema.parse(noteId);
         const draft = useRepostNoteCacheStore.getState();
         if (!draft.revalidate()) throw new ValidationException("O rascunho não está mais disponível.");
         const data = noteInsertSchema.parse({ ...draft.note, noteType: "repost" });
-        return NoteRepository.create(data);
+        return NoteRepository.repost(id, data);
       },
       onSuccess: (_note, _data, _result, { client }) => {
         useRepostNoteCacheStore.getState().clear();
@@ -98,8 +100,7 @@ export const noteMutations = {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
       mutationFn: async (note: NoteReply) => {
-        return NoteRepository.create({
-          noteType: "repost",
+        return NoteRepository.repost(note.id, {
           content: note.content,
           behaviorReport: note.behaviorReport,
           moodId: note.moodId,

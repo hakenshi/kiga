@@ -128,7 +128,7 @@ describe("NoteRepository com SQLite", () => {
       .toEqual({ content: "Nota" });
   });
 
-  test("consulta somente as notas da sessão atual", () => {
+  test("consulta somente as notas e reposts da sessão atual", () => {
     const visible = createNote();
     const [foreign] = testDb.insert(notes).values({
       userId: otherId, content: "Privado", noteType: "note",
@@ -136,9 +136,9 @@ describe("NoteRepository com SQLite", () => {
     const deleted = createNote();
     testDb.update(notes).set({ deletedAt: new Date() }).where(eq(notes.id, deleted.id)).run();
     NoteRepository.reply(visible.id, { content: "Resposta" });
-    createNote({ noteType: "repost" });
+    const repost = NoteRepository.repost(visible.id, { content: "Revisitação" });
 
-    expect(NoteRepository.findAll({ limit: 20, offset: 0 }).map(note => note.id)).toEqual([visible.id]);
+    expect(NoteRepository.findAll({ limit: 20, offset: 0 }).map(note => note.id)).toEqual([repost.id, visible.id]);
     expect(NoteRepository.findOne(foreign.id)).toBeUndefined();
     expect(NoteRepository.findOne(deleted.id)).toBeUndefined();
     expect(NoteRepository.findOne(9999)).toBeUndefined();
@@ -225,11 +225,27 @@ describe("NoteRepository com SQLite", () => {
     expect(() => NoteRepository.update(9999, { content: "Editado" })).toThrow(NotFoundException);
   });
 
-  test("repost mantém seu vínculo sem duplicá-lo no retorno da nota", () => {
-    const created = createNote({ noteType: "repost", content: "Minha reflexão" });
-    expect(created.noteType).toBe("repost");
-    expect(testDb.select().from(noteReposts).all()).toMatchObject([{ noteId: created.id }]);
+  test("repost vincula a original ao repost sem duplicá-lo no retorno da nota", () => {
+    const original = createNote({ content: "Original revisitada" });
+    const created = NoteRepository.repost(original.id, { content: "Minha reflexão" });
+
+    expect(created).toMatchObject({ noteType: "repost", content: "Minha reflexão" });
+    expect(testDb.select().from(noteReposts).all()).toMatchObject([{ noteId: original.id, repostId: created.id }]);
+    expect(testDb.query.notes.findFirst({
+      where: eq(notes.id, original.id),
+      with: { reposts: true },
+    }).sync()).toMatchObject({ reposts: [{ noteId: original.id, repostId: created.id }] });
     expect(created).not.toHaveProperty("reposts");
+    expect(() => NoteRepository.repost(9999, { content: "Sem original" })).toThrow(NotFoundException);
+  });
+
+  test("repost aparece no feed, na busca e no perfil", () => {
+    const original = createNote({ content: "Original revisitada" });
+    const created = NoteRepository.repost(original.id, { content: "Minha reflexão" });
+
+    expect(NoteRepository.findAll().map(note => note.id)).toEqual([created.id, original.id]);
+    expect(NoteRepository.search("reflexão").map(note => note.id)).toEqual([created.id]);
+    expect(NoteRepository.profileData().notes.map(note => note.id)).toEqual([created.id, original.id]);
   });
 
   test("reply retorna a nota atualizada, com respostas diretas e sem cópias paralelas", () => {
@@ -247,6 +263,7 @@ describe("NoteRepository com SQLite", () => {
     expect(updated).not.toHaveProperty("note");
     expect(() => NoteRepository.reply(updated.thread[0].reply.id, { content: "Solta" })).toThrow(ValidationException);
     expect(() => NoteRepository.create({ content: "Solta", noteType: "reply" })).toThrow(ValidationException);
+    expect(() => NoteRepository.create({ content: "Solta", noteType: "repost" })).toThrow(ValidationException);
     expect(NoteRepository.findAll()).toHaveLength(1);
     expect(NoteRepository.findOne(root.id)).toEqual(updated);
     expect(noteSelectSchema.parse(updated)).toEqual(updated);

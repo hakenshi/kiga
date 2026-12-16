@@ -204,4 +204,5 @@ export const noteReplies = sqliteTable("note_replies", {
 export const noteReposts = sqliteTable("note_reposts", {
   id: integer().primaryKey({ autoIncrement: true }),
   noteId: integer().notNull().references(() => notes.id, { onDelete: "cascade" }),
+  repostId: integer().notNull().unique().references(() => notes.id, { onDelete: "cascade" }),
 });

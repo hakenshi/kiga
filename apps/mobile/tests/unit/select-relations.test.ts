@@ -68,7 +68,7 @@ test("cada select schema espelha as relações diretas do Drizzle", () => {
 
 test("uma nota aceita relações selecionadas sem exigir as demais", () => {
   const note = noteRowSelectSchema.parse(makeNote());
-  const withRelations = { ...note, user, reposts: [{ id: 1, noteId: note.id }] };
+  const withRelations = { ...note, user, reposts: [{ id: 1, noteId: note.id, repostId: 2 }] };
 
   expect(noteSelectSchema.parse(note)).toEqual(note);
   expect(noteSelectSchema.parse(withRelations)).toEqual(withRelations);

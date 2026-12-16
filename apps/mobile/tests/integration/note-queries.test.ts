@@ -17,7 +17,7 @@ import { useReplyNoteCacheStore } from "../../src/stores/reply-note-cache-store"
 import { useRepostNoteCacheStore } from "../../src/stores/repost-note-cache-store";
 import { useToastStore } from "../../src/stores/toast-store";
 import { resetDatabase, testDb } from "../helpers/database";
-import { behaviors, moods, notes } from "../../src/lib/db/schema";
+import { behaviors, moods, noteReposts, notes } from "../../src/lib/db/schema";
 import { makeNote } from "../helpers/fixtures";
 import { seedUsers } from "../helpers/seed";
 
@@ -323,9 +323,12 @@ describe("mutations e rascunhos dedicados", () => {
   });
 
   test("a página de repost usa sua mutation e seu próprio rascunho", async () => {
+    const original = createNote();
     useRepostNoteCacheStore.getState().update({ content: "Minha reflexão" });
-    const note = await new MutationObserver(client, noteMutations.repostDraft()).mutate();
+    const note = await new MutationObserver(client, noteMutations.repostDraft(String(original.id))).mutate();
     expect(note).toMatchObject({ noteType: "repost", content: "Minha reflexão" });
+    expect(testDb.select().from(noteReposts).all())
+      .toMatchObject([{ noteId: original.id, repostId: note.id }]);
     expect(useRepostNoteCacheStore.getState().expiresAt).toBe(0);
   });
 
@@ -340,6 +343,8 @@ describe("mutations e rascunhos dedicados", () => {
     expect(revisited).toMatchObject({
       noteType: "repost", behaviorReport: original.behaviorReport, noteBehaviors: [{ behavior }],
     });
+    expect(testDb.select().from(noteReposts).all())
+      .toMatchObject([{ noteId: original.id, repostId: revisited.id }]);
     expect(testDb.select().from(behaviors).all()).toHaveLength(1);
   });
 
