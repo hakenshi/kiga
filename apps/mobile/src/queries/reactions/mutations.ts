@@ -5,6 +5,17 @@ import { noteKeys } from "@/queries/notes/keys";
 import { reactionKeys } from "./keys";
 
 export const reactionMutations = {
+  update: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async ({ id, data }: { id: number; data: Pick<ReactionUpdate, "name" | "categoryId"> }) =>
+        ReactionRepository.update(id, data),
+      onSuccess: (_reaction, _data, _result, { client }) => Promise.all([
+        client.invalidateQueries({ queryKey: reactionKeys.all(userId) }),
+        client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
+      ]),
+    });
+  },
   create: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({

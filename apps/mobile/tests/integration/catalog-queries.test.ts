@@ -212,6 +212,38 @@ describe("filtros e mutations dos catálogos", () => {
     expect(observer.getCurrentResult().data).toEqual([created]);
   });
 
+  test("editar pensamento preserva o id e atualiza a lista aberta", async () => {
+    const { id } = ThoughtRepository.create({ name: "Antes" });
+    const list = new QueryObserver(client, thoughtQueries.list());
+    subscriptions.push(list.subscribe(() => {}));
+    await new MutationObserver(client, thoughtMutations.update()).mutate({ id, data: { name: "Depois" } });
+    expect(list.getCurrentResult().data).toMatchObject([{ id, name: "Depois" }]);
+  });
+
+  test("editar emoção move o item de sem categoria para a categoria escolhida", async () => {
+    const category = CategoryRepository.create({ name: "Pessoal", type: "emotion" });
+    const { id } = EmotionRepository.create({ name: "Calma" });
+    const loose = new QueryObserver(client, emotionQueries.uncategorized());
+    const groups = new QueryObserver(client, emotionQueries.list());
+    subscriptions.push(loose.subscribe(() => {}), groups.subscribe(() => {}));
+    await new MutationObserver(client, emotionMutations.update())
+      .mutate({ id, data: { name: "Serenidade", categoryId: category.id } });
+    expect(loose.getCurrentResult().data).toEqual([]);
+    expect(groups.getCurrentResult().data).toMatchObject([{ emotions: [{ id, name: "Serenidade" }] }]);
+  });
+
+  test("editar reação permite remover a categoria", async () => {
+    const category = CategoryRepository.create({ name: "Corpo", type: "reaction" });
+    const { id } = ReactionRepository.create({ name: "Frio", categoryId: category.id });
+    const loose = new QueryObserver(client, reactionQueries.uncategorized());
+    const groups = new QueryObserver(client, reactionQueries.list());
+    subscriptions.push(loose.subscribe(() => {}), groups.subscribe(() => {}));
+    await new MutationObserver(client, reactionMutations.update())
+      .mutate({ id, data: { name: "Arrepio", categoryId: null } });
+    expect(groups.getCurrentResult().data).toMatchObject([{ reactions: [] }]);
+    expect(loose.getCurrentResult().data).toMatchObject([{ id, name: "Arrepio", categoryId: null }]);
+  });
+
   test("pensamento inválido preserva o último resultado válido", async () => {
     const created = ThoughtRepository.create({ name: "Preservar", userId: ownerId });
     const options = thoughtQueries.list();
