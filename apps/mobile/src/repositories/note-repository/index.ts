@@ -16,8 +16,8 @@ import { NotFoundException } from "@/lib/exceptions/not-found/index.exception";
 import { ValidationException } from "@/lib/exceptions/validation/index.exception";
 import { and, asc, desc, eq, exists, gte, isNotNull, isNull, like, lte, notExists, sql } from "drizzle-orm";
 import { unionAll } from "drizzle-orm/sqlite-core";
-import { BaseRepository } from "./base-repository";
-import { AuthRepository } from "./auth-repository";
+import { BaseRepository } from "../base-repository";
+import { AuthRepository } from "../auth-repository";
 
 export class NoteRepository extends BaseRepository {
   private static readonly noteRelations = {
@@ -319,7 +319,3 @@ export class NoteRepository extends BaseRepository {
     };
   }
 }
-
-export type NoteDateRange = { start: Date; end: Date };
-export type ProfileData = ReturnType<typeof NoteRepository.profileData>;
-export type ProfileMediaItem = ProfileData["media"][number];

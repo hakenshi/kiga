@@ -1,5 +1,3 @@
-import type { NoteDateRange } from "@/repositories/note-repository";
-
 export const noteKeys = {
   all: (userId: number) => ["notes", userId] as const,
   findAll: (userId: number) => [...noteKeys.all(userId), "findAll"] as const,

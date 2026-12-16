@@ -5,11 +5,7 @@ import {
 } from "@tanstack/react-query";
 import { readInitialData } from "@/lib/query-client";
 import { AuthRepository } from "@/repositories/auth-repository";
-import {
-  NoteRepository,
-  type NoteDateRange,
-  type ProfileData,
-} from "@/repositories/note-repository";
+import { NoteRepository } from "@/repositories/note-repository";
 import { noteKeys } from "./keys";
 
 const NOTE_PAGE_SIZE = 20;

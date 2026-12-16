@@ -1,7 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { resolveMoodConfig } from "@/lib/mood-utils";
 import { formatNoteDate } from "@/lib/utils";
-import type { NoteDateRange, ProfileData, ProfileMediaItem } from "@/repositories/note-repository";
 import { noteQueries } from "./queries";
 
 const emptyNotes: Note[] = [];

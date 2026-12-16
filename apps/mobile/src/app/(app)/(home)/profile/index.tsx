@@ -26,7 +26,6 @@ import type { ProfileTab } from "@/components/profile/tabs";
 import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
 import { useProfile } from "@/queries/notes/hooks";
-import type { ProfileMediaItem } from "@/repositories/note-repository";
 
 function MansonryItem({ uri }: { uri: string }) {
   const [ratio, setRatio] = useState(1);

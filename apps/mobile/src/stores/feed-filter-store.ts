@@ -1,4 +1,4 @@
-import { NoteRepository, type NoteDateRange } from "@/repositories/note-repository";
+import { NoteRepository } from "@/repositories/note-repository";
 import {
   eachDayOfInterval,
   eachMonthOfInterval,
