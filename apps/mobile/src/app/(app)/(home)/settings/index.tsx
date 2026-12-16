@@ -1,7 +1,7 @@
 import { VStack } from "@/components/ui/vstack";
 import { Text } from "@/components/ui/text";
 import { HStack } from "@/components/ui/hstack";
-import { Href, Link, RelativePathString } from "expo-router";
+import { Href, Link, RelativePathString, useRouter } from "expo-router";
 import { ArrowRightIcon, ChevronRightIcon, LogOutIcon } from "lucide-react-native";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { View } from "react-native";
@@ -10,6 +10,8 @@ import SettingsShell from "@/components/settings";
 import SettingsItem from "@/components/settings/list/item";
 import SettingsContent from "@/components/settings/content";
 import { useThemeColors } from "@/components/theme-provider";
+import { AuthRepository } from "@/repositories/auth-repository";
+import { useAuthStore } from "@/stores/auth-store";
 
 type SettingsListItem = {
   title: string
@@ -54,6 +56,7 @@ const settingsListItems: {
 }
 export default function SettingsPage() {
   const colors = useThemeColors();
+  const router = useRouter()
   return (
     <VStack className="flex-1 bg-background" space="xl">
       <SettingsShell>
@@ -89,7 +92,10 @@ export default function SettingsPage() {
         </SettingsContent>
       </SettingsShell >
       <View className="px-2 justify-center py-6">
-        <Button variant="destructive">
+        <Button onPress={() => {
+          useAuthStore.getState().logout()
+          router.push("/")
+        }} variant="destructive">
           <ButtonText>
             Sair da conta
           </ButtonText>
