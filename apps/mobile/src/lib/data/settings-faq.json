@@ -1,0 +1,308 @@
+{
+  "title": "Dúvidas frequentes",
+  "searchPlaceholder": "Buscar no guia (ex: apagar nota, tema, offline...)",
+  "searchHint": "Toque em qualquer tópico para ler os detalhes.",
+  "emptyTitle": "Nada encontrado por aqui",
+  "emptyMessage": "Tente usar palavras mais simples como “nota”, “humor”, “tema” ou “backup”.",
+  "clearSearchLabel": "Limpar busca",
+  "allCategoriesLabel": "Tudo",
+  "categories": [
+    {
+      "id": "diary",
+      "shortLabel": "Diário",
+      "title": "Escrevendo no diário",
+      "description": "Como criar, editar e enriquecer suas notas no dia a dia.",
+      "items": [
+        {
+          "id": "create-note",
+          "question": "Como criar uma nova nota?",
+          "keywords": ["criar", "escrever", "novo", "registro", "post", "diário", "botão", "mais"],
+          "intro": "Você pode registrar qualquer momento rapidamente sem precisar preencher um formulário longo.",
+          "steps": [
+            {
+              "title": "Toque no botão + no Feed",
+              "description": "Ele fica sempre acessível no canto inferior direito da tela inicial."
+            },
+            {
+              "title": "Escreva livremente",
+              "description": "Digite o que aconteceu ou o que está passando pela sua cabeça. Você também pode anexar fotos da galeria."
+            },
+            {
+              "title": "Adicione humor e contexto se quiser",
+              "description": "Use a barra de humor no topo e os botões inferiores para marcar pensamentos, emoções, reações físicas e comportamentos."
+            },
+            {
+              "title": "Salve a nota",
+              "description": "Toque em Salvar no canto superior direito. A nota aparece imediatamente no Feed."
+            }
+          ],
+          "tip": "Nenhum campo de tag ou humor é obrigatório — você escolhe o nível de detalhe de cada registro."
+        },
+        {
+          "id": "rpd-tags",
+          "question": "O que são pensamentos, emoções, reações e ações?",
+          "keywords": ["tcc", "rpd", "pensamento", "emoção", "reação", "comportamento", "ação", "tags", "selos", "cores"],
+          "intro": "O Kiga se inspira no Registro de Pensamentos Disfuncionais (RPD) da Terapia Cognitivo-Comportamental, mas de forma leve e opcional. Cada cor identifica um tipo de registro nas suas notas:",
+          "visual": "rpd-tags",
+          "tip": "Além de selecionar ações prontas, você pode escrever um relato breve explicando o que fez naquela situação."
+        },
+        {
+          "id": "edit-or-delete-note",
+          "question": "Como editar ou excluir uma nota?",
+          "keywords": ["editar", "alterar", "apagar", "excluir", "deletar", "remover", "desfazer", "post"],
+          "intro": "Você pode ajustar ou remover qualquer nota direto pelo Feed ou pela tela de detalhes.",
+          "steps": [
+            {
+              "title": "Abra o menu da nota",
+              "description": "Toque nos três pontos (⋮) no canto superior direito do card da nota."
+            },
+            {
+              "title": "Escolha Editar ou Excluir",
+              "description": "Em Editar, o texto, humor, imagens e tags carregam prontos para ajuste. Em Excluir, a nota sai do Feed imediatamente."
+            }
+          ],
+          "tip": "Excluiu sem querer? Toque em Desfazer no aviso que aparece na tela logo após a exclusão."
+        },
+        {
+          "id": "drafts-behavior",
+          "question": "Como funcionam os rascunhos automáticos?",
+          "keywords": ["rascunho", "fechar", "perder", "texto", "salvo", "expira", "15 minutos"],
+          "intro": "Enquanto você escreve, o Kiga guarda um rascunho local separado para cada modo (nova nota, edição, resposta e releitura).",
+          "tip": "Se você sair da tela sem salvar, pode voltar e continuar de onde parou. Rascunhos expiram automaticamente após 15 minutos sem edição."
+        },
+        {
+          "id": "custom-catalog",
+          "question": "Posso criar minhas próprias emoções, pensamentos ou ações?",
+          "keywords": ["criar", "personalizar", "lista", "nova emoção", "novo pensamento", "nova reação", "categoria"],
+          "intro": "Sim. Dentro dos seletores do editor de notas, você pode buscar um item e criar novos pensamentos, emoções, reações, comportamentos e categorias com as suas próprias palavras.",
+          "tip": "Tudo o que você cria fica salvo só na sua conta local neste aparelho."
+        }
+      ]
+    },
+    {
+      "id": "organization",
+      "shortLabel": "Threads e filtros",
+      "title": "Threads, releituras e busca",
+      "description": "Como continuar reflexões antigas e encontrar qualquer registro.",
+      "items": [
+        {
+          "id": "reply-thread",
+          "question": "Como continuar uma nota em thread?",
+          "keywords": ["thread", "responder", "continuar", "reflexão", "conversa", "atualizar"],
+          "intro": "Uma thread funciona como uma conversa consigo mesmo ao longo do tempo — ideal para revisitar uma situação horas ou dias depois, com outra perspectiva.",
+          "steps": [
+            {
+              "title": "Toque em Continuar na nota",
+              "description": "O botão fica no rodapé de qualquer nota no Feed ou na tela de detalhes."
+            },
+            {
+              "title": "Escreva sua reflexão",
+              "description": "Você pode registrar um novo humor, novas emoções e novas fotos nessa resposta."
+            },
+            {
+              "title": "Acompanhe a linha do tempo",
+              "description": "Toque na nota para ver todas as respostas em ordem cronológica. O contador em Continuar mostra quantas reflexões existem ali."
+            }
+          ]
+        },
+        {
+          "id": "revisit-note",
+          "question": "Qual a diferença entre Revisitar e Citar nota?",
+          "keywords": ["revisitar", "repost", "repostar", "citar", "releitura"],
+          "intro": "No botão Revisitar do rodapé da nota, você tem duas formas de trazer um registro antigo de volta ao seu Feed:",
+          "steps": [
+            {
+              "title": "Revisitar",
+              "description": "Republica rapidamente o conteúdo daquela nota no Feed para mantê-la por perto."
+            },
+            {
+              "title": "Citar nota",
+              "description": "Abre o editor mostrando a nota original como referência para você escrever uma nova releitura sobre ela."
+            }
+          ]
+        },
+        {
+          "id": "keep-and-pin",
+          "question": "Para que servem Guardar e Fixar?",
+          "keywords": ["guardar", "favoritar", "coração", "fixar", "topo", "pinned", "salvar"],
+          "intro": "São duas formas rápidas de destacar registros importantes:",
+          "steps": [
+            {
+              "title": "Guardar (coração)",
+              "description": "Marca notas que você quer reler com facilidade. Todas elas ficam reunidas na aba Guardados do seu Meu Kiga."
+            },
+            {
+              "title": "Fixar no topo",
+              "description": "Disponível no menu (⋮) da nota, mantém o registro sempre no topo do Feed até você desafixar."
+            }
+          ]
+        },
+        {
+          "id": "search-and-filters",
+          "question": "Como buscar notas por texto ou por data?",
+          "keywords": ["buscar", "pesquisar", "filtrar", "histórico", "semana", "mês", "ano", "calendário", "dia"],
+          "intro": "No topo do Feed, você pode combinar busca textual e filtros de calendário para localizar qualquer dia em segundos.",
+          "steps": [
+            {
+              "title": "Busca por palavra",
+              "description": "Digite qualquer termo na barra “Procure uma nota...” no topo do Feed."
+            },
+            {
+              "title": "Filtro por período",
+              "description": "Toque em Filtros para abrir os seletores de Ano, Mês, Semana e a régua dos 7 dias. Dias ou meses sem notas aparecem desabilitados."
+            },
+            {
+              "title": "Limpar filtros",
+              "description": "Quando houver um período ativo, toque em Ver todos para voltar ao Feed completo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "statistics",
+      "shortLabel": "Estatísticas",
+      "title": "Estatísticas e mapa de humor",
+      "description": "Entenda como os indicadores e o mapa de cores são calculados.",
+      "items": [
+        {
+          "id": "read-heatmap",
+          "question": "Como ler o Mapa de humor?",
+          "keywords": ["heatmap", "mapa", "quadradinhos", "github", "cores", "humor", "15 semanas"],
+          "intro": "O Mapa de humor exibe as últimas 15 semanas (de segunda a domingo). Cada quadrado representa um dia e assume a cor do humor predominante registrado naquela data:",
+          "visual": "mood-scale",
+          "tip": "Se você fizer mais de uma nota no mesmo dia com humores diferentes, o mapa mostra o humor mais frequente daquele dia (em caso de empate, vale o mais recente)."
+        },
+        {
+          "id": "kpis-and-periods",
+          "question": "O que significam Humor predominante, Constância e Padrões?",
+          "keywords": ["estatísticas", "constância", "sequência", "streak", "padrões", "recorrentes", "7d", "30d", "90d", "período"],
+          "intro": "Use o seletor 7d, 30d ou 90d no canto superior direito da aba Estatísticas para mudar a janela de análise:",
+          "steps": [
+            {
+              "title": "Humor predominante",
+              "description": "Mostra o humor mais marcado nas suas notas dentro do período escolhido e a porcentagem correspondente."
+            },
+            {
+              "title": "Constância",
+              "description": "Conta quantos dias seguidos você escreveu no diário, junto com o total de reflexões em threads feitas no período."
+            },
+            {
+              "title": "Padrões recorrentes",
+              "description": "Cruza pensamentos, emoções, reações e comportamentos para destacar os 4 itens que mais apareceram nas suas notas no período."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "shortLabel": "Perfil e temas",
+      "title": "Meu Kiga e aparência",
+      "description": "Personalize seu perfil privado e as cores do aplicativo.",
+      "items": [
+        {
+          "id": "my-kiga-tabs",
+          "question": "O que aparece na aba Meu Kiga?",
+          "keywords": ["perfil", "meu kiga", "abas", "mídia", "guardados", "threads", "capa", "avatar"],
+          "intro": "O Meu Kiga é o seu espaço pessoal no formato de perfil social privado, com acesso rápido a 4 abas: Notas, Threads (suas reflexões), Guardados e Mídia (todas as fotos das suas notas e perfil).",
+          "tip": "Toque em Editar perfil para trocar seu nome, @usuário, pronomes, foto de perfil e capa (imagem ou cor sólida)."
+        },
+        {
+          "id": "themes-and-custom",
+          "question": "Como mudar o tema ou criar um tema próprio?",
+          "keywords": ["tema", "escuro", "claro", "dark", "light", "sistema", "cores", "paleta", "customizar"],
+          "intro": "O Kiga permite escolher temas prontos ou montar sua própria combinação de cores para o modo claro e escuro.",
+          "steps": [
+            {
+              "title": "Abra Configurações > Tema",
+              "description": "No topo, alterne entre Claro, Escuro ou Sistema para acompanhar o aparelho."
+            },
+            {
+              "title": "Escolha um tema pronto",
+              "description": "Toque em qualquer tema da lista para aplicar imediatamente em todo o app."
+            },
+            {
+              "title": "Crie o seu tema",
+              "description": "Toque no botão + para escolher as cores de fundo, superfície, textos e botões com prévia em tempo real."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "shortLabel": "Privacidade",
+      "title": "Privacidade, conta e offline",
+      "description": "Como seus dados vivem no aparelho sem depender de servidores.",
+      "items": [
+        {
+          "id": "offline-first",
+          "question": "Posso usar o Kiga sem internet?",
+          "keywords": ["offline", "internet", "sem rede", "servidor", "nuvem", "privacidade"],
+          "intro": "Sim, 100%. O Kiga foi construído para funcionar completamente offline: você escreve, lê, busca, vê estatísticas e muda temas sem precisar de conexão.",
+          "tip": "O aplicativo não envia seu diário para nenhum servidor externo."
+        },
+        {
+          "id": "why-local-account",
+          "question": "Por que preciso criar uma conta se o app é offline?",
+          "keywords": ["conta", "cadastro", "login", "usuário", "senha", "local"],
+          "intro": "A conta existe apenas neste aparelho para organizar seu perfil, isolar suas notas e proteger o acesso caso outra pessoa use o aplicativo.",
+          "tip": "Sair da conta em Configurações apenas encerra a sessão atual — todas as suas notas continuam salvas no aparelho para quando você entrar novamente."
+        },
+        {
+          "id": "how-data-is-stored",
+          "question": "O que o Kiga guarda e como funciona o armazenamento?",
+          "keywords": ["dados", "sqlite", "banco", "armazenamento", "imagens", "galeria", "fotos", "backup"],
+          "intro": "Seu perfil, listas personalizadas, notas, respostas, temas e rascunhos ficam gravados em um banco SQLite local no aparelho.",
+          "steps": [
+            {
+              "title": "Fotos da galeria",
+              "description": "O banco guarda apenas a referência da imagem escolhida. Excluir uma nota não apaga a foto original da sua galeria."
+            },
+            {
+              "title": "Cópias e backup",
+              "description": "Como não há servidor próprio, vale manter backups periódicos em Configurações > Backup. O Android ou iOS também podem incluir dados do app em backups do sistema, conforme suas configurações."
+            },
+            {
+              "title": "Limpar dados do aparelho",
+              "description": "Se você limpar os dados do aplicativo nas configurações do sistema ou desinstalar o app, o diário e a conta local serão removidos deste aparelho."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "glossary",
+      "shortLabel": "Glossário",
+      "title": "Glossário do Kiga",
+      "description": "Os termos usados no aplicativo em linguagem direta.",
+      "items": [
+        {
+          "id": "glossary-note",
+          "question": "Nota",
+          "keywords": ["nota", "registro", "post", "diário"],
+          "intro": "É o registro principal do seu diário. Pode ser apenas uma frase rápida ou um registro completo com fotos, humor e contexto emocional."
+        },
+        {
+          "id": "glossary-thread",
+          "question": "Thread (Resposta / Reflexão)",
+          "keywords": ["thread", "resposta", "reflexão", "continuar"],
+          "intro": "É uma anotação conectada a uma nota existente. Serve para registrar como você enxerga aquela mesma situação depois que o momento passou."
+        },
+        {
+          "id": "glossary-revisit",
+          "question": "Revisitar",
+          "keywords": ["revisitar", "repost", "citar", "releitura"],
+          "intro": "Ação de trazer uma nota antiga de volta ao Feed — seja republicando diretamente ou escrevendo uma nova reflexão citando o registro original."
+        },
+        {
+          "id": "glossary-keep",
+          "question": "Guardar",
+          "keywords": ["guardar", "favoritar", "coração", "salvos"],
+          "intro": "Marcação particular para separar notas que você quer encontrar rapidamente depois na aba Guardados do Meu Kiga."
+        }
+      ]
+    }
+  ]
+}

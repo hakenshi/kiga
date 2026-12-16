@@ -79,17 +79,13 @@ export default function SettingsPage() {
           <Text className="border-t border-border/85 pt-4" weight="semibold" size="lg">
             Sobre
           </Text>
-          <HStack className="bg-card border-t items-center border-border/85 p-2 justify-between">
-            <VStack>
-              <Text weight="semibold" size="base">
-                Dúvidas Frequentes
-              </Text>
-              <Text size="xs" variant="subtitle">
-                Clique aqui para entender melhor sobre o kiga
-              </Text>
-            </VStack>
-            <ChevronRightIcon color={colors.mutedForeground} size={16} />
-          </HStack>
+          <Link href="/settings/faq">
+            <SettingsItem
+              title="Dúvidas Frequentes"
+              subtitle="Clique aqui para entender melhor sobre o kiga"
+              borderVisible={false}
+            />
+          </Link>
         </SettingsContent>
       </SettingsShell >
       <View className="px-2 justify-center py-6">
