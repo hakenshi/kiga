@@ -75,6 +75,14 @@ export class ReactionRepository extends BaseRepository {
     return results.filter(category => category.reactions.length > 0);
   }
 
+  public static findUncategorized() {
+    const user = AuthRepository.getSession();
+    return db.query.reactions.findMany({
+      where: and(eq(reactions.userId, user.id), isNull(reactions.categoryId), isNull(reactions.deletedAt)),
+      orderBy: [asc(reactions.orderIndex), asc(reactions.id)],
+    }).sync();
+  }
+
   public static async findById(id: number) {
     const user = AuthRepository.getSession();
     return db.query.reactions.findFirst({

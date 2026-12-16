@@ -244,6 +244,21 @@ describe("filtros e mutations dos catálogos", () => {
     expect(uncategorizedObserver.getCurrentResult().data).toEqual([uncategorized]);
   });
 
+  test("criar reações atualiza as listas com e sem categoria", async () => {
+    const category = CategoryRepository.create({ name: "Corpo", type: "reaction" });
+    const groups = new QueryObserver(client, reactionQueries.list());
+    const loose = new QueryObserver(client, reactionQueries.uncategorized());
+    subscriptions.push(groups.subscribe(() => {}), loose.subscribe(() => {}));
+    const create = new MutationObserver(client, reactionMutations.create());
+    const smile = await create.mutate({ name: "Sorriso", categoryId: category.id });
+    const chill = await create.mutate({ name: "  Arrepio  ", categoryId: null });
+
+    expect(groups.getCurrentResult().data?.flatMap(group => group.reactions)).toEqual([smile]);
+    expect(chill.name).toBe("Arrepio");
+    expect(loose.getCurrentResult().data).toEqual([chill]);
+    await expect(create.mutate({ name: " " })).rejects.toThrow();
+  });
+
   test.each(["emotion", "reaction", "behavior"] as const)("exclusão de %s usa a conta e invalida seu catálogo", async (type) => {
     const category = CategoryRepository.create({ name: "Pessoal", type, userId: ownerId });
     if (type === "emotion") {

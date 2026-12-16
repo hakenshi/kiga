@@ -9,5 +9,8 @@ export const reactionSelectSchema = reactionRowSelectSchema.extend({
   category: categoryRowSelectSchema.nullable().optional(),
   noteReactions: noteReactionRowSelectSchema.array().optional(),
 });
-export const reactionInsertSchema = createInsertSchema(reactions);
+export const reactionInsertSchema = createInsertSchema(reactions, {
+  name: (schema) => schema.trim().min(1, "Informe o nome da reação"),
+});
 export const reactionUpdateSchema = reactionInsertSchema.partial();
+export const reactionCreateFormSchema = reactionInsertSchema.pick({ name: true, categoryId: true });

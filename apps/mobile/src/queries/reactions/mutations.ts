@@ -5,6 +5,14 @@ import { noteKeys } from "@/queries/notes/keys";
 import { reactionKeys } from "./keys";
 
 export const reactionMutations = {
+  create: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async (data: ReactionInsert) => ReactionRepository.create(data),
+      onSuccess: (_reaction, _data, _result, { client }) =>
+        client.invalidateQueries({ queryKey: reactionKeys.all(userId) }),
+    });
+  },
   remove: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
