@@ -1,7 +1,7 @@
 import db from "@/lib/db";
 import {
-  noteBehaviors, noteEmotions, noteImages, noteReactions, noteReplies,
-  noteReposts, notes, noteThoughts, profileImages, users,
+  behaviors, emotions, moods, noteBehaviors, noteEmotions, noteImages, noteReactions, noteReplies,
+  noteReposts, notes, noteThoughts, profileImages, reactions, thoughts, users,
 } from "@/lib/db/schema";
 import { noteBehaviorInsertSchema } from "@/lib/db/zod/schemas/note/behavior.schema";
 import { noteEmotionsInsertSchema } from "@/lib/db/zod/schemas/note/emotion.schema";
@@ -15,11 +15,25 @@ import { DatabaseException } from "@/lib/exceptions/database/index.exception";
 import { NotFoundException } from "@/lib/exceptions/not-found/index.exception";
 import { ValidationException } from "@/lib/exceptions/validation/index.exception";
 import { and, asc, desc, eq, exists, gte, isNotNull, isNull, like, lte, notExists, sql } from "drizzle-orm";
+import { eachDayOfInterval, endOfDay, endOfWeek, format, startOfDay, startOfWeek, subDays, subWeeks } from "date-fns";
 import { unionAll } from "drizzle-orm/sqlite-core";
+import type { StatisticsPeriod } from "@/stores/statistics-store";
 import { BaseRepository } from "../base-repository";
 import { AuthRepository } from "../auth-repository";
 
 export class NoteRepository extends BaseRepository {
+  private static toDayKey(date: Date) {
+    return format(date, "yyyy-MM-dd");
+  }
+  private static readonly PERIOD_DAYS: Record<StatisticsPeriod, number> = {
+    "7d": 7,
+    "30d": 30,
+    "90d": 90,
+  };
+
+  private static readonly HEATMAP_WEEKS = 15;
+
+
   private static readonly noteRelations = {
     noteBehaviors: { columns: {}, with: { behavior: true } },
     noteEmotions: { columns: {}, with: { emotion: true } },
@@ -316,6 +330,216 @@ export class NoteRepository extends BaseRepository {
       threads: userThreads,
       liked: userLiked,
       media,
+    };
+  }
+
+  public static statistics(period: StatisticsPeriod, now = new Date()): NoteStatistics {
+    const user = AuthRepository.getSession();
+    const periodStart = startOfDay(subDays(now, this.PERIOD_DAYS[period] - 1));
+    const periodEnd = endOfDay(now);
+
+    const currentWeekStart = startOfWeek(now, { weekStartsOn: 1 });
+    const heatmapStart = startOfDay(subWeeks(currentWeekStart, this.HEATMAP_WEEKS - 1));
+    const heatmapEnd = endOfDay(endOfWeek(now, { weekStartsOn: 1 }));
+
+    const baseNoteCondition = and(
+      eq(notes.userId, user.id),
+      isNull(notes.deletedAt),
+      eq(notes.noteType, "note"),
+    );
+
+    const periodNoteCondition = and(
+      baseNoteCondition,
+      gte(notes.date, periodStart),
+      lte(notes.date, periodEnd),
+    );
+
+    const countExpr = sql<number>`count(*)`.as("count");
+    const dayKeySql = sql<string>`date(${notes.date}, 'unixepoch', 'localtime')`;
+
+    const totalNotes = Number(
+      db.select({ count: countExpr }).from(notes).where(periodNoteCondition).get()?.count ?? 0,
+    );
+
+    const threadsCount = Number(
+      db
+        .select({ count: countExpr })
+        .from(notes)
+        .where(and(
+          eq(notes.userId, user.id),
+          eq(notes.noteType, "reply"),
+          isNull(notes.deletedAt),
+          gte(notes.date, periodStart),
+          lte(notes.date, periodEnd),
+        ))
+        .get()?.count ?? 0,
+    );
+
+    const topMood = db
+      .select({
+        moodId: moods.id,
+        name: moods.name,
+        count: countExpr,
+      })
+      .from(notes)
+      .innerJoin(moods, eq(notes.moodId, moods.id))
+      .where(periodNoteCondition)
+      .groupBy(moods.id)
+      .orderBy(desc(sql`count(*)`), desc(sql`max(${notes.date})`))
+      .limit(1)
+      .get();
+
+    const activeDayKeys = new Set(
+      db
+        .selectDistinct({ dayKey: dayKeySql.as("dayKey") })
+        .from(notes)
+        .where(and(baseNoteCondition, lte(notes.date, periodEnd)))
+        .all()
+        .map((row) => row.dayKey),
+    );
+
+    const today = startOfDay(now);
+    const yesterday = subDays(today, 1);
+    let cursor: Date | null = null;
+    if (activeDayKeys.has(this.toDayKey(today))) {
+      cursor = today;
+    } else if (activeDayKeys.has(this.toDayKey(yesterday))) {
+      cursor = yesterday;
+    }
+
+    let streakDays = 0;
+    while (cursor && activeDayKeys.has(this.toDayKey(cursor))) {
+      streakDays++;
+      cursor = subDays(cursor, 1);
+    }
+
+    const heatmapMoodRows = db
+      .select({
+        dayKey: dayKeySql.as("dayKey"),
+        moodId: moods.id,
+        moodName: moods.name,
+        count: countExpr,
+      })
+      .from(notes)
+      .innerJoin(moods, eq(notes.moodId, moods.id))
+      .where(and(
+        baseNoteCondition,
+        gte(notes.date, heatmapStart),
+        lte(notes.date, heatmapEnd),
+      ))
+      .groupBy(dayKeySql, moods.id)
+      .orderBy(desc(sql`count(*)`), desc(sql`max(${notes.date})`))
+      .all();
+
+    const heatmapByDay = new Map<string, { moodId: number; moodName: string }>();
+    for (const row of heatmapMoodRows) {
+      if (!heatmapByDay.has(row.dayKey)) {
+        heatmapByDay.set(row.dayKey, { moodId: row.moodId, moodName: row.moodName });
+      }
+    }
+
+    const heatmapDays: HeatmapDayStat[] = eachDayOfInterval({ start: heatmapStart, end: heatmapEnd }).map((date) => {
+      const winner = heatmapByDay.get(this.toDayKey(date));
+      return {
+        date,
+        moodId: winner ? winner.moodId : null,
+        moodName: winner ? winner.moodName : null,
+      };
+    });
+
+    const topThoughts = db
+      .select({ id: thoughts.id, label: thoughts.name, count: countExpr })
+      .from(noteThoughts)
+      .innerJoin(notes, eq(noteThoughts.noteId, notes.id))
+      .innerJoin(thoughts, eq(noteThoughts.thoughtsId, thoughts.id))
+      .where(periodNoteCondition)
+      .groupBy(thoughts.id)
+      .all()
+      .map((row): RecurringPatternStat => ({
+        key: `thought-${row.id}`,
+        kind: "thought",
+        label: row.label,
+        icon: null,
+        count: Number(row.count),
+        percentage: totalNotes > 0 ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100)) : 0,
+      }));
+
+    const topEmotions = db
+      .select({ id: emotions.id, label: emotions.name, count: countExpr })
+      .from(noteEmotions)
+      .innerJoin(notes, eq(noteEmotions.noteId, notes.id))
+      .innerJoin(emotions, eq(noteEmotions.emotionId, emotions.id))
+      .where(periodNoteCondition)
+      .groupBy(emotions.id)
+      .all()
+      .map((row): RecurringPatternStat => ({
+        key: `emotion-${row.id}`,
+        kind: "emotion",
+        label: row.label,
+        icon: null,
+        count: Number(row.count),
+        percentage: totalNotes > 0 ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100)) : 0,
+      }));
+
+    const topReactions = db
+      .select({ id: reactions.id, label: reactions.name, count: countExpr })
+      .from(noteReactions)
+      .innerJoin(notes, eq(noteReactions.noteId, notes.id))
+      .innerJoin(reactions, eq(noteReactions.reactionId, reactions.id))
+      .where(periodNoteCondition)
+      .groupBy(reactions.id)
+      .all()
+      .map((row): RecurringPatternStat => ({
+        key: `reaction-${row.id}`,
+        kind: "reaction",
+        label: row.label,
+        icon: null,
+        count: Number(row.count),
+        percentage: totalNotes > 0 ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100)) : 0,
+      }));
+
+    const topBehaviors = db
+      .select({ id: behaviors.id, label: behaviors.content, icon: behaviors.icon, count: countExpr })
+      .from(noteBehaviors)
+      .innerJoin(notes, eq(noteBehaviors.noteId, notes.id))
+      .innerJoin(behaviors, eq(noteBehaviors.behaviorId, behaviors.id))
+      .where(and(periodNoteCondition, isNotNull(behaviors.content)))
+      .groupBy(behaviors.id)
+      .all()
+      .map((row): RecurringPatternStat => ({
+        key: `behavior-${row.id}`,
+        kind: "behavior",
+        label: row.label ?? "",
+        icon: row.icon,
+        count: Number(row.count),
+        percentage: totalNotes > 0 ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100)) : 0,
+      }));
+
+    const patterns = [...topThoughts, ...topEmotions, ...topReactions, ...topBehaviors]
+      .filter((item) => item.label.trim().length > 0)
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "pt-BR"))
+      .slice(0, 4);
+
+    return {
+      period,
+      totalNotes,
+      threadsCount,
+      streakDays,
+      predominantMood: topMood
+        ? {
+          moodId: topMood.moodId,
+          name: topMood.name,
+          count: Number(topMood.count),
+          totalNotes,
+          percentage: totalNotes > 0 ? Math.round((Number(topMood.count) / totalNotes) * 100) : 0,
+        }
+        : null,
+      heatmap: {
+        weeksCount: this.HEATMAP_WEEKS,
+        activeDays: heatmapByDay.size,
+        days: heatmapDays,
+      },
+      patterns,
     };
   }
 }

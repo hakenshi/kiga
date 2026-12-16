@@ -1,6 +1,10 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { useResolvedThemeVariant, useThemeColors } from "@/components/theme-provider";
 import { resolveMoodConfig } from "@/lib/mood-utils";
+import { buildStatisticsViewModel } from "@/lib/statistics-utils";
 import { formatNoteDate } from "@/lib/utils";
+import { useStatisticsStore } from "@/stores/statistics-store";
 import { noteQueries } from "./queries";
 
 const emptyNotes: Note[] = [];
@@ -49,6 +53,46 @@ export function useNotes({ enabled = true }: { enabled?: boolean } = {}) {
 export function useNoteStats() {
   const { data = emptyStats } = useQuery(noteQueries.stats());
   return data;
+}
+
+export function useNoteStatistics() {
+  const period = useStatisticsStore((s) => s.period);
+  const periods = useStatisticsStore((s) => s.periods);
+  const setPeriod = useStatisticsStore((s) => s.setPeriod);
+  const variant = useResolvedThemeVariant();
+  const colors = useThemeColors();
+
+  const { data } = useQuery(noteQueries.statistics(period));
+
+  const fallback: NoteStatistics = useMemo(
+    () => ({
+      period,
+      totalNotes: 0,
+      threadsCount: 0,
+      streakDays: 0,
+      predominantMood: null,
+      heatmap: { weeksCount: 15, activeDays: 0, days: [] },
+      patterns: [],
+    }),
+    [period],
+  );
+
+  const view = useMemo(
+    () =>
+      buildStatisticsViewModel(data ?? fallback, variant, {
+        emptyFill: colors.secondary,
+        emptyBorder: colors.border,
+        mutedColor: colors.mutedForeground,
+      }),
+    [colors.border, colors.mutedForeground, colors.secondary, data, fallback, variant],
+  );
+
+  return {
+    period,
+    periods,
+    setPeriod,
+    view,
+  };
 }
 
 export function useNoteSearch(query: string, dateRange?: NoteDateRange) {

@@ -6,6 +6,7 @@ import {
 import { readInitialData } from "@/lib/query-client";
 import { AuthRepository } from "@/repositories/auth-repository";
 import { NoteRepository } from "@/repositories/note-repository";
+import type { StatisticsPeriod } from "@/stores/statistics-store";
 import { noteKeys } from "./keys";
 
 const NOTE_PAGE_SIZE = 20;
@@ -39,6 +40,15 @@ export const noteQueries = {
     const read = () => NoteRepository.stats();
     return queryOptions({
       queryKey: noteKeys.stats(userId),
+      queryFn: read,
+      initialData: () => readInitialData(read),
+    });
+  },
+  statistics: (period: StatisticsPeriod) => {
+    const { id: userId } = AuthRepository.getSession();
+    const read = () => NoteRepository.statistics(period);
+    return queryOptions({
+      queryKey: noteKeys.statistics(userId, period),
       queryFn: read,
       initialData: () => readInitialData(read),
     });
