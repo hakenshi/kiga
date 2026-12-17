@@ -1,16 +1,13 @@
 import { VStack } from "@/components/ui/vstack";
 import { Text } from "@/components/ui/text";
-import { HStack } from "@/components/ui/hstack";
-import { Href, Link, RelativePathString, useRouter } from "expo-router";
-import { ArrowRightIcon, ChevronRightIcon, LogOutIcon } from "lucide-react-native";
+import { Href, Link, useRouter } from "expo-router";
+import { LogOutIcon } from "lucide-react-native";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { View } from "react-native";
 import SettingsHeader from "@/components/settings/header";
 import SettingsShell from "@/components/settings";
 import SettingsItem from "@/components/settings/list/item";
 import SettingsContent from "@/components/settings/content";
-import { useThemeColors } from "@/components/theme-provider";
-import { AuthRepository } from "@/repositories/auth-repository";
 import { useAuthStore } from "@/stores/auth-store";
 
 type SettingsListItem = {
@@ -21,7 +18,7 @@ type SettingsListItem = {
 
 const settingsListItems: {
   writingSettings: SettingsListItem[],
-  backupSettings: SettingsListItem[]
+  // backupSettings: SettingsListItem[]
 } = {
   writingSettings: [
     {
@@ -31,16 +28,17 @@ const settingsListItems: {
     },
     {
       title: "Minhas Listas",
-      subtitle: "Edite suas emoções, humores, pensamentos e reações",
+      subtitle: "Edite suas emoções, pensamentos e reações",
       url: "/settings/list"
     },
+    /* TODO: reativar quando a tela de pessoas e assuntos estiver pronta.
     {
       title: "Pessoas e Assuntos",
       subtitle: "Organize quem e o que aparece nas suas notas",
       url: "/settings/people"
-    },
-
+    }, */
   ],
+  /* TODO: reativar com o backup local e a exclusão de dados.
   backupSettings: [
     {
       url: "/settings/backup",
@@ -49,13 +47,12 @@ const settingsListItems: {
     },
     {
       title: "Armazenamento",
-      subtitle: "Dados localmente armazenados pelo kiga",
+      subtitle: "Dados armazenados pelo Kiga neste aparelho",
       url: "/settings/storage"
     }
-  ]
+  ] */
 }
 export default function SettingsPage() {
-  const colors = useThemeColors();
   const router = useRouter()
   return (
     <VStack className="flex-1 bg-background" space="xl">
@@ -71,21 +68,21 @@ export default function SettingsPage() {
               <SettingsItem title={item.title} subtitle={item.subtitle} borderVisible={i !== 0} />
             </Link>
           ))}
-          <Text className="border-t border-border/85 pt-4" weight="semibold" size="lg">
+          {/* <Text className="border-t border-border/85 pt-4" weight="semibold" size="lg">
             Segurança
           </Text>
           {settingsListItems.backupSettings.map((item, i) => (
             <Link href={item.url} key={i}>
               <SettingsItem title={item.title} subtitle={item.subtitle} borderVisible={i !== 0} />
             </Link>
-          ))}
+          ))} */}
           <Text className="border-t border-border/85 pt-4" weight="semibold" size="lg">
             Sobre
           </Text>
           <Link href="/settings/faq">
             <SettingsItem
               title="Dúvidas Frequentes"
-              subtitle="Clique aqui para entender melhor sobre o kiga"
+              subtitle="Saiba como usar o Kiga"
               borderVisible={false}
             />
           </Link>

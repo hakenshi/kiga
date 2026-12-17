@@ -45,6 +45,17 @@ export class NoteRepository extends BaseRepository {
 
   private static readonly withThread = {
     ...NoteRepository.noteRelations,
+    repostSource: {
+      columns: {},
+      where: ({ noteId }: Pick<typeof noteReposts, "noteId">) => exists(
+        db.select({ id: notes.id }).from(notes).where(and(
+          eq(notes.id, noteId),
+          eq(notes.userId, AuthRepository.getSession().id),
+          isNull(notes.deletedAt),
+        )),
+      ),
+      with: { note: { with: NoteRepository.noteRelations } },
+    },
     thread: {
       columns: {},
       extras: {},
@@ -77,7 +88,7 @@ export class NoteRepository extends BaseRepository {
     return db.select({ date: notes.date }).from(notes).where(and(
       eq(notes.userId, user.id),
       isNull(notes.deletedAt),
-      eq(notes.noteType, "note"),
+      inArray(notes.noteType, ["note", "repost"]),
     )).all().map(({ date }) => date);
   }
 

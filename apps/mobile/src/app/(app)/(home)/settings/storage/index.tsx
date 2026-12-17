@@ -1,3 +1,10 @@
+import { Redirect } from "expo-router";
+
+export default function DataPage() {
+  return <Redirect href="/settings" />;
+}
+
+/* TODO: implementar exclusão dos dados locais.
 import { Link } from "expo-router";
 import { ArrowLeftIcon, FolderIcon, TrashIcon } from "lucide-react-native";
 import { Pressable } from "react-native";
@@ -42,4 +49,4 @@ export default function DataPage() {
       </SettingsContent>
     </SettingsShell>
   );
-}
+} */

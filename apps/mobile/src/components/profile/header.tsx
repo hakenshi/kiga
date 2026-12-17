@@ -26,11 +26,11 @@ export default function ProfileHeader({
       <HStack className="items-center justify-between flex-wrap gap-x-3 gap-y-1 px-2 py-3">
         <HStack space="xs" className="items-center">
           <Text weight="bold" size="xs">{stats.notesCount}</Text>
-          <Text variant="muted" size="xs">Notas</Text>
+          <Text variant="muted" size="xs">Registros</Text>
         </HStack>
         <HStack space="xs" className="items-center">
           <Text weight="bold" size="xs">{stats.threadsCount}</Text>
-          <Text variant="muted" size="xs">Threads</Text>
+          <Text variant="muted" size="xs">Reflexões</Text>
         </HStack>
         <HStack space="xs" className="items-center">
           <Text weight="bold" size="xs">{stats.likeCount}</Text>
@@ -38,7 +38,7 @@ export default function ProfileHeader({
         </HStack>
         <HStack space="xs" className="items-center">
           <Text weight="bold" size="xs">{stats.mediaCount}</Text>
-          <Text variant="muted" size="xs">Mídias</Text>
+          <Text variant="muted" size="xs">Mídia</Text>
         </HStack>
       </HStack>
 

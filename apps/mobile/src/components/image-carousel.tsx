@@ -233,12 +233,13 @@ export const ImageCarousel = memo(function ImageCarousel({
       )}
 
       {/* Modal de Tela Cheia (Exibe a imagem 100% inteira sem cortes) */}
-      <ImageViewerModal
-        visible={viewerVisible}
-        images={images.map((i) => i.imageUrl)}
-        initialIndex={viewerInitialIndex}
-        onClose={() => setViewerVisible(false)}
-      />
+      {viewerVisible && (
+        <ImageViewerModal
+          images={images.map((i) => i.imageUrl)}
+          initialIndex={viewerInitialIndex}
+          onClose={() => setViewerVisible(false)}
+        />
+      )}
     </>
   );
 });

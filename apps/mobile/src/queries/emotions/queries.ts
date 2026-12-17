@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 import { readInitialData } from "@/lib/query-client";
 import { AuthRepository } from "@/repositories/auth-repository";
 import { EmotionRepository } from "@/repositories/emotion-repository";

@@ -1,3 +1,10 @@
+import { Redirect } from "expo-router";
+
+export default function BackupPage() {
+  return <Redirect href="/settings" />;
+}
+
+/* TODO: implementar criação e restauração de backups locais.
 import SettingsShell from "@/components/settings";
 import SettingsContent from "@/components/settings/content";
 import SettingsHeader from "@/components/settings/header";
@@ -53,4 +60,4 @@ export default function BackupPage() {
       </SettingsContent>
     </SettingsShell>
   )
-}
+} */

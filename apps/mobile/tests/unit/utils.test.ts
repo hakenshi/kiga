@@ -49,6 +49,7 @@ describe("conteúdo do diário", () => {
     setSystemTime(new Date(2026, 10, 19, 18));
     expect(formatNoteDate(new Date(2026, 10, 19, 9, 5))).toBe("Hoje · 09:05");
     expect(formatNoteDate(new Date(2026, 0, 10, 12, 30))).toBe("10 de jan · 12:30");
+    expect(formatNoteDate(new Date(2025, 0, 10, 12, 30))).toBe("10 de jan 2025 · 12:30");
   });
 
   test("datas ausentes ou inválidas não aparecem como Invalid Date", () => {

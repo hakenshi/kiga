@@ -27,12 +27,20 @@ const emptyProfileData: ProfileData = {
 export function useProfile({ enabled = true }: { enabled?: boolean } = {}) {
   const profile = useInfiniteQuery(noteQueries.profileData(enabled));
   const data = profile.data ?? emptyProfileData;
+  const gallery = useMemo(() => {
+    const columns: (ProfileMediaItem & { index: number })[][] = [[], []];
+    const images = data.media.map((item, index) => {
+      columns[index % 2]!.push({ ...item, index });
+      return item.url;
+    });
+    return { columns, images, noteIds: data.media.map(item => item.noteId) };
+  }, [data.media]);
 
   return {
     notes: data.notes,
     threads: data.threads,
     liked: data.liked,
-    media: data.media,
+    gallery,
     loadMore: () => {
       if (enabled && profile.hasNextPage && !profile.isFetching) void profile.fetchNextPage();
     },
@@ -101,6 +109,9 @@ export function useNoteSearch(query: string, dateRange?: NoteDateRange) {
   return {
     notes: search.data ?? emptyNotes,
     isSearching: search.isEnabled,
+    emptyHint: dateRange
+      ? query.trim() ? "Tente outro texto ou selecione outro período." : "Selecione outro período ou toque em Ver todos."
+      : "Tente buscar por outro texto.",
     loadMore: () => {
       if (search.isEnabled && search.hasNextPage && !search.isFetching) void search.fetchNextPage();
     },

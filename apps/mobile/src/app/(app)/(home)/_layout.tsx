@@ -45,6 +45,7 @@ export default function HomeLayout() {
   const selectWeek = useFeedFilterStore(f => f.selectWeek)
   const updateWeekDaysCurrent = useFeedFilterStore(f => f.updateCurrent)
   const updateQuery = useFeedFilterStore(f => f.updateQuery)
+  const query = useFeedFilterStore(f => f.query)
   const resetFilters = useFeedFilterStore(f => f.reset)
   const activeFilterLabel = useFeedFilterStore(f => f.activeFilterLabel)
 
@@ -68,7 +69,7 @@ export default function HomeLayout() {
           <>
             <Input className="flex-1">
               <InputIcon as={SearchIcon} />
-              <InputField placeholder="Procure uma nota..." onChangeText={e => updateQuery(e)} />
+              <InputField placeholder="Procure uma nota..." value={query} onChangeText={updateQuery} />
             </Input>
             <Button onPress={() => {
               syncFilters(user?.id, user?.createdAt)
@@ -154,23 +155,6 @@ export default function HomeLayout() {
                 </Button>
               ))}
             </ButtonGroup>
-            {activeFilterLabel && (
-              <HStack className="w-full bg-secondary border border-border/85 rounded-xl px-3 py-2 items-center justify-between">
-                <Text variant="secondary" size="xs" weight="medium">
-                  {activeFilterLabel}
-                </Text>
-                <Pressable
-                  onPress={resetFilters}
-                  hitSlop={8}
-                  className="flex-row items-center gap-1 active:opacity-70"
-                >
-                  <X size={13} color={colors.foreground} />
-                  <Text variant="primary" size="xs">
-                    Ver todos
-                  </Text>
-                </Pressable>
-              </HStack>
-            )}
 
             <Drawer isOpen={yearDrawerOpen} onClose={() => setYearDrawerOpen(false)} anchor="bottom" size="sm">
               <DrawerBackdrop />
@@ -380,6 +364,17 @@ export default function HomeLayout() {
           </VStack>
         )
       }
+      {currentPath === "/home" && activeFilterLabel && (
+        <HStack className="bg-secondary border-b border-border px-3 py-2 items-center gap-2">
+          <Text className="flex-1" variant="secondary" size="xs" weight="medium">
+            {activeFilterLabel}
+          </Text>
+          <Pressable onPress={resetFilters} hitSlop={8} className="flex-row items-center gap-1 active:opacity-70">
+            <X size={13} color={colors.foreground} />
+            <Text variant="primary" size="xs">Ver todos</Text>
+          </Pressable>
+        </HStack>
+      )}
       <Tabs
         backBehavior="history"
         tabBar={({ state, navigation }) => {

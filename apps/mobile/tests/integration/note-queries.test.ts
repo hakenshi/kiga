@@ -12,6 +12,7 @@ import { AuthRepository } from "../../src/repositories/auth-repository";
 import { NoteRepository } from "../../src/repositories/note-repository";
 import { useAuthStore } from "../../src/stores/auth-store";
 import { useEditNoteCacheStore } from "../../src/stores/edit-note-cache-store";
+import { useFeedFilterStore } from "../../src/stores/feed-filter-store";
 import { useNewNoteCacheStore } from "../../src/stores/new-note-cache-store";
 import { useReplyNoteCacheStore } from "../../src/stores/reply-note-cache-store";
 import { useRepostNoteCacheStore } from "../../src/stores/repost-note-cache-store";
@@ -157,6 +158,29 @@ describe("queries locais e chaves de cache", () => {
     expect(search).toHaveBeenCalledTimes(1);
     expect(list).toHaveBeenCalledTimes(1);
     expect(detail).toHaveBeenCalledTimes(1);
+  });
+
+  test("o filtro cobre o ano e o mês inteiros e volta ao mês ao desmarcar um dia", () => {
+    const january = new Date(2025, 0, 31, 23, 59);
+    const december = new Date(2025, 11, 31, 23, 59);
+    for (const date of [new Date(2025, 0, 1), january, december, new Date(2026, 0, 1)]) {
+      NoteRepository.create({ content: "Diário", date });
+    }
+    const filters = useFeedFilterStore.getState;
+    const results = () => NoteRepository.search(filters().query, filters().dateRange);
+    filters().sync(user.id, user.createdAt);
+    filters().updateQuery("Diário");
+    filters().selectYear(january);
+    expect(results()).toHaveLength(3);
+    filters().selectMonth(january);
+    expect(results()).toHaveLength(2);
+    filters().updateCurrent(january);
+    expect(results()).toHaveLength(1);
+    filters().updateCurrent(january);
+    expect(results()).toHaveLength(2);
+    filters().reset();
+    expect(filters().dateRange).toBeUndefined();
+    expect(filters().query).toBe("");
   });
 
   test("a busca por data mantém a paginação e a busca por texto entrega todos os resultados", async () => {

@@ -15,15 +15,7 @@ import { useFaqStore } from "@/stores/faq-store";
 
 export default function FaqPage() {
   const colors = useThemeColors();
-  const query = useFaqStore((s) => s.query);
-  const isSearching = useFaqStore((s) => s.isSearching);
-  const expandedId = useFaqStore((s) => s.expandedId);
-  const categoryTabs = useFaqStore((s) => s.categoryTabs);
   const categories = useFaqStore((s) => s.categories);
-  const resultLabel = useFaqStore((s) => s.resultLabel);
-  const setQuery = useFaqStore((s) => s.setQuery);
-  const selectCategory = useFaqStore((s) => s.selectCategory);
-  const toggleItem = useFaqStore((s) => s.toggleItem);
   const reset = useFaqStore((s) => s.reset);
 
   return (
@@ -39,16 +31,7 @@ export default function FaqPage() {
         </Text>
       </SettingsHeader>
 
-      <FaqSearchBar
-        query={query}
-        placeholder={faqContent.searchPlaceholder}
-        hint={faqContent.searchHint}
-        isSearching={isSearching}
-        resultLabel={resultLabel}
-        tabs={categoryTabs}
-        onChangeQuery={setQuery}
-        onSelectCategory={selectCategory}
-      />
+      <FaqSearchBar />
 
       <ScrollView
         className="flex-1"
@@ -95,9 +78,7 @@ export default function FaqPage() {
                 <FaqArticleItem
                   key={item.id}
                   item={item}
-                  isExpanded={expandedId === item.id}
                   borderVisible={index !== 0}
-                  onToggle={toggleItem}
                 />
               ))}
             </VStack>

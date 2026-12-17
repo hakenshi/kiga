@@ -4,21 +4,26 @@ import ComposerShell from "@/components/composer/composer-shell";
 import EditNoteHeader from "@/components/composer/edit-note-header";
 import { noteQueries } from "@/queries/notes/queries";
 import { useQuery } from "@tanstack/react-query";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Button, ButtonText } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 
 export default function EditNotePage() {
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
-  const { data: note } = useQuery(noteQueries.findOne(noteId));
+  const router = useRouter();
+  const { data: note, isPending } = useQuery(noteQueries.findOne(noteId));
 
-  if (note === undefined) return null;
-  if (note === null) {
+  if (isPending) return <ActivityIndicator className="flex-1 bg-background" />;
+  if (!note) {
     return (
-      <View className="py-12 items-center justify-center">
+      <View className="flex-1 bg-background gap-4 items-center justify-center">
         <Text variant="muted" size="sm">
-          Nota não encontrada
+          {note === null ? "Nota não encontrada." : "Não foi possível carregar a nota."}
         </Text>
+        <Button onPress={() => router.canGoBack() ? router.back() : router.replace("/home")}>
+          <ButtonText>Voltar</ButtonText>
+        </Button>
       </View>
     );
   }

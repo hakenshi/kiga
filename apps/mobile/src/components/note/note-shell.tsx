@@ -1,5 +1,4 @@
 import { PropsWithChildren } from "react";
-import { Pressable } from "react-native";
 import NoteContextProvider from "./note-context";
 import { VStack } from "../ui/vstack";
 

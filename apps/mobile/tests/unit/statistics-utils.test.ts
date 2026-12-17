@@ -42,7 +42,7 @@ describe("buildStatisticsViewModel e useStatisticsStore", () => {
     });
     expect(view.consistency).toEqual({
       streakLabel: "0 dias",
-      subtitle: "Nenhuma reflexão em threads",
+      subtitle: "Nenhuma reflexão",
     });
     expect(view.heatmap.rows).toHaveLength(7);
     expect(view.heatmap.rows[0]).toHaveLength(15);
@@ -78,7 +78,7 @@ describe("buildStatisticsViewModel e useStatisticsStore", () => {
     });
     expect(light.consistency).toEqual({
       streakLabel: "1 dia",
-      subtitle: "1 reflexão em thread",
+      subtitle: "1 reflexão",
     });
     expect(light.heatmap.rows[0]?.[0]?.level).toBe(4);
     expect(light.heatmap.rows[0]?.[1]?.level).toBe(5);

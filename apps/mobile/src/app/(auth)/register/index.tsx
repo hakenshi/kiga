@@ -52,7 +52,7 @@ export default function NamePage() {
     <AuthPagesShell>
       <AuthHeader>
         <AuthTitle>Como podemos te chamar?</AuthTitle>
-        <AuthSubtitle>Crie sua identidade no kiga</AuthSubtitle>
+        <AuthSubtitle>Crie sua identidade no Kiga</AuthSubtitle>
       </AuthHeader>
 
       <VStack className="flex-1 pt-10 items-center" space="lg">

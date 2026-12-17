@@ -41,6 +41,7 @@ export function makeNote(overrides: Partial<Note> = {}): Note {
     noteThoughts: [],
     mood: null,
     thread: [],
+    repostSource: [],
     ...overrides,
   };
 }

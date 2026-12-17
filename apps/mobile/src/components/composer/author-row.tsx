@@ -1,5 +1,5 @@
 import { useThemeColors } from "@/components/theme-provider";
-import { useAuthStore } from "@/stores/auth-store";
+import { selectAvatarUrl, useAuthStore } from "@/stores/auth-store";
 import { Avatar, AvatarImage, AvatarFallbackText } from "../ui/avatar";
 import { HStack } from "../ui/hstack";
 import { VStack } from "../ui/vstack";
@@ -17,20 +17,21 @@ interface Props {
 
 export default function ComposerTextArea({
   content,
-  placeholder = "No que você está pensando?:",
+  placeholder = "No que você está pensando?",
   onChange,
   images,
   onRemoveImage,
   onReplaceImage,
 }: Props) {
   const firstName = useAuthStore((s) => s.user?.firstName);
+  const avatarUrl = useAuthStore(selectAvatarUrl);
   const colors = useThemeColors();
 
   return (
     <HStack className="p-5 gap-3 items-start flex-1">
       <Avatar>
-        <AvatarImage />
         <AvatarFallbackText>{firstName}</AvatarFallbackText>
+        <AvatarImage source={{ uri: avatarUrl }} />
       </Avatar>
       <VStack className="flex-1" space="md">
         <TextInput

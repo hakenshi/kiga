@@ -1,4 +1,4 @@
-import { format, isToday, isValid } from "date-fns";
+import { format, isThisYear, isToday, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export function formatNoteDate(rawDate?: Date | string | number | null): string {
@@ -6,7 +6,8 @@ export function formatNoteDate(rawDate?: Date | string | number | null): string 
   const date = new Date(rawDate);
   if (!isValid(date)) return "";
 
-  return format(date, isToday(date) ? "'Hoje ·' HH:mm" : "dd 'de' MMM '·' HH:mm", { locale: ptBR });
+  const pattern = isToday(date) ? "'Hoje'" : isThisYear(date) ? "dd 'de' MMM" : "dd 'de' MMM yyyy";
+  return format(date, `${pattern} '·' HH:mm`, { locale: ptBR });
 }
 
 /**

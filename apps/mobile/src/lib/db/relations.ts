@@ -114,6 +114,7 @@ export const notesRelations = relations(notes, ({ one, many }) => ({
   noteImages: many(noteImages),
   thread: many(noteReplies, { relationName: "noteThread" }),
   reposts: many(noteReposts, { relationName: "repostNote" }),
+  repostSource: many(noteReposts, { relationName: "repostContent" }),
 }));
 
 export const noteRepliesRelations = relations(noteReplies, ({ one }) => ({

@@ -16,7 +16,6 @@ import {
   isSameWeek,
   isSameYear,
   isThisWeek,
-  setYear,
   startOfDay,
   startOfMonth,
   startOfWeek,
@@ -73,7 +72,7 @@ interface State {
   start: Date;
   end: Date;
   current: Date | null;
-  isWeekFiltered: boolean;
+  period: "all" | "year" | "month" | "week";
   dateRange?: NoteDateRange;
   query: string;
   yearLabel: string;
@@ -129,12 +128,12 @@ function buildDerivedView(params: {
   start: Date;
   end: Date;
   current: Date | null;
-  isWeekFiltered: boolean;
+  period: State["period"];
   accountCreatedAt: Date;
   noteDates: Date[];
 }) {
   const today = new Date();
-  const { month, start, end, current, isWeekFiltered, accountCreatedAt, noteDates } = params;
+  const { month, start, end, current, period, accountCreatedAt, noteDates } = params;
   const minDate = resolveMinDate(accountCreatedAt, noteDates, today);
 
   const yearDates = eachYearOfInterval({
@@ -210,7 +209,7 @@ function buildDerivedView(params: {
 
     const count = countInRange(noteDates, startOfDay(wStart), endOfDay(wEnd));
     const isCurrentWeek = isSameWeek(today, wStart, { weekStartsOn: 0, locale: ptBR });
-    const isSelected = isWeekFiltered && isSameDay(wStart, start);
+    const isSelected = period === "week" && isSameDay(wStart, start);
     const sameMonth = isSameMonth(wStart, wEnd);
 
     const title = sameMonth
@@ -254,25 +253,36 @@ function buildDerivedView(params: {
 
   const yearLabel = format(month, "yyyy", { locale: ptBR });
   const monthLabel = capitalize(format(month, "MMMM", { locale: ptBR }));
-  const weekLabel = `${isThisWeek(start, { weekStartsOn: 0 }) ? "Esta semana" : "Semana"} ${getDate(start)} - ${getDate(end)}`;
+  const weekLabel = isThisWeek(start, { weekStartsOn: 0 }) ? "Esta semana" : `${getDate(start)} – ${getDate(end)}`;
 
-  let activeFilterLabel: string | undefined;
+  let dateRange: NoteDateRange | undefined;
+  let label = "";
   if (current !== null) {
-    const count = countInRange(noteDates, startOfDay(current), endOfDay(current));
-    activeFilterLabel = `${capitalize(format(current, "EEE, d 'de' MMM", { locale: ptBR }))} • ${formatCount(count)}`;
-  } else if (isWeekFiltered) {
-    const count = countInRange(noteDates, startOfDay(start), endOfDay(end));
-    const rangeText = isSameMonth(start, end)
+    dateRange = { start: startOfDay(current), end: endOfDay(current) };
+    label = capitalize(format(current, "EEE, d 'de' MMM yyyy", { locale: ptBR }));
+  } else if (period === "week") {
+    dateRange = { start, end };
+    label = isSameMonth(start, end)
       ? `${format(start, "d")} a ${format(end, "d 'de' MMM", { locale: ptBR })}`
       : `${format(start, "d 'de' MMM", { locale: ptBR })} a ${format(end, "d 'de' MMM", { locale: ptBR })}`;
-    activeFilterLabel = `${rangeText} • ${formatCount(count)}`;
+    label += ` ${getYear(end)}`;
+  } else if (period === "month") {
+    dateRange = { start: startOfMonth(month), end: endOfMonth(month) };
+    label = `${monthLabel} de ${yearLabel}`;
+  } else if (period === "year") {
+    dateRange = { start: startOfYear(month), end: endOfYear(month) };
+    label = yearLabel;
   }
+  const activeFilterLabel = dateRange
+    ? `${label} • ${formatCount(countInRange(noteDates, dateRange.start, dateRange.end))}`
+    : undefined;
 
   return {
     yearLabel,
     monthLabel,
     weekLabel,
     activeFilterLabel,
+    dateRange,
     years,
     months,
     weeks,
@@ -285,7 +295,7 @@ function createInitialState(baseDate = new Date(), userId?: number, accountCreat
   const start = startOfWeek(baseDate, { weekStartsOn: 0 });
   const end = endOfWeek(baseDate, { weekStartsOn: 0 });
   const current = null;
-  const isWeekFiltered = false;
+  const period = "all" as const;
 
   return {
     userId,
@@ -295,14 +305,14 @@ function createInitialState(baseDate = new Date(), userId?: number, accountCreat
     start,
     end,
     current,
-    isWeekFiltered,
-    dateRange: undefined,
+    period,
+    query: "",
     ...buildDerivedView({
       month,
       start,
       end,
       current,
-      isWeekFiltered,
+      period,
       accountCreatedAt,
       noteDates,
     }),
@@ -311,7 +321,6 @@ function createInitialState(baseDate = new Date(), userId?: number, accountCreat
 
 export const useFeedFilterStore = create<State & Actions>()((set) => ({
   ...createInitialState(),
-  query: "",
   sync: (userId, rawCreatedAt) =>
     set((state) => {
       const targetUserId = userId ?? state.userId;
@@ -321,8 +330,11 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
         try {
           noteDates = NoteRepository.findNoteDates();
         } catch {
-          noteDates = state.noteDates;
+          noteDates = targetUserId === state.userId ? state.noteDates : [];
         }
+      }
+      if (targetUserId !== state.userId) {
+        return createInitialState(new Date(), targetUserId, accountCreatedAt, noteDates);
       }
       return {
         userId: targetUserId,
@@ -333,7 +345,7 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
           start: state.start,
           end: state.end,
           current: state.current,
-          isWeekFiltered: state.isWeekFiltered,
+          period: state.period,
           accountCreatedAt,
           noteDates,
         }),
@@ -342,29 +354,25 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
   selectYear: (year) =>
     set((state) => {
       const today = new Date();
-      let candidateMonth = startOfMonth(setYear(state.month, getYear(year)));
-      if (candidateMonth.getTime() > startOfMonth(today).getTime()) {
-        candidateMonth = startOfMonth(today);
-      }
-      const anchor = isSameMonth(candidateMonth, today) ? today : candidateMonth;
+      const anchor = isSameYear(year, today) ? today : state.noteDates.find(date => isSameYear(date, year)) ?? year;
+      const candidateMonth = startOfMonth(anchor);
       const start = startOfWeek(anchor, { weekStartsOn: 0 });
       const end = endOfWeek(anchor, { weekStartsOn: 0 });
       const current = null;
-      const isWeekFiltered = true;
+      const period = "year" as const;
 
       return {
         month: candidateMonth,
         start,
         end,
         current,
-        isWeekFiltered,
-        dateRange: { start: startOfDay(start), end: endOfDay(end) },
+        period,
         ...buildDerivedView({
           month: candidateMonth,
           start,
           end,
           current,
-          isWeekFiltered,
+          period,
           accountCreatedAt: state.accountCreatedAt,
           noteDates: state.noteDates,
         }),
@@ -374,25 +382,24 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
     set((state) => {
       const today = new Date();
       const normalizedMonth = startOfMonth(month);
-      const anchor = isSameMonth(normalizedMonth, today) ? today : normalizedMonth;
+      const anchor = isSameMonth(month, today) ? today : state.noteDates.find(date => isSameMonth(date, month)) ?? normalizedMonth;
       const start = startOfWeek(anchor, { weekStartsOn: 0 });
       const end = endOfWeek(anchor, { weekStartsOn: 0 });
       const current = null;
-      const isWeekFiltered = true;
+      const period = "month" as const;
 
       return {
         month: normalizedMonth,
         start,
         end,
         current,
-        isWeekFiltered,
-        dateRange: { start: startOfDay(start), end: endOfDay(end) },
+        period,
         ...buildDerivedView({
           month: normalizedMonth,
           start,
           end,
           current,
-          isWeekFiltered,
+          period,
           accountCreatedAt: state.accountCreatedAt,
           noteDates: state.noteDates,
         }),
@@ -401,19 +408,18 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
   selectWeek: (start, end) =>
     set((state) => {
       const current = null;
-      const isWeekFiltered = true;
+      const period = "week" as const;
       return {
         start,
         end,
         current,
-        isWeekFiltered,
-        dateRange: { start: startOfDay(start), end: endOfDay(end) },
+        period,
         ...buildDerivedView({
           month: state.month,
           start,
           end,
           current,
-          isWeekFiltered,
+          period,
           accountCreatedAt: state.accountCreatedAt,
           noteDates: state.noteDates,
         }),
@@ -423,21 +429,14 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
     set((state) => {
       const unselecting = day === null || (state.current !== null && isSameDay(state.current, day));
       const current = unselecting ? null : day;
-      const dateRange = current
-        ? { start: startOfDay(current), end: endOfDay(current) }
-        : state.isWeekFiltered
-          ? { start: startOfDay(state.start), end: endOfDay(state.end) }
-          : undefined;
-
       return {
         current,
-        dateRange,
         ...buildDerivedView({
           month: state.month,
           start: state.start,
           end: state.end,
           current,
-          isWeekFiltered: state.isWeekFiltered,
+          period: state.period,
           accountCreatedAt: state.accountCreatedAt,
           noteDates: state.noteDates,
         }),

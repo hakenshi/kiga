@@ -68,7 +68,7 @@ export default function Actions() {
                 className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
                 <ReplyIcon size={20} color={colors.mutedForeground} />
-                <Text variant="primary">Responder</Text>
+                <Text variant="primary">Continuar</Text>
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -87,7 +87,7 @@ export default function Actions() {
                   color={liked ? colors.destructive : colors.mutedForeground}
                 />
                 <Text variant="primary">
-                  {liked ? "Remover" : "Guardar"}
+                  {liked ? "Remover dos guardados" : "Guardar"}
                 </Text>
               </Pressable>
               <Pressable

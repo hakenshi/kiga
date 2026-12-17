@@ -20,16 +20,18 @@ import Repost from "@/components/note/note-header/repost";
 import NoteShell from "@/components/note/note-shell";
 import { RepostDrawer } from "@/components/note/repost-drawer";
 import { useThemeColors } from "@/components/theme-provider";
-import { Drawer, DrawerBackdrop, DrawerBody, DrawerCloseButton, DrawerContent, DrawerHeader } from "@/components/ui/drawer";
+// TODO: reativar o menu quando as ações de reflexão estiverem implementadas.
+// import { Drawer, DrawerBackdrop, DrawerBody, DrawerCloseButton, DrawerContent, DrawerHeader } from "@/components/ui/drawer";
 import { HStack } from "@/components/ui/hstack";
-import { CloseIcon, Icon } from "@/components/ui/icon";
+// import { CloseIcon, Icon } from "@/components/ui/icon";
 import { VStack } from "@/components/ui/vstack";
 import { useViewedNote } from "@/queries/notes/hooks";
 import { differenceInDays, format, intervalToDuration } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
-import { ArrowLeft, CornerDownRight, PencilIcon, TrashIcon } from "lucide-react-native";
-import { useState } from "react";
+import { ArrowLeft, CornerDownRight } from "lucide-react-native";
+// import { PencilIcon, TrashIcon } from "lucide-react-native";
+// import { useState } from "react";
 import { Text } from "@/components/ui/text";
 import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -61,7 +63,7 @@ export default function ViewNotePage() {
 
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
   const { note } = useViewedNote(noteId);
-  const [open, setOpen] = useState(false);
+  // const [open, setOpen] = useState(false);
 
   if (!note) {
     return (
@@ -88,7 +90,7 @@ export default function ViewNotePage() {
               <ArrowLeft size={20} color={colors.foreground} />
             </Pressable>
             <Text variant="heading" size="sm" className="mt-1">
-              Thread
+              Reflexões
             </Text>
           </HStack>
         </HStack>
@@ -112,6 +114,7 @@ export default function ViewNotePage() {
                 {note.content.length > 0 && <Content />}
                 <ImageCarousel images={note.noteImages} />
                 <NoteTagsShell>
+                  <MoodTags size="xs" />
                   <ThoughtTags size="xs" />
                   <EmotionTags size="xs" />
                   <ReactionTags size="xs" />
@@ -141,7 +144,7 @@ export default function ViewNotePage() {
 
           return (
             <>
-              <Pressable onLongPress={() => setOpen(true)}>
+              {/* <Pressable onLongPress={() => setOpen(true)}> */}
                 <HStack space="md" className={`px-3 ${index === 0 ? "pt-4" : ""}`}>
                   <VStack className="items-center">
                     <View className="bg-primary size-7 items-center justify-center rounded-full">
@@ -184,7 +187,7 @@ export default function ViewNotePage() {
                     </VStack>
                   </NoteContextProvider>
                 </HStack >
-              </Pressable>
+              {/* </Pressable>
               <Drawer
                 isOpen={open}
                 onClose={() => setOpen(false)}
@@ -194,7 +197,7 @@ export default function ViewNotePage() {
                 <DrawerContent className="rounded-t-3xl h-auto">
                   <DrawerHeader className="justify-between flex-row">
                     <Text>
-                      Editando Thread
+                      Editar reflexão
                     </Text>
                     <DrawerCloseButton>
                       <Icon as={CloseIcon} />
@@ -216,7 +219,7 @@ export default function ViewNotePage() {
 
                   </DrawerBody>
                 </DrawerContent>
-              </Drawer>
+              </Drawer> */}
             </>
           )
         }}

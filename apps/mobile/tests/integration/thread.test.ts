@@ -3,8 +3,7 @@ import { Database } from "bun:sqlite";
 import { eq } from "drizzle-orm";
 import { InfiniteQueryObserver, MutationObserver, QueryObserver, type QueryClient } from "@tanstack/react-query";
 import {
-  behaviors, emotions, moods, noteBehaviors, noteEmotions, noteImages,
-  noteReactions, noteReplies, notes, noteThoughts, reactions, thoughts,
+  behaviors, emotions, moods, noteImages, noteReplies, notes, reactions, thoughts,
 } from "../../src/lib/db/schema";
 import { ValidationException } from "../../src/lib/exceptions/validation/index.exception";
 import { NoteRepository } from "../../src/repositories/note-repository";

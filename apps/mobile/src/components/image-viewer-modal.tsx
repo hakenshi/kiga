@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { X } from "lucide-react-native";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Text } from "@/components/ui/text";
 import {
   FlatList,
@@ -15,16 +15,18 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface ImageViewerModalProps {
-  visible: boolean;
   images: string[];
   initialIndex?: number;
+  noteIds?: (number | null)[];
+  onOpenNote?: (noteId: number) => void;
   onClose: () => void;
 }
 
 export function ImageViewerModal({
-  visible,
   images,
   initialIndex = 0,
+  noteIds,
+  onOpenNote,
   onClose,
 }: ImageViewerModalProps) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -33,13 +35,7 @@ export function ImageViewerModal({
   const flatListRef = useRef<FlatList>(null);
 
   const total = images.length;
-
-  // Sincroniza o slide inicial ao abrir
-  useEffect(() => {
-    if (visible) {
-      setCurrentIndex(initialIndex);
-    }
-  }, [visible, initialIndex]);
+  const noteId = noteIds?.[currentIndex];
 
   const handleScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -52,11 +48,11 @@ export function ImageViewerModal({
     [screenWidth, total, currentIndex]
   );
 
-  if (!visible || total === 0) return null;
+  if (total === 0) return null;
 
   return (
     <Modal
-      visible={visible}
+      visible
       transparent={false}
       animationType="fade"
       statusBarTranslucent
@@ -129,8 +125,16 @@ export function ImageViewerModal({
           )}
         />
 
-        {/* Indicador de pontos inferior (se houver mais de 1 foto) */}
-        {total > 1 && (
+        {noteId != null && onOpenNote && (
+          <Pressable
+            onPress={() => onOpenNote(noteId)}
+            style={{ bottom: bottom + 36 }}
+            className="absolute self-center bg-black/70 rounded-full px-5 py-3"
+          >
+            <Text color="white" weight="semibold">Ver nota</Text>
+          </Pressable>
+        )}
+        {total > 1 && total <= 12 && (
           <View
             style={{ paddingBottom: Math.max(bottom, 16) }}
             className="absolute bottom-0 left-0 right-0 z-20 flex-row justify-center items-center gap-1.5 py-3 bg-gradient-to-t from-black/80 to-transparent"

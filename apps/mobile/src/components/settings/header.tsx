@@ -1,6 +1,5 @@
 import { PropsWithChildren } from "react";
 import { HStack } from "../ui/hstack";
-import { Text } from "../ui/text";
 
 interface Props extends PropsWithChildren {
   justify?: "start" | "between"

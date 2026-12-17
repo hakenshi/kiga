@@ -3,7 +3,7 @@
   "searchPlaceholder": "Buscar no guia (ex: apagar nota, tema, offline...)",
   "searchHint": "Toque em qualquer tópico para ler os detalhes.",
   "emptyTitle": "Nada encontrado por aqui",
-  "emptyMessage": "Tente usar palavras mais simples como “nota”, “humor”, “tema” ou “backup”.",
+  "emptyMessage": "Tente usar palavras mais simples como “nota”, “humor”, “tema” ou “perfil”.",
   "clearSearchLabel": "Limpar busca",
   "allCategoriesLabel": "Tudo",
   "categories": [
@@ -81,15 +81,15 @@
     },
     {
       "id": "organization",
-      "shortLabel": "Threads e filtros",
-      "title": "Threads, releituras e busca",
+      "shortLabel": "Reflexões e filtros",
+      "title": "Reflexões, releituras e busca",
       "description": "Como continuar reflexões antigas e encontrar qualquer registro.",
       "items": [
         {
           "id": "reply-thread",
-          "question": "Como continuar uma nota em thread?",
+          "question": "Como continuar uma nota?",
           "keywords": ["thread", "responder", "continuar", "reflexão", "conversa", "atualizar"],
-          "intro": "Uma thread funciona como uma conversa consigo mesmo ao longo do tempo — ideal para revisitar uma situação horas ou dias depois, com outra perspectiva.",
+          "intro": "Continuar uma nota é como conversar consigo mesmo ao longo do tempo. Você pode voltar a uma situação horas ou dias depois e registrar uma nova perspectiva.",
           "steps": [
             {
               "title": "Toque em Continuar na nota",
@@ -149,11 +149,11 @@
             },
             {
               "title": "Filtro por período",
-              "description": "Toque em Filtros para abrir os seletores de Ano, Mês, Semana e a régua dos 7 dias. Dias ou meses sem notas aparecem desabilitados."
+              "description": "Toque em Filtros e escolha um ano, mês, semana ou dia. Toque novamente no dia selecionado para voltar ao período anterior."
             },
             {
               "title": "Limpar filtros",
-              "description": "Quando houver um período ativo, toque em Ver todos para voltar ao Feed completo."
+              "description": "Com um período ativo, toque em Ver todos para limpar o período e o texto da busca. Se buscou apenas por texto, apague o termo no campo de busca."
             }
           ]
         }
@@ -185,7 +185,7 @@
             },
             {
               "title": "Constância",
-              "description": "Conta quantos dias seguidos você escreveu no diário, junto com o total de reflexões em threads feitas no período."
+              "description": "Mostra quantos dias seguidos você escreveu no diário e quantas reflexões registrou no período."
             },
             {
               "title": "Padrões recorrentes",
@@ -205,7 +205,7 @@
           "id": "my-kiga-tabs",
           "question": "O que aparece na aba Meu Kiga?",
           "keywords": ["perfil", "meu kiga", "abas", "mídia", "guardados", "threads", "capa", "avatar"],
-          "intro": "O Meu Kiga é o seu espaço pessoal no formato de perfil social privado, com acesso rápido a 4 abas: Notas, Threads (suas reflexões), Guardados e Mídia (todas as fotos das suas notas e perfil).",
+          "intro": "O Meu Kiga reúne quatro abas: Registros, Reflexões, Guardados e Mídia. Em Mídia, toque em uma foto para ampliá-la. Se ela veio de uma nota, toque em Ver nota para abrir o registro.",
           "tip": "Toque em Editar perfil para trocar seu nome, @usuário, pronomes, foto de perfil e capa (imagem ou cor sólida)."
         },
         {
@@ -261,8 +261,8 @@
               "description": "O banco guarda apenas a referência da imagem escolhida. Excluir uma nota não apaga a foto original da sua galeria."
             },
             {
-              "title": "Cópias e backup",
-              "description": "Como não há servidor próprio, vale manter backups periódicos em Configurações > Backup. O Android ou iOS também podem incluir dados do app em backups do sistema, conforme suas configurações."
+              "title": "Cópias de segurança",
+              "description": "O Kiga não cria backups. O Android ou o iOS podem incluir dados do aplicativo nos backups do sistema, conforme suas configurações."
             },
             {
               "title": "Limpar dados do aparelho",
@@ -286,7 +286,7 @@
         },
         {
           "id": "glossary-thread",
-          "question": "Thread (Resposta / Reflexão)",
+          "question": "Reflexão",
           "keywords": ["thread", "resposta", "reflexão", "continuar"],
           "intro": "É uma anotação conectada a uma nota existente. Serve para registrar como você enxerga aquela mesma situação depois que o momento passou."
         },

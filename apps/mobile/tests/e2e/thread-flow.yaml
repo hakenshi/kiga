@@ -3,7 +3,7 @@ appId: com.kiga.mobile
 # Este subfluxo começa limpando os dados do app. Use somente um emulador de testes.
 - runFlow: register-validation.yaml
 - openLink: "kiga:///home/new-note"
-- tapOn: "No que você está pensando\\?:"
+- tapOn: "No que você está pensando\\?"
 - inputText: "Nota original do teste de conversa"
 - hideKeyboard
 - tapOn: "Salvar"

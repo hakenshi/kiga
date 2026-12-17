@@ -67,30 +67,27 @@ export default function RootLayout() {
   });
 
   const { success, error } = useMigrations(db, migrations);
-  const [seeded, setSeeded] = useState(false);
+  const sessionReady = useAuthStore((s) => s.isReady);
   const [seedError, setSeedError] = useState("");
 
   useEffect(() => {
     if (!success) return;
 
-    try {
-      seedDatabase();
-      useAuthStore.getState().restoreSession();
-      setSeeded(true);
-    } catch (err) {
-      setSeedError(DatabaseExceptionFilter.from(err).message);
-    }
+    Promise.resolve()
+      .then(seedDatabase)
+      .then(() => useAuthStore.getState().restoreSession())
+      .catch((err) => setSeedError(DatabaseExceptionFilter.from(err).message));
   }, [success]);
 
 
   useEffect(() => {
     async function prepare() {
-      if ((fontsLoaded || fontError) && (seeded || seedError || error)) {
+      if ((fontsLoaded || fontError) && ((success && sessionReady) || seedError || error)) {
         await SplashScreen.hideAsync().catch(() => { });
       }
     }
     prepare();
-  }, [fontsLoaded, fontError, seeded, seedError, error]);
+  }, [fontsLoaded, fontError, success, sessionReady, seedError, error]);
 
   if (error) {
     return (
@@ -112,7 +109,7 @@ export default function RootLayout() {
     return null;
   }
 
-  if (!success || !seeded) {
+  if (!success || !sessionReady) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator size="large" />

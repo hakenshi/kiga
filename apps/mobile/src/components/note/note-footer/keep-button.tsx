@@ -22,6 +22,7 @@ export default function KeepButton(rest: PressableProps) {
     <Pressable
       hitSlop={8}
       onPress={likeNote}
+      accessibilityLabel={liked ? "Remover dos guardados" : "Guardar"}
       className="flex-row items-center bg-secondary py-2 px-3 rounded-full gap-1.5 active:opacity-60"
       {...rest}
     >
@@ -32,7 +33,7 @@ export default function KeepButton(rest: PressableProps) {
         color={liked ? colors.destructive : colors.mutedForeground}
       />
       <Text className="text-secondary-foreground" size="xs" weight="semibold">
-        {liked ? "Remover" : "Guardar"}
+        {liked ? "Guardada" : "Guardar"}
       </Text>
     </Pressable>
   );

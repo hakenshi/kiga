@@ -3,8 +3,7 @@ import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { selectAvatarUrl, useAuthStore } from "@/stores/auth-store";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { formatNoteDate } from "@/lib/utils";
 import { useNote } from "../note-context";
 
 export default function Author() {
@@ -29,8 +28,8 @@ export default function Author() {
           >
             {user?.firstName} {user?.secondName}
           </Text>
-          <Text variant="muted" size="sm" className="capitalize text-center">
-            {format(note.date, "MMM dd", { locale: ptBR })}
+          <Text variant="muted" size="sm">
+            {formatNoteDate(note.date)}
           </Text>
         </HStack>
         <HStack className="items-center" space="xs">

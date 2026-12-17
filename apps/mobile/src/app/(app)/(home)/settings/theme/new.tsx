@@ -52,6 +52,7 @@ const previewNote: Note = {
   noteThoughts: [],
   mood: null,
   thread: [],
+  repostSource: [],
 };
 
 const COLOR_ROWS: readonly (readonly { field: ThemeColorField; title: string }[])[] = [

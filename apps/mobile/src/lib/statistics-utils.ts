@@ -166,8 +166,8 @@ export function buildStatisticsViewModel(
   const dayWord = data.streakDays === 1 ? "dia" : "dias";
   const threadSubtitle =
     data.threadsCount === 0
-      ? "Nenhuma reflexão em threads"
-      : `${data.threadsCount} ${data.threadsCount === 1 ? "reflexão em thread" : "reflexões em threads"}`;
+      ? "Nenhuma reflexão"
+      : `${data.threadsCount} ${data.threadsCount === 1 ? "reflexão" : "reflexões"}`;
 
   const consistency: ConsistencyViewModel = {
     streakLabel: `${data.streakDays} ${dayWord}`,
