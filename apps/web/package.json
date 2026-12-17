@@ -1,35 +1,48 @@
 {
-  "name": "@kiga/web",
-  "version": "0.0.0",
-  "description": "",
-  "type": "module",
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "serve": "vite preview",
-    "test": "vitest",
-    "lint": "oxlint src"
-  },
-  "license": "MIT",
-  "devDependencies": {
-    "@solidjs/diagnostics": "^2.0.0",
-    "@solidjs/testing-library": "^1.0.0-rc.2",
-    "@solidjs/vite-plugin": "^3.0.0",
-    "@tailwindcss/vite": "^4.3.5",
-    "@testing-library/jest-dom": "^7.0.0",
-    "eslint-plugin-solid": "~0.20.0",
-    "filesystem-routing": "0.5.0",
-    "jsdom": "^31.0.0",
-    "oxlint": "~1.92.0",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.0"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
   },
   "dependencies": {
-    "@solidjs/meta": "^2.0.0",
-    "@solidjs/router": "^2.0.0",
-    "@solidjs/web": "^2.0.0",
-    "solid-js": "^2.0.0"
-  }
+    "@base-ui/react": "^1.9.0",
+    "@better-auth/mongo-adapter": "^1.7.30",
+    "@hookform/resolvers": "^6.0.0",
+    "@tanstack/react-table": "^9.3.1",
+    "better-auth": "^1.7.30",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.94.0",
+    "mongodb": "^7.10.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.90.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "1.0.0",
+    "drizzle-kit": "^0.31.11",
+    "shadcn": "^4.24.1",
+    "tailwindcss": "4.3.3",
+    "tw-animate-css": "^1.5.0",
+    "typescript": "^5"
+  },
+  "packageManager": "bun@1.4.4",
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
 }
