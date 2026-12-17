@@ -1,8 +1,0 @@
-{
-  "extends": "@kiga/typescript-config/bun.json",
-  "include": [
-    "src/**/*",
-    "lib/**/*",
-    "drizzle.config.ts"
-  ]
-}
