@@ -261,6 +261,7 @@ test("carregar a mesma edição preserva mudanças ainda não salvas", () => {
     noteThoughts: [],
     mood: null,
     thread: [],
+    repostSource: [],
   };
 
   useEditNoteCacheStore.getState().load(note);

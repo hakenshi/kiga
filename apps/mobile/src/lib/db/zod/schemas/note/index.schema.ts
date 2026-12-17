@@ -22,6 +22,11 @@ const noteWithoutThreadSelectSchema = noteRowSelectSchema.extend({
 });
 
 export const noteSelectSchema = noteWithoutThreadSelectSchema.extend({
+  repostSource: noteRepostSelectSchema
+    .partial({ id: true, noteId: true, repostId: true })
+    .extend({ note: noteWithoutThreadSelectSchema.optional() })
+    .array()
+    .optional(),
   thread: noteRepliesSelectSchema
     .partial({ id: true, noteId: true, replyId: true })
     .extend({ reply: noteWithoutThreadSelectSchema.optional() })

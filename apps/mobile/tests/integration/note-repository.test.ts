@@ -236,6 +236,7 @@ describe("NoteRepository com SQLite", () => {
       with: { reposts: true },
     }).sync()).toMatchObject({ reposts: [{ noteId: original.id, repostId: created.id }] });
     expect(created).not.toHaveProperty("reposts");
+    expect(noteSelectSchema.parse(created)).toEqual(created);
     expect(() => NoteRepository.repost(9999, { content: "Sem original" })).toThrow(NotFoundException);
   });
 
@@ -246,6 +247,16 @@ describe("NoteRepository com SQLite", () => {
     expect(NoteRepository.findAll().map(note => note.id)).toEqual([created.id, original.id]);
     expect(NoteRepository.search("reflexão").map(note => note.id)).toEqual([created.id]);
     expect(NoteRepository.profileData().notes.map(note => note.id)).toEqual([created.id, original.id]);
+    for (const repost of [
+      NoteRepository.findAll()[0],
+      NoteRepository.search("reflexão")[0],
+      NoteRepository.profileData().notes[0],
+      NoteRepository.findOne(created.id),
+    ]) {
+      expect(repost?.repostSource).toMatchObject([{ note: { id: original.id, content: original.content } }]);
+    }
+    NoteRepository.delete(original.id);
+    expect(NoteRepository.findOne(created.id)).toMatchObject({ content: "Minha reflexão", repostSource: [] });
   });
 
   test("reply retorna a nota atualizada, com respostas diretas e sem cópias paralelas", () => {

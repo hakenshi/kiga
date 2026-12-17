@@ -8,6 +8,7 @@ import { createQueryClient } from "../../src/lib/query-client";
 import { noteKeys } from "../../src/queries/notes/keys";
 import { noteMutations } from "../../src/queries/notes/mutations";
 import { noteQueries } from "../../src/queries/notes/queries";
+import { selectRepost } from "../../src/queries/notes/repost";
 import { AuthRepository } from "../../src/repositories/auth-repository";
 import { NoteRepository } from "../../src/repositories/note-repository";
 import { useAuthStore } from "../../src/stores/auth-store";
@@ -351,6 +352,7 @@ describe("mutations e rascunhos dedicados", () => {
     useRepostNoteCacheStore.getState().update({ content: "Minha reflexão" });
     const note = await new MutationObserver(client, noteMutations.repostDraft(String(original.id))).mutate();
     expect(note).toMatchObject({ noteType: "repost", content: "Minha reflexão" });
+    expect(selectRepost(note)).toMatchObject({ showComment: true, original: { id: original.id } });
     expect(testDb.select().from(noteReposts).all())
       .toMatchObject([{ noteId: original.id, repostId: note.id }]);
     expect(useRepostNoteCacheStore.getState().expiresAt).toBe(0);
@@ -364,6 +366,7 @@ describe("mutations e rascunhos dedicados", () => {
       content: "Meu dia", behaviorReport: "Caminhei no parque.", noteBehaviors: [behavior.id],
     });
     const revisited = await new MutationObserver(client, noteMutations.revisit()).mutate(original);
+    expect(selectRepost(revisited)).toMatchObject({ showComment: false, original: { id: original.id } });
     expect(revisited).toMatchObject({
       noteType: "repost", behaviorReport: original.behaviorReport, noteBehaviors: [{ behavior }],
     });
