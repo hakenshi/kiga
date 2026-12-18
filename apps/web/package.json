@@ -10,31 +10,33 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@better-auth/mongo-adapter": "^1.7.30",
-    "@hookform/resolvers": "^6.0.0",
+    "@hookform/resolvers": "catalog:",
     "@tanstack/react-table": "^9.3.1",
     "better-auth": "^1.7.30",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "drizzle-orm": "^0.45.4",
+    "drizzle-orm": "catalog:",
     "lucide-react": "^1.94.0",
     "mongodb": "^7.10.1",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-hook-form": "^7.90.0",
-    "zod": "^4.6.5"
+    "react-hook-form": "catalog:",
+    "server-only": "^0.0.1",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/bun": "catalog:",
     "@types/node": "^20",
-    "@types/react": "^19",
+    "@types/react": "catalog:",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
-    "drizzle-kit": "^0.31.11",
+    "drizzle-kit": "catalog:",
     "shadcn": "^4.24.1",
     "tailwindcss": "4.3.3",
     "tw-animate-css": "^1.5.0",
-    "typescript": "^5"
+    "typescript": "catalog:"
   },
   "packageManager": "bun@1.4.4",
   "ignoreScripts": [
