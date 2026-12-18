@@ -25,7 +25,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ImageCropperModal from "@/components/composer/drawers/image-cropper-modal";
 import ProfileBackground from "@/components/profile/background";
 import { useThemeColors } from "@/components/theme-provider";
-import { Avatar, AvatarFallbackText, AvatarImage } from "@/components/ui/avatar";
+import {
+  Avatar,
+  AvatarFallbackText,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import {
   FormControl,
   FormControlError,
@@ -116,7 +120,7 @@ export default function EditProfilePage() {
   const onSubmit = (formData: ProfileUpdateSchema["input"]) => {
     updateProfile.mutate(formData, {
       onSuccess: () => {
-        router.back()
+        router.back();
       },
     });
   };
@@ -149,7 +153,11 @@ export default function EditProfilePage() {
           {updateProfile.isPending ? (
             <ActivityIndicator size="small" color={colors.primaryForeground} />
           ) : (
-            <Text weight="bold" size="xs" className="text-[13px] text-primary-foreground">
+            <Text
+              weight="bold"
+              size="xs"
+              className="text-[13px] text-primary-foreground"
+            >
               Salvar
             </Text>
           )}
@@ -164,10 +172,7 @@ export default function EditProfilePage() {
         >
           {/* Editable Cover & Avatar Hero */}
           <View className="w-full bg-card border-b border-border/85">
-            <ProfileBackground
-              uri={bannerPreview}
-              className="h-29"
-            >
+            <ProfileBackground uri={bannerPreview} className="h-29">
               <Pressable
                 testID="edit-profile-banner-button"
                 onPress={() => pickImage("banner")}
@@ -231,7 +236,9 @@ export default function EditProfilePage() {
 
               {Boolean(bannerPreview) && (
                 <Pressable
-                  onPress={() => setValue("bannerUrl", "", { shouldDirty: true })}
+                  onPress={() =>
+                    setValue("bannerUrl", "", { shouldDirty: true })
+                  }
                   hitSlop={6}
                   className="px-3 py-1.5 rounded-full bg-secondary border border-border/85 active:opacity-75"
                 >
@@ -347,7 +354,9 @@ export default function EditProfilePage() {
               render={({ field }) => (
                 <FormControl isInvalid={Boolean(errors.birthDate)}>
                   <FormControlLabel>
-                    <FormControlLabelText>Data de nascimento</FormControlLabelText>
+                    <FormControlLabelText>
+                      Data de nascimento
+                    </FormControlLabelText>
                   </FormControlLabel>
                   <Input>
                     <InputSlot>
@@ -357,11 +366,13 @@ export default function EditProfilePage() {
                       testID="edit-profile-birthdate-input"
                       keyboardType="numeric"
                       maxLength={10}
-                      onChangeText={(text) => field.onChange(formatDateMask(text))}
+                      onChangeText={(text) =>
+                        field.onChange(formatDateMask(text))
+                      }
                       value={
                         field.value instanceof Date
                           ? format(field.value, "dd/MM/yyyy")
-                          : field.value ?? ""
+                          : (field.value ?? "")
                       }
                       onBlur={field.onBlur}
                       placeholder="DD/MM/AAAA"
@@ -392,10 +403,11 @@ export default function EditProfilePage() {
                           key={option.value}
                           testID={`edit-gender-${option.value}`}
                           onPress={() => field.onChange(option.value)}
-                          className={`px-3.5 py-2 rounded-full border items-center justify-center ${isSelected
-                            ? "bg-primary border-primary"
-                            : "bg-secondary border-border/85"
-                            }`}
+                          className={`px-3.5 py-2 rounded-full border items-center justify-center ${
+                            isSelected
+                              ? "bg-primary border-primary"
+                              : "bg-secondary border-border/85"
+                          }`}
                         >
                           <Text
                             weight={isSelected ? "semibold" : "medium"}
@@ -433,10 +445,11 @@ export default function EditProfilePage() {
                           key={option.value}
                           testID={`edit-pronoun-${option.value}`}
                           onPress={() => field.onChange(option.value)}
-                          className={`px-3.5 py-2 rounded-full border items-center justify-center ${isSelected
-                            ? "bg-primary border-primary"
-                            : "bg-secondary border-border/85"
-                            }`}
+                          className={`px-3.5 py-2 rounded-full border items-center justify-center ${
+                            isSelected
+                              ? "bg-primary border-primary"
+                              : "bg-secondary border-border/85"
+                          }`}
                         >
                           <Text
                             weight={isSelected ? "semibold" : "medium"}

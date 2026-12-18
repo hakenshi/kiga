@@ -10,10 +10,11 @@ import SaveButton from "./composer-header/save-button";
 export default function RepostNoteHeader() {
   const router = useRouter();
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
-  const moodId = useRepostNoteCacheStore(state => state.note.moodId);
-  const toggleMood = useRepostNoteCacheStore(state => state.toggleMood);
+  const moodId = useRepostNoteCacheStore((state) => state.note.moodId);
+  const toggleMood = useRepostNoteCacheStore((state) => state.toggleMood);
   const save = useMutation(noteMutations.repostDraft(noteId));
-  const submit = () => save.mutate(undefined, { onSuccess: () => router.back() });
+  const submit = () =>
+    save.mutate(undefined, { onSuccess: () => router.back() });
   const close = () => {
     router.back();
   };

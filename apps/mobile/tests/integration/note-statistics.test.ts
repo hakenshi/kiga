@@ -1,6 +1,16 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { MutationObserver, QueryObserver, type QueryClient } from "@tanstack/react-query";
-import { behaviors, emotions, moods, reactions, thoughts } from "../../src/lib/db/schema";
+import {
+  MutationObserver,
+  QueryObserver,
+  type QueryClient,
+} from "@tanstack/react-query";
+import {
+  behaviors,
+  emotions,
+  moods,
+  reactions,
+  thoughts,
+} from "../../src/lib/db/schema";
 import { createQueryClient } from "../../src/lib/query-client";
 import { noteKeys } from "../../src/queries/notes/keys";
 import { noteMutations } from "../../src/queries/notes/mutations";
@@ -13,13 +23,32 @@ import { seedUsers } from "../helpers/seed";
 let owner: User;
 let other: User;
 let client: QueryClient;
-let moodIds: { muitoMal: number; mal: number; neutro: number; bem: number; muitoBem: number };
-let catalogIds: { thought: number; emotion: number; reaction: number; behavior: number; extraThought: number };
+let moodIds: {
+  muitoMal: number;
+  mal: number;
+  neutro: number;
+  bem: number;
+  muitoBem: number;
+};
+let catalogIds: {
+  thought: number;
+  emotion: number;
+  reaction: number;
+  behavior: number;
+  extraThought: number;
+};
 
 const NOW = new Date(2026, 10, 15, 14, 0, 0);
 
 function daysAgo(days: number, hour = 12) {
-  return new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - days, hour, 0, 0);
+  return new Date(
+    NOW.getFullYear(),
+    NOW.getMonth(),
+    NOW.getDate() - days,
+    hour,
+    0,
+    0,
+  );
 }
 
 beforeEach(() => {
@@ -30,13 +59,47 @@ beforeEach(() => {
   client = createQueryClient();
   useAuthStore.getState().setUser({ user: owner, isAuthenticated: true });
 
-  const insertedMoods = testDb.insert(moods).values([
-    { name: "Muito Mal", label: "Muito Mal", icon: "angry", color: "#B91C1C", border: "#FECACA" },
-    { name: "Mal", label: "Mal", icon: "frown", color: "#C2410C", border: "#FED7AA" },
-    { name: "Neutro", label: "Neutro", icon: "meh", color: "#52525B", border: "#E4E4E7" },
-    { name: "Bem", label: "Bem", icon: "smile", color: "#15803D", border: "#BBF7D0" },
-    { name: "Muito Bem", label: "Muito Bem", icon: "laugh", color: "#047857", border: "#A7F3D0" },
-  ]).returning().all();
+  const insertedMoods = testDb
+    .insert(moods)
+    .values([
+      {
+        name: "Muito Mal",
+        label: "Muito Mal",
+        icon: "angry",
+        color: "#B91C1C",
+        border: "#FECACA",
+      },
+      {
+        name: "Mal",
+        label: "Mal",
+        icon: "frown",
+        color: "#C2410C",
+        border: "#FED7AA",
+      },
+      {
+        name: "Neutro",
+        label: "Neutro",
+        icon: "meh",
+        color: "#52525B",
+        border: "#E4E4E7",
+      },
+      {
+        name: "Bem",
+        label: "Bem",
+        icon: "smile",
+        color: "#15803D",
+        border: "#BBF7D0",
+      },
+      {
+        name: "Muito Bem",
+        label: "Muito Bem",
+        icon: "laugh",
+        color: "#047857",
+        border: "#A7F3D0",
+      },
+    ])
+    .returning()
+    .all();
 
   moodIds = {
     muitoMal: insertedMoods[0]!.id,
@@ -46,11 +109,31 @@ beforeEach(() => {
     muitoBem: insertedMoods[4]!.id,
   };
 
-  const thought = testDb.insert(thoughts).values({ name: "Tudo ou nada" }).returning().get();
-  const extraThought = testDb.insert(thoughts).values({ name: "Catastrofização" }).returning().get();
-  const emotion = testDb.insert(emotions).values({ name: "Ansiedade antecipatória" }).returning().get();
-  const reaction = testDb.insert(reactions).values({ name: "Tensão nos ombros" }).returning().get();
-  const behavior = testDb.insert(behaviors).values({ content: "Respiração", icon: "footprints" }).returning().get();
+  const thought = testDb
+    .insert(thoughts)
+    .values({ name: "Tudo ou nada" })
+    .returning()
+    .get();
+  const extraThought = testDb
+    .insert(thoughts)
+    .values({ name: "Catastrofização" })
+    .returning()
+    .get();
+  const emotion = testDb
+    .insert(emotions)
+    .values({ name: "Ansiedade antecipatória" })
+    .returning()
+    .get();
+  const reaction = testDb
+    .insert(reactions)
+    .values({ name: "Tensão nos ombros" })
+    .returning()
+    .get();
+  const behavior = testDb
+    .insert(behaviors)
+    .values({ content: "Respiração", icon: "footprints" })
+    .returning()
+    .get();
 
   catalogIds = {
     thought: thought.id,
@@ -126,28 +209,70 @@ describe("NoteRepository.statistics", () => {
       percentage: 67,
     });
     expect(stats7d.patterns).toHaveLength(4);
-    expect(stats7d.patterns[0]).toMatchObject({ kind: "emotion", label: "Ansiedade antecipatória", count: 3, percentage: 100 });
-    expect(stats7d.patterns[1]).toMatchObject({ kind: "thought", label: "Tudo ou nada", count: 3, percentage: 100 });
-    expect(stats7d.patterns[2]).toMatchObject({ kind: "behavior", label: "Respiração", count: 2, percentage: 67 });
-    expect(stats7d.patterns[3]).toMatchObject({ kind: "reaction", label: "Tensão nos ombros", count: 1, percentage: 33 });
+    expect(stats7d.patterns[0]).toMatchObject({
+      kind: "emotion",
+      label: "Ansiedade antecipatória",
+      count: 3,
+      percentage: 100,
+    });
+    expect(stats7d.patterns[1]).toMatchObject({
+      kind: "thought",
+      label: "Tudo ou nada",
+      count: 3,
+      percentage: 100,
+    });
+    expect(stats7d.patterns[2]).toMatchObject({
+      kind: "behavior",
+      label: "Respiração",
+      count: 2,
+      percentage: 67,
+    });
+    expect(stats7d.patterns[3]).toMatchObject({
+      kind: "reaction",
+      label: "Tensão nos ombros",
+      count: 1,
+      percentage: 33,
+    });
 
     const stats30d = NoteRepository.statistics("30d", NOW);
     expect(stats30d.totalNotes).toBe(4);
-    expect(stats30d.predominantMood).toMatchObject({ name: "Bem", count: 2, totalNotes: 4, percentage: 50 });
+    expect(stats30d.predominantMood).toMatchObject({
+      name: "Bem",
+      count: 2,
+      totalNotes: 4,
+      percentage: 50,
+    });
     expect(stats30d.heatmap.activeDays).toBe(4);
   });
 
   test("preserva constância ancorada em ontem e resolve desempate no heatmap pelo registro mais recente do dia", () => {
-    NoteRepository.create({ content: "Manhã", date: daysAgo(1, 9), moodId: moodIds.mal });
-    NoteRepository.create({ content: "Noite", date: daysAgo(1, 20), moodId: moodIds.muitoBem });
-    NoteRepository.create({ content: "2 dias atrás", date: daysAgo(2, 10), moodId: moodIds.bem });
+    NoteRepository.create({
+      content: "Manhã",
+      date: daysAgo(1, 9),
+      moodId: moodIds.mal,
+    });
+    NoteRepository.create({
+      content: "Noite",
+      date: daysAgo(1, 20),
+      moodId: moodIds.muitoBem,
+    });
+    NoteRepository.create({
+      content: "2 dias atrás",
+      date: daysAgo(2, 10),
+      moodId: moodIds.bem,
+    });
 
     const stats = NoteRepository.statistics("30d", NOW);
     expect(stats.streakDays).toBe(2);
 
     const yesterdayKey = daysAgo(1).toDateString();
-    const yesterdayCell = stats.heatmap.days.find((d) => d.date.toDateString() === yesterdayKey);
-    expect(yesterdayCell).toMatchObject({ moodId: moodIds.muitoBem, moodName: "Muito Bem" });
+    const yesterdayCell = stats.heatmap.days.find(
+      (d) => d.date.toDateString() === yesterdayKey,
+    );
+    expect(yesterdayCell).toMatchObject({
+      moodId: moodIds.muitoBem,
+      moodName: "Muito Bem",
+    });
   });
 
   test("ignora notas excluídas logicamente e isola estatísticas entre contas", () => {
@@ -180,7 +305,9 @@ describe("NoteRepository.statistics", () => {
     const unsubscribe = observer.subscribe(() => {});
 
     expect(observer.getCurrentResult().data?.totalNotes).toBe(0);
-    expect(noteKeys.statistics(owner.id, "7d")).not.toEqual(noteKeys.statistics(owner.id, "30d"));
+    expect(noteKeys.statistics(owner.id, "7d")).not.toEqual(
+      noteKeys.statistics(owner.id, "30d"),
+    );
 
     await new MutationObserver(client, noteMutations.create()).mutate({
       noteType: "note",

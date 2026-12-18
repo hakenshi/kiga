@@ -41,7 +41,9 @@ function findFamilyIndex(colors: ColorFamily[], hex: string): number {
 
 const COLUMNS = 5;
 
-function chunkColors(colors: ColorFamily[]): { family: ColorFamily; index: number }[][] {
+function chunkColors(
+  colors: ColorFamily[],
+): { family: ColorFamily; index: number }[][] {
   const rows: { family: ColorFamily; index: number }[][] = [];
   for (let i = 0; i < colors.length; i += COLUMNS) {
     rows.push(
@@ -67,7 +69,8 @@ export default function ThemeColorPicker({
   const initialFamilyIndex = findFamilyIndex(colors, initialColor);
   const initialFamily = colors[initialFamilyIndex] ?? colors[0];
 
-  const [selectedFamilyIndex, setSelectedFamilyIndex] = useState(initialFamilyIndex);
+  const [selectedFamilyIndex, setSelectedFamilyIndex] =
+    useState(initialFamilyIndex);
   const [selectedHex, setSelectedHex] = useState(
     initialColor || initialFamily?.preview || "#18181B",
   );
@@ -88,7 +91,10 @@ export default function ThemeColorPicker({
 
     setSelectedFamilyIndex(index);
 
-    if (currentShadeIndex >= 0 && currentShadeIndex < nextFamily.shades.length) {
+    if (
+      currentShadeIndex >= 0 &&
+      currentShadeIndex < nextFamily.shades.length
+    ) {
       setSelectedHex(nextFamily.shades[currentShadeIndex]);
       return;
     }
@@ -169,7 +175,11 @@ export default function ThemeColorPicker({
                     style={{ backgroundColor: shade }}
                   >
                     {isSelectedShade && (
-                      <CheckIcon size={12} color={checkColor} strokeWidth={2.5} />
+                      <CheckIcon
+                        size={12}
+                        color={checkColor}
+                        strokeWidth={2.5}
+                      />
                     )}
                   </Pressable>
                 );
@@ -204,7 +214,11 @@ export default function ThemeColorPicker({
                         }`}
                       >
                         {isSelected && (
-                          <CheckIcon size={16} color={checkColor} strokeWidth={2.5} />
+                          <CheckIcon
+                            size={16}
+                            color={checkColor}
+                            strokeWidth={2.5}
+                          />
                         )}
                       </View>
                       <Text
@@ -218,9 +232,11 @@ export default function ThemeColorPicker({
                     </Pressable>
                   );
                 })}
-                {Array.from({ length: COLUMNS - row.length }).map((_, emptyIndex) => (
-                  <View key={`empty-${emptyIndex}`} className="flex-1" />
-                ))}
+                {Array.from({ length: COLUMNS - row.length }).map(
+                  (_, emptyIndex) => (
+                    <View key={`empty-${emptyIndex}`} className="flex-1" />
+                  ),
+                )}
               </HStack>
             ))}
           </VStack>

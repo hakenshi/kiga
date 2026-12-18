@@ -1,5 +1,8 @@
 import { AuthSubtitle, AuthTitle } from "@/components/auth/auth-pages-header";
-import { AuthButtonNext, AuthButtonsContainer } from "@/components/auth/auth-pages-buttons";
+import {
+  AuthButtonNext,
+  AuthButtonsContainer,
+} from "@/components/auth/auth-pages-buttons";
 import { Button, ButtonGroup, ButtonText } from "@/components/ui/button";
 import {
   FormControl,
@@ -67,109 +70,107 @@ export default function LoginPage() {
           <AuthSubtitle>Acesse sua conta para continuar no Kiga</AuthSubtitle>
         </VStack>
         <VStack space="lg" className="flex-1 pt-8">
-        <Controller
-          control={control}
-          name="username"
-          render={({ field }) => (
-            <FormControl isRequired isInvalid={Boolean(errors.username)}>
-              <FormControlLabel>
-                <FormControlLabelText>
-                  Nome de Usuário
-                </FormControlLabelText>
-              </FormControlLabel>
-              <Input>
-                <InputSlot>
-                  <InputIcon as={AtSign} />
-                </InputSlot>
-                <InputField
-                  testID="username-input"
-                  autoCapitalize="none"
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  placeholder="Insira seu nome de usuário"
-                />
-              </Input>
-              <FormControlError>
-                <FormControlErrorText>
-                  {errors.username?.message}
-                </FormControlErrorText>
-              </FormControlError>
-            </FormControl>
-          )}
-        />
+          <Controller
+            control={control}
+            name="username"
+            render={({ field }) => (
+              <FormControl isRequired isInvalid={Boolean(errors.username)}>
+                <FormControlLabel>
+                  <FormControlLabelText>Nome de Usuário</FormControlLabelText>
+                </FormControlLabel>
+                <Input>
+                  <InputSlot>
+                    <InputIcon as={AtSign} />
+                  </InputSlot>
+                  <InputField
+                    testID="username-input"
+                    autoCapitalize="none"
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    placeholder="Insira seu nome de usuário"
+                  />
+                </Input>
+                <FormControlError>
+                  <FormControlErrorText>
+                    {errors.username?.message}
+                  </FormControlErrorText>
+                </FormControlError>
+              </FormControl>
+            )}
+          />
 
-        <Controller
-          control={control}
-          name="password"
-          render={({ field }) => (
-            <FormControl isRequired isInvalid={Boolean(errors.password)}>
-              <FormControlLabel>
-                <FormControlLabelText>Senha</FormControlLabelText>
-              </FormControlLabel>
-              <Input>
-                <InputSlot>
-                  <InputIcon as={Lock} />
-                </InputSlot>
-                <InputField
-                  testID="password-input"
-                  type={showPassword ? "text" : "password"}
-                  secureTextEntry={!showPassword}
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  placeholder="•••••••"
-                />
-                <InputSlot onPress={() => setShowPassword(!showPassword)}>
-                  <InputIcon as={showPassword ? EyeOff : Eye} />
-                </InputSlot>
-              </Input>
-              <FormControlError>
-                <FormControlErrorText>
-                  {errors.password?.message}
-                </FormControlErrorText>
-              </FormControlError>
-            </FormControl>
-          )}
-        />
+          <Controller
+            control={control}
+            name="password"
+            render={({ field }) => (
+              <FormControl isRequired isInvalid={Boolean(errors.password)}>
+                <FormControlLabel>
+                  <FormControlLabelText>Senha</FormControlLabelText>
+                </FormControlLabel>
+                <Input>
+                  <InputSlot>
+                    <InputIcon as={Lock} />
+                  </InputSlot>
+                  <InputField
+                    testID="password-input"
+                    type={showPassword ? "text" : "password"}
+                    secureTextEntry={!showPassword}
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    placeholder="•••••••"
+                  />
+                  <InputSlot onPress={() => setShowPassword(!showPassword)}>
+                    <InputIcon as={showPassword ? EyeOff : Eye} />
+                  </InputSlot>
+                </Input>
+                <FormControlError>
+                  <FormControlErrorText>
+                    {errors.password?.message}
+                  </FormControlErrorText>
+                </FormControlError>
+              </FormControl>
+            )}
+          />
 
-        {/* <HStack className="justify-between items-center py-1"> */}
-        {/*   <FormControlLabel> */}
-        {/*     <FormControlLabelText className="text-zinc-600 text-sm"> */}
-        {/*       Fazer login na nuvem? */}
-        {/*     </FormControlLabelText> */}
-        {/*   </FormControlLabel> */}
-        {/*   <Switch */}
-        {/*     value={useCloud} */}
-        {/*     onValueChange={(val) => setUseCloud(val)} */}
-        {/*   /> */}
-        {/* </HStack> */}
-      </VStack>
-
-      <AuthButtonsContainer>
-        <VStack space="md" className="w-full">
-          <AuthButtonNext
-            testId="login-button"
-            disabled={login.isPending}
-            onPress={handleSubmit(submit)}
-          >
-            Entrar
-          </AuthButtonNext>
-
-          <ButtonGroup className="justify-center items-center">
-            <Link href="/" asChild>
-              <Button variant="link" className="shadow-none">
-                <ButtonText>Início</ButtonText>
-              </Button>
-            </Link>
-            <Link href="/(auth)/register" asChild>
-              <Button variant="link" className="shadow-none">
-                <ButtonText>Criar uma conta</ButtonText>
-              </Button>
-            </Link>
-          </ButtonGroup>
+          {/* <HStack className="justify-between items-center py-1"> */}
+          {/*   <FormControlLabel> */}
+          {/*     <FormControlLabelText className="text-zinc-600 text-sm"> */}
+          {/*       Fazer login na nuvem? */}
+          {/*     </FormControlLabelText> */}
+          {/*   </FormControlLabel> */}
+          {/*   <Switch */}
+          {/*     value={useCloud} */}
+          {/*     onValueChange={(val) => setUseCloud(val)} */}
+          {/*   /> */}
+          {/* </HStack> */}
         </VStack>
-      </AuthButtonsContainer>
+
+        <AuthButtonsContainer>
+          <VStack space="md" className="w-full">
+            <AuthButtonNext
+              testId="login-button"
+              disabled={login.isPending}
+              onPress={handleSubmit(submit)}
+            >
+              Entrar
+            </AuthButtonNext>
+
+            <ButtonGroup className="justify-center items-center">
+              <Link href="/" asChild>
+                <Button variant="link" className="shadow-none">
+                  <ButtonText>Início</ButtonText>
+                </Button>
+              </Link>
+              <Link href="/(auth)/register" asChild>
+                <Button variant="link" className="shadow-none">
+                  <ButtonText>Criar uma conta</ButtonText>
+                </Button>
+              </Link>
+            </ButtonGroup>
+          </VStack>
+        </AuthButtonsContainer>
       </VStack>
     </ScrollView>
   );

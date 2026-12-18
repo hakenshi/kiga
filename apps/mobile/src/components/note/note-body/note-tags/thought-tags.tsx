@@ -30,7 +30,12 @@ function Expanded({ size, thoughts, onCollapse }: ExpandedProps) {
   return (
     <BadgeGroup wrap className="max-w-full">
       {thoughts.map(({ thought }) => (
-        <Badge key={thought.id} variant="thought" size={size} className="max-w-full">
+        <Badge
+          key={thought.id}
+          variant="thought"
+          size={size}
+          className="max-w-full"
+        >
           <BadgeIcon as={Brain} />
           <BadgeText className="font-medium">“{thought.name}”</BadgeText>
         </Badge>
@@ -46,11 +51,25 @@ function Expanded({ size, thoughts, onCollapse }: ExpandedProps) {
 export default function ThoughtTags({ size = "sm" }: Props) {
   const [expandedTags, setExpandedTags] = useState(false);
 
-  const { note: { noteThoughts: thoughts } } = useNote()
+  const {
+    note: { noteThoughts: thoughts },
+  } = useNote();
 
   if (thoughts.length === 0) return null;
   if (!expandedTags) {
-    return <Summary size={size} count={thoughts.length} onExpand={() => setExpandedTags(true)} />;
+    return (
+      <Summary
+        size={size}
+        count={thoughts.length}
+        onExpand={() => setExpandedTags(true)}
+      />
+    );
   }
-  return <Expanded size={size} thoughts={thoughts} onCollapse={() => setExpandedTags(false)} />;
+  return (
+    <Expanded
+      size={size}
+      thoughts={thoughts}
+      onCollapse={() => setExpandedTags(false)}
+    />
+  );
 }

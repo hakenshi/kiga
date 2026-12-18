@@ -3,7 +3,7 @@ import { X } from "lucide-react-native";
 import { View, Pressable } from "react-native";
 
 interface CloseButtonProps {
-  close: VoidFunction
+  close: VoidFunction;
 }
 
 export default function CloseButton({ close }: CloseButtonProps) {
@@ -18,5 +18,5 @@ export default function CloseButton({ close }: CloseButtonProps) {
         <X size={22} color={colors.foreground} />
       </Pressable>
     </View>
-  )
+  );
 }

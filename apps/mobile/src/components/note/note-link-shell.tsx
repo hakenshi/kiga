@@ -4,21 +4,21 @@ import { Pressable } from "react-native";
 import NoteContextProvider from "./note-context";
 
 interface Props extends PropsWithChildren {
-  note: Note
+  note: Note;
 }
 
 export default function NoteLinkShell({ children, note }: Props) {
-
   return (
     <NoteContextProvider note={note}>
-
-      <Link href={{ pathname: "/home/view-note", params: { noteId: note.id } }}
+      <Link
+        href={{ pathname: "/home/view-note", params: { noteId: note.id } }}
         push
-        asChild>
+        asChild
+      >
         <Pressable className="border-b border-border/85 px-4 py-4 bg-card gap-2.5 active:bg-secondary/60">
           {children}
         </Pressable>
       </Link>
-    </NoteContextProvider >
+    </NoteContextProvider>
   );
 }

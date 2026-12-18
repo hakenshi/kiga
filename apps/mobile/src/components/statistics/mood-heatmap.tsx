@@ -10,13 +10,21 @@ interface MoodHeatmapProps {
 
 export default function MoodHeatmap({ heatmap }: MoodHeatmapProps) {
   return (
-    <VStack className="w-full bg-card border-b border-border/90 px-4 py-3.5" space="md">
+    <VStack
+      className="w-full bg-card border-b border-border/90 px-4 py-3.5"
+      space="md"
+    >
       <HStack className="items-center justify-between" space="sm">
         <Text variant="heading" size="base">
           Mapa de humor
         </Text>
         <View className="rounded-full border border-border/85 bg-secondary px-2.5 py-0.5">
-          <Text variant="muted" size="xs" weight="semibold" className="text-[11px]">
+          <Text
+            variant="muted"
+            size="xs"
+            weight="semibold"
+            className="text-[11px]"
+          >
             {heatmap.summaryLabel}
           </Text>
         </View>
@@ -25,7 +33,13 @@ export default function MoodHeatmap({ heatmap }: MoodHeatmapProps) {
       <VStack space="xs">
         <HStack className="pl-8 justify-between items-center">
           {heatmap.monthLabels.map((month) => (
-            <Text key={month.key} variant="muted" size="xs" weight="medium" className="text-[11px]">
+            <Text
+              key={month.key}
+              variant="muted"
+              size="xs"
+              weight="medium"
+              className="text-[11px]"
+            >
               {month.label}
             </Text>
           ))}
@@ -36,7 +50,12 @@ export default function MoodHeatmap({ heatmap }: MoodHeatmapProps) {
             {heatmap.weekdayLabels.map((label, index) => (
               <View key={index} className="flex-1 justify-center">
                 {label.length > 0 && (
-                  <Text variant="muted" size="xs" weight="medium" className="text-[10px]">
+                  <Text
+                    variant="muted"
+                    size="xs"
+                    weight="medium"
+                    className="text-[10px]"
+                  >
                     {label}
                   </Text>
                 )}
@@ -75,7 +94,12 @@ export default function MoodHeatmap({ heatmap }: MoodHeatmapProps) {
                 borderColor: item.borderColor,
               }}
             />
-            <Text variant="muted" size="xs" weight="medium" className="text-[10px]">
+            <Text
+              variant="muted"
+              size="xs"
+              weight="medium"
+              className="text-[10px]"
+            >
               {item.label}
             </Text>
           </HStack>

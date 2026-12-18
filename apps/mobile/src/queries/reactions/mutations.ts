@@ -8,18 +8,25 @@ export const reactionMutations = {
   update: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
-      mutationFn: async ({ id, data }: { id: number; data: Pick<ReactionUpdate, "name" | "categoryId"> }) =>
-        ReactionRepository.update(id, data),
-      onSuccess: (_reaction, _data, _result, { client }) => Promise.all([
-        client.invalidateQueries({ queryKey: reactionKeys.all(userId) }),
-        client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
-      ]),
+      mutationFn: async ({
+        id,
+        data,
+      }: {
+        id: number;
+        data: Pick<ReactionUpdate, "name" | "categoryId">;
+      }) => ReactionRepository.update(id, data),
+      onSuccess: (_reaction, _data, _result, { client }) =>
+        Promise.all([
+          client.invalidateQueries({ queryKey: reactionKeys.all(userId) }),
+          client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
+        ]),
     });
   },
   create: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
-      mutationFn: async (data: ReactionInsert) => ReactionRepository.create(data),
+      mutationFn: async (data: ReactionInsert) =>
+        ReactionRepository.create(data),
       onSuccess: (_reaction, _data, _result, { client }) =>
         client.invalidateQueries({ queryKey: reactionKeys.all(userId) }),
     });
@@ -28,10 +35,11 @@ export const reactionMutations = {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
       mutationFn: async (ids: number[]) => ReactionRepository.delete(ids),
-      onSuccess: (_deleted, _ids, _result, { client }) => Promise.all([
-        client.invalidateQueries({ queryKey: reactionKeys.all(userId) }),
-        client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
-      ]),
+      onSuccess: (_deleted, _ids, _result, { client }) =>
+        Promise.all([
+          client.invalidateQueries({ queryKey: reactionKeys.all(userId) }),
+          client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
+        ]),
     });
   },
 };

@@ -2,38 +2,38 @@ module.exports = function (api) {
   api.cache(true);
 
   return {
-    presets: [['babel-preset-expo']],
+    presets: [["babel-preset-expo"]],
 
     plugins: [
       [
-        'module-resolver',
+        "module-resolver",
         {
-          root: ['./src'],
+          root: ["./src"],
           extensions: [
-            '.ios.js',
-            '.android.js',
-            '.ios.tsx',
-            '.android.tsx',
-            '.ios.ts',
-            '.android.ts',
-            '.ts',
-            '.tsx',
-            '.js',
-            '.jsx',
-            '.json',
-            '.png',
-            '.jpg',
-            '.jpeg',
-            '.svg',
+            ".ios.js",
+            ".android.js",
+            ".ios.tsx",
+            ".android.tsx",
+            ".ios.ts",
+            ".android.ts",
+            ".ts",
+            ".tsx",
+            ".js",
+            ".jsx",
+            ".json",
+            ".png",
+            ".jpg",
+            ".jpeg",
+            ".svg",
           ],
           alias: {
-            '@': './src',
-            'tailwind.config': './tailwind.config.js',
+            "@": "./src",
+            "tailwind.config": "./tailwind.config.js",
           },
         },
       ],
-      'react-native-worklets/plugin',
-      ['inline-import', { extensions: ['.sql'] }],
+      "react-native-worklets/plugin",
+      ["inline-import", { extensions: [".sql"] }],
     ],
   };
 };

@@ -1,7 +1,24 @@
 import {
-  behaviors, categories, emotions, fonts, moods, noteBehaviors, noteEmotions,
-  noteImages, noteReactions, noteReplies, noteReposts, notes, noteThoughts,
-  profileImages, reactions, seeds, sessions, themes, thoughts, users,
+  behaviors,
+  categories,
+  emotions,
+  fonts,
+  moods,
+  noteBehaviors,
+  noteEmotions,
+  noteImages,
+  noteReactions,
+  noteReplies,
+  noteReposts,
+  notes,
+  noteThoughts,
+  profileImages,
+  reactions,
+  seeds,
+  sessions,
+  themes,
+  thoughts,
+  users,
 } from "@/lib/db/schema";
 import { createSelectSchema } from "drizzle-zod";
 

@@ -12,5 +12,5 @@ export default function Repost() {
         Revisitou uma nota
       </Text>
     </HStack>
-  )
+  );
 }

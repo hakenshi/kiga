@@ -19,7 +19,7 @@ export const fontQueries = {
     const { id: userId } = AuthRepository.getSession();
     const id = Number(fontId);
     const valid = Number.isInteger(id) && id > 0;
-    const read = () => (valid ? FontRepository.findOne(id) ?? null : null);
+    const read = () => (valid ? (FontRepository.findOne(id) ?? null) : null);
     return queryOptions({
       queryKey: fontKeys.findOne(userId, id),
       enabled: valid,

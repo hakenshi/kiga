@@ -1,4 +1,11 @@
-import { Angry, Frown, Laugh, Meh, Smile, type LucideIcon } from "lucide-react-native";
+import {
+  Angry,
+  Frown,
+  Laugh,
+  Meh,
+  Smile,
+  type LucideIcon,
+} from "lucide-react-native";
 import type { ThemeVariant } from "@/lib/db/schema";
 
 export type MoodLevel = 0 | 1 | 2 | 3 | 4 | 5;
@@ -11,7 +18,10 @@ export interface MoodStyleConfig {
   color: string;
 }
 
-export const HEATMAP_MOOD_COLORS: Record<ThemeVariant, Record<Exclude<MoodLevel, 0>, string>> = {
+export const HEATMAP_MOOD_COLORS: Record<
+  ThemeVariant,
+  Record<Exclude<MoodLevel, 0>, string>
+> = {
   light: {
     1: "#EF4444",
     2: "#F97316",
@@ -28,7 +38,10 @@ export const HEATMAP_MOOD_COLORS: Record<ThemeVariant, Record<Exclude<MoodLevel,
   },
 };
 
-export const MOOD_DARK_BADGE_STYLES: Record<Exclude<MoodLevel, 0>, { bg: string; border: string; color: string }> = {
+export const MOOD_DARK_BADGE_STYLES: Record<
+  Exclude<MoodLevel, 0>,
+  { bg: string; border: string; color: string }
+> = {
   1: { bg: "#450A0A", border: "#991B1B", color: "#FCA5A5" },
   2: { bg: "#431407", border: "#9A3412", color: "#FDBA74" },
   3: { bg: "#27272A", border: "#3F3F46", color: "#D4D4D8" },
@@ -36,7 +49,10 @@ export const MOOD_DARK_BADGE_STYLES: Record<Exclude<MoodLevel, 0>, { bg: string;
   5: { bg: "#022C22", border: "#065F46", color: "#34D399" },
 };
 
-export const HEATMAP_LEGEND_LEVELS: readonly { level: MoodLevel; label: string }[] = [
+export const HEATMAP_LEGEND_LEVELS: readonly {
+  level: MoodLevel;
+  label: string;
+}[] = [
   { level: 0, label: "Vazio" },
   { level: 1, label: "Muito mal" },
   { level: 2, label: "Mal" },
@@ -100,9 +116,11 @@ export function resolveMoodConfig(note?: {
 
   if (moodName) {
     const lower = moodName.toLowerCase();
-    if (lower.includes("muito mal")) return { ...MOOD_BY_ID[1], label: moodName };
+    if (lower.includes("muito mal"))
+      return { ...MOOD_BY_ID[1], label: moodName };
     if (lower.includes("mal")) return { ...MOOD_BY_ID[2], label: moodName };
-    if (lower.includes("muito bem")) return { ...MOOD_BY_ID[5], label: moodName };
+    if (lower.includes("muito bem"))
+      return { ...MOOD_BY_ID[5], label: moodName };
     if (lower.includes("bem")) return { ...MOOD_BY_ID[4], label: moodName };
     return { ...MOOD_BY_ID[3], label: moodName };
   }
@@ -116,7 +134,8 @@ export function resolveMoodLevel(mood?: {
 }): MoodLevel {
   const moodName = mood?.name?.trim().toLowerCase();
   if (moodName) {
-    if (moodName.includes("muito mal") || moodName.includes("péssimo")) return 1;
+    if (moodName.includes("muito mal") || moodName.includes("péssimo"))
+      return 1;
     if (moodName.includes("mal")) return 2;
     if (moodName.includes("muito bem") || moodName.includes("ótimo")) return 5;
     if (moodName.includes("bem")) return 4;

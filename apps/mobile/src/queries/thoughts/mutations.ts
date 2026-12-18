@@ -8,12 +8,18 @@ export const thoughtMutations = {
   update: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
-      mutationFn: async ({ id, data }: { id: number; data: Pick<ThoughtUpdate, "name"> }) =>
-        ThoughtRepository.update(id, { name: data.name }),
-      onSuccess: (_thought, _data, _result, { client }) => Promise.all([
-        client.invalidateQueries({ queryKey: thoughtKeys.all(userId) }),
-        client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
-      ]),
+      mutationFn: async ({
+        id,
+        data,
+      }: {
+        id: number;
+        data: Pick<ThoughtUpdate, "name">;
+      }) => ThoughtRepository.update(id, { name: data.name }),
+      onSuccess: (_thought, _data, _result, { client }) =>
+        Promise.all([
+          client.invalidateQueries({ queryKey: thoughtKeys.all(userId) }),
+          client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
+        ]),
     });
   },
   create: () => {

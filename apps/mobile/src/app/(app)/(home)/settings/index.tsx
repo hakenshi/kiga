@@ -11,25 +11,25 @@ import SettingsContent from "@/components/settings/content";
 import { useAuthStore } from "@/stores/auth-store";
 
 type SettingsListItem = {
-  title: string
-  subtitle: string
-  url: Href
-}
+  title: string;
+  subtitle: string;
+  url: Href;
+};
 
 const settingsListItems: {
-  writingSettings: SettingsListItem[],
+  writingSettings: SettingsListItem[];
   // backupSettings: SettingsListItem[]
 } = {
   writingSettings: [
     {
       url: "/settings/theme",
       title: "Tema",
-      subtitle: "Ajuste a aparência do aplicativo"
+      subtitle: "Ajuste a aparência do aplicativo",
     },
     {
       title: "Minhas Listas",
       subtitle: "Edite suas emoções, pensamentos e reações",
-      url: "/settings/list"
+      url: "/settings/list",
     },
     /* TODO: reativar quando a tela de pessoas e assuntos estiver pronta.
     {
@@ -51,9 +51,9 @@ const settingsListItems: {
       url: "/settings/storage"
     }
   ] */
-}
+};
 export default function SettingsPage() {
-  const router = useRouter()
+  const router = useRouter();
   return (
     <VStack className="flex-1 bg-background" space="xl">
       <SettingsShell>
@@ -65,7 +65,11 @@ export default function SettingsPage() {
         <SettingsContent>
           {settingsListItems.writingSettings.map((item, i) => (
             <Link href={item.url} key={i}>
-              <SettingsItem title={item.title} subtitle={item.subtitle} borderVisible={i !== 0} />
+              <SettingsItem
+                title={item.title}
+                subtitle={item.subtitle}
+                borderVisible={i !== 0}
+              />
             </Link>
           ))}
           {/* <Text className="border-t border-border/85 pt-4" weight="semibold" size="lg">
@@ -76,7 +80,11 @@ export default function SettingsPage() {
               <SettingsItem title={item.title} subtitle={item.subtitle} borderVisible={i !== 0} />
             </Link>
           ))} */}
-          <Text className="border-t border-border/85 pt-4" weight="semibold" size="lg">
+          <Text
+            className="border-t border-border/85 pt-4"
+            weight="semibold"
+            size="lg"
+          >
             Sobre
           </Text>
           <Link href="/settings/faq">
@@ -87,18 +95,19 @@ export default function SettingsPage() {
             />
           </Link>
         </SettingsContent>
-      </SettingsShell >
+      </SettingsShell>
       <View className="px-2 justify-center py-6">
-        <Button onPress={() => {
-          useAuthStore.getState().logout()
-          router.push("/")
-        }} variant="destructive">
-          <ButtonText>
-            Sair da conta
-          </ButtonText>
+        <Button
+          onPress={() => {
+            useAuthStore.getState().logout();
+            router.push("/");
+          }}
+          variant="destructive"
+        >
+          <ButtonText>Sair da conta</ButtonText>
           <ButtonIcon as={LogOutIcon} />
         </Button>
       </View>
     </VStack>
-  )
+  );
 }

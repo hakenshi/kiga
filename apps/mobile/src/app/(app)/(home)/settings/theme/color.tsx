@@ -1,17 +1,27 @@
 import ThemeColorPicker from "@/components/settings/theme/color-picker";
 import { ThemeScope, useThemeColors } from "@/components/theme-provider";
-import { Avatar, AvatarFallbackText, AvatarImage } from "@/components/ui/avatar";
+import {
+  Avatar,
+  AvatarFallbackText,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { tailwindColorFamilies } from "@/lib/data/colors";
 import { selectAvatarUrl, useAuthStore } from "@/stores/auth-store";
-import { useNewThemeCacheStore, type ThemeColorField } from "@/stores/new-theme-cache-store";
+import {
+  useNewThemeCacheStore,
+  type ThemeColorField,
+} from "@/stores/new-theme-cache-store";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { HeartIcon, PlusIcon } from "lucide-react-native";
 
-const COLOR_FIELD_INFO: Record<ThemeColorField, { label: string; description: string }> = {
+const COLOR_FIELD_INFO: Record<
+  ThemeColorField,
+  { label: string; description: string }
+> = {
   background: {
     label: "Fundo",
     description: "Aparece no fundo principal atrás dos cards e listas.",
@@ -73,7 +83,10 @@ function LiveThemePreview() {
 
   return (
     <VStack className="bg-background rounded-xl p-3 border border-border/85">
-      <VStack className="bg-card border border-border rounded-xl p-3" space="sm">
+      <VStack
+        className="bg-card border border-border rounded-xl p-3"
+        space="sm"
+      >
         <HStack className="items-center justify-between">
           <HStack className="items-center" space="sm">
             <Avatar className="w-8 h-8">
@@ -108,7 +121,11 @@ function LiveThemePreview() {
             space="xs"
           >
             <HeartIcon size={12} color={colors.mutedForeground} />
-            <Text className="text-secondary-foreground" size="xs" weight="semibold">
+            <Text
+              className="text-secondary-foreground"
+              size="xs"
+              weight="semibold"
+            >
               Guardar
             </Text>
           </HStack>
@@ -125,7 +142,10 @@ function LiveThemePreview() {
 
 export default function ThemeColorPage() {
   const router = useRouter();
-  const { field, title } = useLocalSearchParams<{ field?: string; title?: string }>();
+  const { field, title } = useLocalSearchParams<{
+    field?: string;
+    title?: string;
+  }>();
 
   const colorField: ThemeColorField =
     field && field in COLOR_FIELD_INFO ? (field as ThemeColorField) : "primary";

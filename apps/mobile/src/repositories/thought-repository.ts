@@ -13,7 +13,12 @@ export class ThoughtRepository extends BaseRepository {
   public static create(data: ThoughtInsert) {
     const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newThought] = this.insert(tx, { ...data, userId: user.id }, thoughtInsertSchema, thoughts);
+      const [newThought] = this.insert(
+        tx,
+        { ...data, userId: user.id },
+        thoughtInsertSchema,
+        thoughts,
+      );
 
       if (!newThought) {
         throw new DatabaseException("Falha ao criar pensamento");
@@ -31,23 +36,27 @@ export class ThoughtRepository extends BaseRepository {
     query = query.trim();
     const user = AuthRepository.getSession();
     const nameFilter = query ? like(thoughts.name, `%${query}%`) : undefined;
-    const userThoughts = db.query.thoughts.findMany({
-      where: and(
-        eq(thoughts.userId, user.id),
-        isNull(thoughts.deletedAt),
-        nameFilter,
-      ),
-      orderBy: [asc(thoughts.orderIndex), asc(thoughts.id)],
-    }).sync();
+    const userThoughts = db.query.thoughts
+      .findMany({
+        where: and(
+          eq(thoughts.userId, user.id),
+          isNull(thoughts.deletedAt),
+          nameFilter,
+        ),
+        orderBy: [asc(thoughts.orderIndex), asc(thoughts.id)],
+      })
+      .sync();
 
-    const defaults = db.query.thoughts.findMany({
-      where: and(
-        isNull(thoughts.userId),
-        isNull(thoughts.deletedAt),
-        nameFilter,
-      ),
-      orderBy: [asc(thoughts.orderIndex), asc(thoughts.id)],
-    }).sync()
+    const defaults = db.query.thoughts
+      .findMany({
+        where: and(
+          isNull(thoughts.userId),
+          isNull(thoughts.deletedAt),
+          nameFilter,
+        ),
+        orderBy: [asc(thoughts.orderIndex), asc(thoughts.id)],
+      })
+      .sync();
 
     return [...userThoughts, ...defaults];
   }
@@ -58,7 +67,7 @@ export class ThoughtRepository extends BaseRepository {
       where: and(
         eq(thoughts.id, id),
         isNull(thoughts.deletedAt),
-        or(isNull(thoughts.userId), eq(thoughts.userId, user.id))
+        or(isNull(thoughts.userId), eq(thoughts.userId, user.id)),
       ),
     });
   }
@@ -79,7 +88,9 @@ export class ThoughtRepository extends BaseRepository {
         .all();
 
       if (!updated) {
-        throw new DatabaseException("O pensamento não foi encontrado ou não pode ser alterado.");
+        throw new DatabaseException(
+          "O pensamento não foi encontrado ou não pode ser alterado.",
+        );
       }
 
       return updated;

@@ -13,8 +13,13 @@ export const themeMutations = {
   },
   update: () => {
     return mutationOptions({
-      mutationFn: async ({ themeId, data }: { themeId: number; data: ThemeUpdate }) =>
-        ThemeRepository.update(data, themeId),
+      mutationFn: async ({
+        themeId,
+        data,
+      }: {
+        themeId: number;
+        data: ThemeUpdate;
+      }) => ThemeRepository.update(data, themeId),
       onSuccess: (updated, _variables, _result, { client }) => {
         client.setQueryData(
           themeKeys.list(updated.variant),
@@ -28,7 +33,8 @@ export const themeMutations = {
     return mutationOptions({
       mutationFn: async (themeId: number) => {
         const [theme] = ThemeRepository.delete(themeId);
-        if (!theme) throw new NotFoundException("Não foi possível excluir o tema.");
+        if (!theme)
+          throw new NotFoundException("Não foi possível excluir o tema.");
         return theme;
       },
       onSuccess: (_theme, _id, _result, { client }) =>

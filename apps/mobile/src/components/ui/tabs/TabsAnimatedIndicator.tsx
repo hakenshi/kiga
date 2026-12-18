@@ -1,12 +1,12 @@
-import React from 'react';
-import { StyleSheet, View, type LayoutRectangle } from 'react-native';
+import React from "react";
+import { StyleSheet, View, type LayoutRectangle } from "react-native";
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-} from 'react-native-reanimated';
-import { tabsAnimationConfig } from './animation-config';
+} from "react-native-reanimated";
+import { tabsAnimationConfig } from "./animation-config";
 
 type TabsAnimatedIndicatorProps = React.ComponentPropsWithRef<typeof View> & {
   layout: LayoutRectangle;
@@ -27,8 +27,8 @@ export function TabsAnimatedIndicator({
         {
           duration: tabsAnimationConfig.indicatorDuration,
           reduceMotion: ReduceMotion.System,
-        }
-      )
+        },
+      ),
     );
   }, [x, y, width, height, bounds]);
 
@@ -58,10 +58,10 @@ export function TabsAnimatedIndicator({
 
 const styles = StyleSheet.create({
   indicator: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
-    transformOrigin: 'top left',
+    transformOrigin: "top left",
     zIndex: 0,
   },
 });

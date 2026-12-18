@@ -7,12 +7,12 @@ import { TextInput } from "react-native";
 import Media from "./media";
 
 interface Props {
-  content: string
-  placeholder?: string
-  onChange: (content: string) => void
-  images: string[]
-  onRemoveImage: (uri: string) => void
-  onReplaceImage: (uri: string, replacement: string) => void
+  content: string;
+  placeholder?: string;
+  onChange: (content: string) => void;
+  images: string[];
+  onRemoveImage: (uri: string) => void;
+  onReplaceImage: (uri: string, replacement: string) => void;
 }
 
 export default function ComposerTextArea({
@@ -53,7 +53,11 @@ export default function ComposerTextArea({
             paddingBottom: 0,
           }}
         />
-        <Media images={images} onRemove={onRemoveImage} onReplace={onReplaceImage} />
+        <Media
+          images={images}
+          onRemove={onRemoveImage}
+          onReplace={onReplaceImage}
+        />
       </VStack>
     </HStack>
   );

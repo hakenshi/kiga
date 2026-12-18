@@ -20,8 +20,10 @@ export const categoryMutations = {
   create: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
-      mutationFn: async (data: CategoryInsert) => CategoryRepository.create(data),
-      onSuccess: (_category, _data, _result, { client }) => invalidateCategories(client, userId),
+      mutationFn: async (data: CategoryInsert) =>
+        CategoryRepository.create(data),
+      onSuccess: (_category, _data, _result, { client }) =>
+        invalidateCategories(client, userId),
     });
   },
   remove: () => {
@@ -29,10 +31,12 @@ export const categoryMutations = {
     return mutationOptions({
       mutationFn: async (categoryId: number) => {
         const [category] = await CategoryRepository.delete(categoryId);
-        if (!category) throw new NotFoundException("Não foi possível excluir a categoria.");
+        if (!category)
+          throw new NotFoundException("Não foi possível excluir a categoria.");
         return category;
       },
-      onSuccess: (_category, _id, _result, { client }) => invalidateCategories(client, userId),
+      onSuccess: (_category, _id, _result, { client }) =>
+        invalidateCategories(client, userId),
     });
   },
 };

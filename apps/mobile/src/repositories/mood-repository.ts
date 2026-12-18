@@ -13,7 +13,12 @@ export class MoodRepository extends BaseRepository {
   public static create(data: MoodInsert) {
     const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newMood] = this.insert(tx, { ...data, userId: user.id }, moodInsertSchema, moods);
+      const [newMood] = this.insert(
+        tx,
+        { ...data, userId: user.id },
+        moodInsertSchema,
+        moods,
+      );
 
       if (!newMood) {
         throw new DatabaseException("Falha ao criar humor");
@@ -31,19 +36,23 @@ export class MoodRepository extends BaseRepository {
     query = query.trim();
     const user = AuthRepository.getSession();
     const nameFilter = query ? like(moods.name, `%${query}%`) : undefined;
-    const userMoods = db.query.moods.findMany({
-      where: and(
-        eq(moods.userId, user.id),
-        isNull(moods.deletedAt),
-        nameFilter,
-      ),
-      orderBy: [asc(moods.id)],
-    }).sync();
+    const userMoods = db.query.moods
+      .findMany({
+        where: and(
+          eq(moods.userId, user.id),
+          isNull(moods.deletedAt),
+          nameFilter,
+        ),
+        orderBy: [asc(moods.id)],
+      })
+      .sync();
 
-    const defaultMoods = db.query.moods.findMany({
-      where: and(isNull(moods.userId), isNull(moods.deletedAt), nameFilter),
-      orderBy: [asc(moods.id)],
-    }).sync();
+    const defaultMoods = db.query.moods
+      .findMany({
+        where: and(isNull(moods.userId), isNull(moods.deletedAt), nameFilter),
+        orderBy: [asc(moods.id)],
+      })
+      .sync();
     return [...userMoods, ...defaultMoods];
   }
 
@@ -53,7 +62,7 @@ export class MoodRepository extends BaseRepository {
       where: and(
         eq(moods.id, id),
         isNull(moods.deletedAt),
-        or(isNull(moods.userId), eq(moods.userId, user.id))
+        or(isNull(moods.userId), eq(moods.userId, user.id)),
       ),
     });
   }
@@ -74,7 +83,9 @@ export class MoodRepository extends BaseRepository {
         .all();
 
       if (!updated) {
-        throw new DatabaseException("O humor não foi encontrado ou não pode ser alterado.");
+        throw new DatabaseException(
+          "O humor não foi encontrado ou não pode ser alterado.",
+        );
       }
 
       return updated;

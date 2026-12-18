@@ -1,15 +1,15 @@
-'use client';
-import React from 'react';
-import { useThemeColors } from '@/components/theme-provider';
-import { createInput } from '@gluestack-ui/core/input/creator';
-import { View, Pressable, TextInput } from 'react-native';
-import { tva } from '@gluestack-ui/utils/nativewind-utils';
-import { withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
-import { styled } from 'nativewind';
-import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import { UIIcon } from '@gluestack-ui/core/icon/creator';
+"use client";
+import React from "react";
+import { useThemeColors } from "@/components/theme-provider";
+import { createInput } from "@gluestack-ui/core/input/creator";
+import { View, Pressable, TextInput } from "react-native";
+import { tva } from "@gluestack-ui/utils/nativewind-utils";
+import { withStyleContext } from "@gluestack-ui/utils/nativewind-utils";
+import { styled } from "nativewind";
+import type { VariantProps } from "@gluestack-ui/utils/nativewind-utils";
+import { UIIcon } from "@gluestack-ui/core/icon/creator";
 
-const SCOPE = 'INPUT';
+const SCOPE = "INPUT";
 
 const StyledUIIcon = styled(UIIcon, { className: "style" });
 
@@ -20,21 +20,20 @@ const UIInput = createInput({
   Input: TextInput,
 });
 
-
 const inputStyle = tva({
-  base: 'min-h-9 w-full flex-row items-center rounded-xl bg-card border border-border overflow-hidden data-[focus=true]:outline-none data-[focus=true]:border-ring data-[focus=true]:web:ring-3 data-[focus=true]:web:ring-ring/50 data-[invalid=true]:border-destructive/40 data-[invalid=true]:web:ring-destructive/20 data-[disabled=true]:pointer-events-none data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 px-3 gap-2',
+  base: "min-h-9 w-full flex-row items-center rounded-xl bg-card border border-border overflow-hidden data-[focus=true]:outline-none data-[focus=true]:border-ring data-[focus=true]:web:ring-3 data-[focus=true]:web:ring-ring/50 data-[invalid=true]:border-destructive/40 data-[invalid=true]:web:ring-destructive/20 data-[disabled=true]:pointer-events-none data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 px-3 gap-2",
 });
 
 const inputIconStyle = tva({
-  base: 'justify-center items-center text-muted-foreground fill-none h-4 w-4',
+  base: "justify-center items-center text-muted-foreground fill-none h-4 w-4",
 });
 
 const inputSlotStyle = tva({
-  base: 'justify-center items-center web:disabled:cursor-not-allowed',
+  base: "justify-center items-center web:disabled:cursor-not-allowed",
 });
 
 const inputFieldStyle = tva({
-  base: 'flex-1 text-foreground font-sans font-medium text-sm md:text-sm py-1 h-full placeholder:text-muted-foreground web:outline-none ios:leading-0 web:cursor-text web:data-[disabled=true]:cursor-not-allowed',
+  base: "flex-1 text-foreground font-sans font-medium text-sm md:text-sm py-1 h-full placeholder:text-muted-foreground web:outline-none ios:leading-0 web:cursor-text web:data-[disabled=true]:cursor-not-allowed",
 });
 
 type IInputProps = React.ComponentProps<typeof UIInput> &
@@ -49,7 +48,7 @@ const Input = React.forwardRef<React.ComponentRef<typeof UIInput>, IInputProps>(
         context={{}}
       />
     );
-  }
+  },
 );
 
 type IInputIconProps = React.ComponentProps<typeof UIInput.Icon> &
@@ -99,11 +98,14 @@ type IInputFieldProps = React.ComponentProps<typeof UIInput.Input> &
 const InputField = React.forwardRef<
   React.ComponentRef<typeof UIInput.Input>,
   IInputFieldProps
->(function InputField({ className, style, placeholderTextColor, ...props }, ref) {
+>(function InputField(
+  { className, style, placeholderTextColor, ...props },
+  ref,
+) {
   const colors = useThemeColors();
   const isBold =
-    className?.includes('font-bold') || className?.includes('font-heading');
-  const isSemiBold = className?.includes('font-semibold');
+    className?.includes("font-bold") || className?.includes("font-heading");
+  const isSemiBold = className?.includes("font-semibold");
 
   return (
     <UIInput.Input
@@ -113,11 +115,11 @@ const InputField = React.forwardRef<
       style={[
         {
           fontFamily: isBold
-            ? 'PlusJakartaSans_700Bold'
+            ? "PlusJakartaSans_700Bold"
             : isSemiBold
-              ? 'PlusJakartaSans_600SemiBold'
-              : 'PlusJakartaSans_500Medium',
-          fontWeight: 'normal',
+              ? "PlusJakartaSans_600SemiBold"
+              : "PlusJakartaSans_500Medium",
+          fontWeight: "normal",
         },
         style,
       ]}
@@ -128,9 +130,9 @@ const InputField = React.forwardRef<
   );
 });
 
-Input.displayName = 'Input';
-InputIcon.displayName = 'InputIcon';
-InputSlot.displayName = 'InputSlot';
-InputField.displayName = 'InputField';
+Input.displayName = "Input";
+InputIcon.displayName = "InputIcon";
+InputSlot.displayName = "InputSlot";
+InputField.displayName = "InputField";
 
 export { Input, InputField, InputIcon, InputSlot };

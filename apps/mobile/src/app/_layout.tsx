@@ -32,7 +32,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useAuthStore } from "@/stores/auth-store";
 import { useThemeSwitcher } from "@/stores/theme-switcher-store";
 
-SplashScreen.preventAutoHideAsync().catch(() => { });
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function ThemedStack() {
   const colors = useThemeColors();
@@ -79,11 +79,13 @@ export default function RootLayout() {
       .catch((err) => setSeedError(DatabaseExceptionFilter.from(err).message));
   }, [success]);
 
-
   useEffect(() => {
     async function prepare() {
-      if ((fontsLoaded || fontError) && ((success && sessionReady) || seedError || error)) {
-        await SplashScreen.hideAsync().catch(() => { });
+      if (
+        (fontsLoaded || fontError) &&
+        ((success && sessionReady) || seedError || error)
+      ) {
+        await SplashScreen.hideAsync().catch(() => {});
       }
     }
     prepare();
@@ -129,6 +131,6 @@ export default function RootLayout() {
           </GluestackUIProvider>
         </ThemeProvider>
       </QueryClientProvider>
-    </GestureHandlerRootView >
+    </GestureHandlerRootView>
   );
 }

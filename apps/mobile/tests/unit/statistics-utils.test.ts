@@ -11,7 +11,11 @@ const surface = {
 function makeEmptyDays(count = 105): HeatmapDayStat[] {
   const start = new Date(2026, 7, 3, 0, 0, 0);
   return Array.from({ length: count }, (_, index) => ({
-    date: new Date(start.getFullYear(), start.getMonth(), start.getDate() + index),
+    date: new Date(
+      start.getFullYear(),
+      start.getMonth(),
+      start.getDate() + index,
+    ),
     moodId: null,
     moodName: null,
   }));
@@ -61,11 +65,31 @@ describe("buildStatisticsViewModel e useStatisticsStore", () => {
       totalNotes: 1,
       threadsCount: 1,
       streakDays: 1,
-      predominantMood: { moodId: 4, name: "Bem", count: 1, totalNotes: 1, percentage: 100 },
+      predominantMood: {
+        moodId: 4,
+        name: "Bem",
+        count: 1,
+        totalNotes: 1,
+        percentage: 100,
+      },
       heatmap: { weeksCount: 15, activeDays: 2, days },
       patterns: [
-        { key: "thought-1", kind: "thought", label: "Tudo ou nada", icon: null, count: 1, percentage: 100 },
-        { key: "behavior-2", kind: "behavior", label: "Caminhar", icon: "footprints", count: 1, percentage: 100 },
+        {
+          key: "thought-1",
+          kind: "thought",
+          label: "Tudo ou nada",
+          icon: null,
+          count: 1,
+          percentage: 100,
+        },
+        {
+          key: "behavior-2",
+          kind: "behavior",
+          label: "Caminhar",
+          icon: "footprints",
+          count: 1,
+          percentage: 100,
+        },
       ],
     };
 
@@ -91,8 +115,12 @@ describe("buildStatisticsViewModel e useStatisticsStore", () => {
       emptyBorder: "#3F3F46",
       mutedColor: "#A1A1AA",
     });
-    expect(dark.predominantMood.badgeBg).not.toBe(light.predominantMood.badgeBg);
-    expect(dark.patterns.items[0]?.badgeBg).not.toBe(light.patterns.items[0]?.badgeBg);
+    expect(dark.predominantMood.badgeBg).not.toBe(
+      light.predominantMood.badgeBg,
+    );
+    expect(dark.patterns.items[0]?.badgeBg).not.toBe(
+      light.patterns.items[0]?.badgeBg,
+    );
   });
 
   test("store altera o período selecionado", () => {

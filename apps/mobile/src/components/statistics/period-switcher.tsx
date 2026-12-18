@@ -2,7 +2,6 @@ import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { useNoteStatistics } from "@/queries/notes/hooks";
 export default function PeriodSwitcher() {
-
   const { period, periods, setPeriod } = useNoteStatistics();
 
   return (
@@ -17,13 +16,16 @@ export default function PeriodSwitcher() {
             accessibilityState={{ selected: isActive }}
             hitSlop={6}
             onPress={() => setPeriod(option.value)}
-            className={`rounded-full px-3 py-1 items-center justify-center active:opacity-80 ${isActive ? "bg-primary" : ""
-              }`}
+            className={`rounded-full px-3 py-1 items-center justify-center active:opacity-80 ${
+              isActive ? "bg-primary" : ""
+            }`}
           >
             <Text
               size="xs"
               weight={isActive ? "bold" : "medium"}
-              className={isActive ? "text-primary-foreground" : "text-muted-foreground"}
+              className={
+                isActive ? "text-primary-foreground" : "text-muted-foreground"
+              }
             >
               {option.label}
             </Text>

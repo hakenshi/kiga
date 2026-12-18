@@ -1,7 +1,10 @@
 import { behaviors } from "@/lib/db/schema";
 import { createInsertSchema } from "drizzle-zod";
 import {
-  behaviorRowSelectSchema, categoryRowSelectSchema, noteBehaviorRowSelectSchema, userSelectBaseSchema,
+  behaviorRowSelectSchema,
+  categoryRowSelectSchema,
+  noteBehaviorRowSelectSchema,
+  userSelectBaseSchema,
 } from "../rows.schema";
 
 export const behaviorSelectSchema = behaviorRowSelectSchema.extend({

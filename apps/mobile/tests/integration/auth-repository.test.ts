@@ -21,9 +21,14 @@ describe("AuthRepository com SQLite", () => {
     expect(created).toMatchObject(userInsert);
     expect(created.id).toBeGreaterThan(0);
     expect(created.createdAt).toBeInstanceOf(Date);
-    testDb.insert(profileImages).values({ userId: created.id, url: "file:///perfil.jpg" }).run();
+    testDb
+      .insert(profileImages)
+      .values({ userId: created.id, url: "file:///perfil.jpg" })
+      .run();
 
-    expect(await AuthRepository.findByUsername(userInsert.username)).toMatchObject({
+    expect(
+      await AuthRepository.findByUsername(userInsert.username),
+    ).toMatchObject({
       id: created.id,
       profileImages: [{ url: "file:///perfil.jpg" }],
       emotions: [],
@@ -31,7 +36,9 @@ describe("AuthRepository com SQLite", () => {
       reactions: [],
       thoughts: [],
     });
-    expect(await AuthRepository.findById(created.id)).toMatchObject({ username: userInsert.username });
+    expect(await AuthRepository.findById(created.id)).toMatchObject({
+      username: userInsert.username,
+    });
     expect(await AuthRepository.findById(999)).toBeUndefined();
     expect(await AuthRepository.findByUsername("inexistente")).toBeUndefined();
   });
@@ -43,7 +50,9 @@ describe("AuthRepository com SQLite", () => {
   });
 
   test("valida antes de inserir e propaga o ZodError", () => {
-    expect(() => AuthRepository.register({ ...userInsert, username: "ab" })).toThrow(z.ZodError);
+    expect(() =>
+      AuthRepository.register({ ...userInsert, username: "ab" }),
+    ).toThrow(z.ZodError);
     expect(testDb.select().from(users).all()).toEqual([]);
   });
 
@@ -51,8 +60,14 @@ describe("AuthRepository com SQLite", () => {
     const created = AuthRepository.register(userInsert);
     useAuthStore.getState().setUser({ user: created, isAuthenticated: true });
     const updated = AuthRepository.updateProfile({ firstName: "  Ana  " });
-    expect(updated).toMatchObject({ id: created.id, firstName: "Ana", username: userInsert.username });
-    expect(await AuthRepository.findById(created.id)).toMatchObject({ firstName: "Ana" });
+    expect(updated).toMatchObject({
+      id: created.id,
+      firstName: "Ana",
+      username: userInsert.username,
+    });
+    expect(await AuthRepository.findById(created.id)).toMatchObject({
+      firstName: "Ana",
+    });
   });
 
   test("preserva o histórico de avatares e capas ao trocar de mídia ou escolher cor sólida", () => {
@@ -69,8 +84,16 @@ describe("AuthRepository com SQLite", () => {
     expect(withMedia.bannerColor).toBe("#1E3A5F");
     expect(withMedia.birthDate).toEqual(new Date(2003, 7, 17));
     expect(withMedia.profileImages).toEqual([
-      expect.objectContaining({ type: "avatar", active: true, url: "file:///avatar-1.png" }),
-      expect.objectContaining({ type: "banner", active: true, url: "file:///banner-1.png" }),
+      expect.objectContaining({
+        type: "avatar",
+        active: true,
+        url: "file:///avatar-1.png",
+      }),
+      expect.objectContaining({
+        type: "banner",
+        active: true,
+        url: "file:///banner-1.png",
+      }),
     ]);
 
     const afterReplacementAndSolidTone = AuthRepository.updateProfile({
@@ -81,34 +104,69 @@ describe("AuthRepository com SQLite", () => {
 
     expect(afterReplacementAndSolidTone.bannerColor).toBe("#4C1D95");
     expect(afterReplacementAndSolidTone.profileImages).toEqual([
-      expect.objectContaining({ type: "avatar", active: false, url: "file:///avatar-1.png" }),
-      expect.objectContaining({ type: "banner", active: false, url: "file:///banner-1.png" }),
-      expect.objectContaining({ type: "avatar", active: true, url: "file:///avatar-2.png" }),
+      expect.objectContaining({
+        type: "avatar",
+        active: false,
+        url: "file:///avatar-1.png",
+      }),
+      expect.objectContaining({
+        type: "banner",
+        active: false,
+        url: "file:///banner-1.png",
+      }),
+      expect.objectContaining({
+        type: "avatar",
+        active: true,
+        url: "file:///avatar-2.png",
+      }),
     ]);
   });
 
   test("não atualiza perfil inexistente nem persiste dados inválidos", () => {
     const created = AuthRepository.register(userInsert);
-    expect(() => AuthRepository.updateProfile({ firstName: "Ana" })).toThrow(ForbiddenException);
+    expect(() => AuthRepository.updateProfile({ firstName: "Ana" })).toThrow(
+      ForbiddenException,
+    );
     useAuthStore.getState().setUser({ user: created, isAuthenticated: true });
-    expect(() => AuthRepository.updateProfile({ firstName: "" })).toThrow(z.ZodError);
-    expect(testDb.select().from(users).where(eq(users.id, created.id)).get()?.firstName).toBe(userInsert.firstName);
+    expect(() => AuthRepository.updateProfile({ firstName: "" })).toThrow(
+      z.ZodError,
+    );
+    expect(
+      testDb.select().from(users).where(eq(users.id, created.id)).get()
+        ?.firstName,
+    ).toBe(userInsert.firstName);
     testDb.delete(users).where(eq(users.id, created.id)).run();
-    expect(() => AuthRepository.updateProfile({ firstName: "Ana" })).toThrow(NotFoundException);
+    expect(() => AuthRepository.updateProfile({ firstName: "Ana" })).toThrow(
+      NotFoundException,
+    );
   });
 
   test("excluir uma conta remove suas notas e fotos sem excluir a outra conta", async () => {
     const owner = AuthRepository.register(userInsert);
-    const other = AuthRepository.register({ ...userInsert, username: "outra_conta" });
-    testDb.insert(profileImages).values({ userId: owner.id, url: "file:///perfil.jpg" }).run();
-    testDb.insert(notes).values({ userId: owner.id, noteType: "note", content: "privado" }).run();
-    testDb.insert(notes).values({ userId: other.id, noteType: "note", content: "preservar" }).run();
+    const other = AuthRepository.register({
+      ...userInsert,
+      username: "outra_conta",
+    });
+    testDb
+      .insert(profileImages)
+      .values({ userId: owner.id, url: "file:///perfil.jpg" })
+      .run();
+    testDb
+      .insert(notes)
+      .values({ userId: owner.id, noteType: "note", content: "privado" })
+      .run();
+    testDb
+      .insert(notes)
+      .values({ userId: other.id, noteType: "note", content: "preservar" })
+      .run();
 
     useAuthStore.getState().setUser({ user: owner, isAuthenticated: true });
     expect(await AuthRepository.deleteAccount()).toHaveLength(1);
     expect(await AuthRepository.findById(owner.id)).toBeUndefined();
     expect(testDb.select().from(profileImages).all()).toEqual([]);
-    expect(testDb.select().from(notes).all()).toMatchObject([{ userId: other.id, content: "preservar" }]);
+    expect(testDb.select().from(notes).all()).toMatchObject([
+      { userId: other.id, content: "preservar" },
+    ]);
     expect(await AuthRepository.findById(other.id)).toBeDefined();
   });
 });

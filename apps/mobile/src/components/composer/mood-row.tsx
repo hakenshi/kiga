@@ -19,7 +19,9 @@ interface Props {
 export default function MoodRow({ moodId, onSelect }: Props) {
   return (
     <HStack className="justify-between px-4 py-3 items-center border-b border-border">
-      <Text variant="muted" size="sm">Como você está?</Text>
+      <Text variant="muted" size="sm">
+        Como você está?
+      </Text>
       <HStack className="items-center" space="xs">
         {MOOD_OPTIONS.map(({ value, Icon }) => {
           return (
@@ -34,7 +36,7 @@ export default function MoodRow({ moodId, onSelect }: Props) {
             </Button>
           );
         })}
-      </HStack >
-    </HStack >
+      </HStack>
+    </HStack>
   );
 }

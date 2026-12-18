@@ -1,6 +1,10 @@
 import { noteBehaviors } from "@/lib/db/schema";
 import { createInsertSchema } from "drizzle-zod";
-import { behaviorRowSelectSchema, noteBehaviorRowSelectSchema, noteRowSelectSchema } from "../rows.schema";
+import {
+  behaviorRowSelectSchema,
+  noteBehaviorRowSelectSchema,
+  noteRowSelectSchema,
+} from "../rows.schema";
 
 export const noteBehaviorSelectSchema = noteBehaviorRowSelectSchema.extend({
   note: noteRowSelectSchema.optional(),

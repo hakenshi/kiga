@@ -19,7 +19,10 @@ export default function FaqSearchBar() {
   const selectCategory = useFaqStore((s) => s.selectCategory);
 
   return (
-    <VStack className="bg-card border-b border-border/90 pt-3 pb-2.5" space="sm">
+    <VStack
+      className="bg-card border-b border-border/90 pt-3 pb-2.5"
+      space="sm"
+    >
       <VStack className="px-4" space="xs">
         <Input className="bg-secondary/70 border-border/85 rounded-xl px-3">
           <InputIcon as={SearchIcon} />
@@ -70,7 +73,11 @@ export default function FaqSearchBar() {
                   <Text
                     size="xs"
                     weight={isSelected ? "semibold" : "medium"}
-                    className={isSelected ? "text-primary-foreground" : "text-secondary-foreground"}
+                    className={
+                      isSelected
+                        ? "text-primary-foreground"
+                        : "text-secondary-foreground"
+                    }
                   >
                     {tab.label}
                   </Text>

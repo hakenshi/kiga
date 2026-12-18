@@ -1,5 +1,15 @@
-import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
-import { resolveBannerGradient, tailwindColorFamilies } from "../../src/lib/data/colors";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  setSystemTime,
+  test,
+} from "bun:test";
+import {
+  resolveBannerGradient,
+  tailwindColorFamilies,
+} from "../../src/lib/data/colors";
 import { monochromeDark, monochromeLight } from "../../src/lib/data/themes";
 import { users } from "../../src/lib/db/schema";
 import { themeInsertSchema } from "../../src/lib/db/zod/schemas/theme/index.schema";
@@ -7,8 +17,10 @@ import { resetDatabase, testDb } from "../helpers/database";
 import { storageValues as values } from "../helpers/storage";
 
 const { useAuthStore } = await import("../../src/stores/auth-store");
-const { useNewThemeCacheStore } = await import("../../src/stores/new-theme-cache-store");
-const { useThemeSwitcher } = await import("../../src/stores/theme-switcher-store");
+const { useNewThemeCacheStore } =
+  await import("../../src/stores/new-theme-cache-store");
+const { useThemeSwitcher } =
+  await import("../../src/stores/theme-switcher-store");
 
 const user: User = {
   id: 7,
@@ -24,10 +36,13 @@ const user: User = {
 
 beforeEach(() => {
   resetDatabase();
-  testDb.insert(users).values([
-    { ...user, password: "hash" },
-    { ...user, id: 8, username: "outra_conta_tema", password: "hash" },
-  ]).run();
+  testDb
+    .insert(users)
+    .values([
+      { ...user, password: "hash" },
+      { ...user, id: 8, username: "outra_conta_tema", password: "hash" },
+    ])
+    .run();
   values.clear();
   useAuthStore.getState().setUser({ user, isAuthenticated: true });
   useNewThemeCacheStore.getState().clear();
@@ -84,12 +99,16 @@ describe("useNewThemeCacheStore", () => {
 
     setSystemTime(new Date(start.getTime() + 5 * 60_000));
     expect(useNewThemeCacheStore.getState().revalidate()).toBe(true);
-    expect(useNewThemeCacheStore.getState().themes.light.primary).toBe("#8E51FF");
+    expect(useNewThemeCacheStore.getState().themes.light.primary).toBe(
+      "#8E51FF",
+    );
     expect(useNewThemeCacheStore.getState().expiresAt).toBe(deadline);
 
     setSystemTime(new Date(start.getTime() + 15 * 60_000));
     expect(useNewThemeCacheStore.getState().revalidate()).toBe(false);
-    expect(useNewThemeCacheStore.getState().themes.light.primary).toBe(monochromeLight.primary);
+    expect(useNewThemeCacheStore.getState().themes.light.primary).toBe(
+      monochromeLight.primary,
+    );
   });
 
   test("revalidate descarta rascunho salvo por outra conta", () => {
@@ -103,7 +122,9 @@ describe("useNewThemeCacheStore", () => {
 
     expect(useNewThemeCacheStore.getState().revalidate()).toBe(false);
     expect(useNewThemeCacheStore.getState().name).toBe("");
-    expect(useNewThemeCacheStore.getState().themes.dark.primary).toBe(monochromeDark.primary);
+    expect(useNewThemeCacheStore.getState().themes.dark.primary).toBe(
+      monochromeDark.primary,
+    );
   });
 
   test("reidrata dados válidos mesclando cores faltantes e ignora cache expirado", async () => {
@@ -123,8 +144,12 @@ describe("useNewThemeCacheStore", () => {
 
     await useNewThemeCacheStore.persist.rehydrate();
     expect(useNewThemeCacheStore.getState().name).toBe("Persistido");
-    expect(useNewThemeCacheStore.getState().themes.light.primary).toBe("#00C950");
-    expect(useNewThemeCacheStore.getState().themes.light.background).toBe(monochromeLight.background);
+    expect(useNewThemeCacheStore.getState().themes.light.primary).toBe(
+      "#00C950",
+    );
+    expect(useNewThemeCacheStore.getState().themes.light.background).toBe(
+      monochromeLight.background,
+    );
 
     useNewThemeCacheStore.getState().clear();
     values.set(
@@ -142,7 +167,9 @@ describe("useNewThemeCacheStore", () => {
 
     await useNewThemeCacheStore.persist.rehydrate();
     expect(useNewThemeCacheStore.getState().name).toBe("");
-    expect(useNewThemeCacheStore.getState().themes.light.primary).toBe(monochromeLight.primary);
+    expect(useNewThemeCacheStore.getState().themes.light.primary).toBe(
+      monochromeLight.primary,
+    );
   });
 });
 
@@ -150,7 +177,11 @@ describe("useThemeSwitcher", () => {
   test("persiste modo claro, escuro e sistema e ignora valor inválido", async () => {
     useThemeSwitcher.getState().setMode("dark");
     expect(useThemeSwitcher.getState().mode).toBe("dark");
-    expect(useThemeSwitcher.getState().modes).toEqual(["light", "dark", "system"]);
+    expect(useThemeSwitcher.getState().modes).toEqual([
+      "light",
+      "dark",
+      "system",
+    ]);
 
     values.set(
       "themeMode",
@@ -184,7 +215,9 @@ describe("validação e paleta de cores de tema", () => {
     const invalid = themeInsertSchema.safeParse(base);
     expect(invalid.success).toBe(false);
     if (!invalid.success) {
-      expect(invalid.error.issues[0]?.message).toBe("Informe um nome para o tema.");
+      expect(invalid.error.issues[0]?.message).toBe(
+        "Informe um nome para o tema.",
+      );
     }
 
     const valid = themeInsertSchema.safeParse({ ...base, name: "  Manhã  " });
@@ -206,8 +239,16 @@ describe("validação e paleta de cores de tema", () => {
   });
 
   test("resolveBannerGradient gera faixa 400→500→600 para cores Tailwind e deriva tons para cores customizadas", () => {
-    expect(resolveBannerGradient("#2B7FFF")).toEqual(["#51A2FF", "#2B7FFF", "#155DFC"]);
-    expect(resolveBannerGradient("#18181B")).toEqual(["#9F9FA9", "#71717B", "#52525C"]);
+    expect(resolveBannerGradient("#2B7FFF")).toEqual([
+      "#51A2FF",
+      "#2B7FFF",
+      "#155DFC",
+    ]);
+    expect(resolveBannerGradient("#18181B")).toEqual([
+      "#9F9FA9",
+      "#71717B",
+      "#52525C",
+    ]);
 
     const custom = resolveBannerGradient("#7A6A48");
     expect(custom).toHaveLength(3);

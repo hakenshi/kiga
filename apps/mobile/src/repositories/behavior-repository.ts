@@ -13,7 +13,12 @@ export class BehaviorRepository extends BaseRepository {
   public static create(data: BehaviorInsert) {
     const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newBehavior] = this.insert(tx, { ...data, userId: user.id }, behaviorInsertSchema, behaviors);
+      const [newBehavior] = this.insert(
+        tx,
+        { ...data, userId: user.id },
+        behaviorInsertSchema,
+        behaviors,
+      );
 
       if (!newBehavior) {
         throw new DatabaseException("Falha ao criar comportamento");
@@ -30,49 +35,56 @@ export class BehaviorRepository extends BaseRepository {
   public static search(query: string, categoryId?: number) {
     query = query.trim();
     const user = AuthRepository.getSession();
-    const contentFilter = query ? like(behaviors.content, `%${query}%`) : undefined;
-    const categoryFilter = categoryId === undefined ? undefined : eq(categories.id, categoryId);
-    const userBehaviors = db.query.categories.findMany({
-      where: and(
-        eq(categories.type, "behavior"),
-        eq(categories.userId, user.id),
-        isNull(categories.deletedAt),
-        categoryFilter,
-      ),
-      with: {
-        behaviors: {
-          where: and(
-            isNull(behaviors.deletedAt),
-            eq(behaviors.userId, user.id),
-            contentFilter,
-          ),
-          orderBy: [asc(behaviors.orderIndex), asc(behaviors.id)],
+    const contentFilter = query
+      ? like(behaviors.content, `%${query}%`)
+      : undefined;
+    const categoryFilter =
+      categoryId === undefined ? undefined : eq(categories.id, categoryId);
+    const userBehaviors = db.query.categories
+      .findMany({
+        where: and(
+          eq(categories.type, "behavior"),
+          eq(categories.userId, user.id),
+          isNull(categories.deletedAt),
+          categoryFilter,
+        ),
+        with: {
+          behaviors: {
+            where: and(
+              isNull(behaviors.deletedAt),
+              eq(behaviors.userId, user.id),
+              contentFilter,
+            ),
+            orderBy: [asc(behaviors.orderIndex), asc(behaviors.id)],
+          },
         },
-      },
-    }).sync();
+      })
+      .sync();
 
-    const defaults = db.query.categories.findMany({
-      where: and(
-        eq(categories.type, "behavior"),
-        isNull(categories.userId),
-        isNull(categories.deletedAt),
-        categoryFilter,
-      ),
-      with: {
-        behaviors: {
-          where: and(
-            isNull(behaviors.deletedAt),
-            or(isNull(behaviors.userId), eq(behaviors.userId, user.id)),
-            contentFilter,
-          ),
-          orderBy: [asc(behaviors.orderIndex), asc(behaviors.id)],
+    const defaults = db.query.categories
+      .findMany({
+        where: and(
+          eq(categories.type, "behavior"),
+          isNull(categories.userId),
+          isNull(categories.deletedAt),
+          categoryFilter,
+        ),
+        with: {
+          behaviors: {
+            where: and(
+              isNull(behaviors.deletedAt),
+              or(isNull(behaviors.userId), eq(behaviors.userId, user.id)),
+              contentFilter,
+            ),
+            orderBy: [asc(behaviors.orderIndex), asc(behaviors.id)],
+          },
         },
-      },
-    }).sync()
+      })
+      .sync();
 
     const results = [...userBehaviors, ...defaults];
     if (query === "") return results;
-    return results.filter(category => category.behaviors.length > 0);
+    return results.filter((category) => category.behaviors.length > 0);
   }
 
   public static async findById(id: number) {
@@ -81,7 +93,7 @@ export class BehaviorRepository extends BaseRepository {
       where: and(
         eq(behaviors.id, id),
         isNull(behaviors.deletedAt),
-        or(isNull(behaviors.userId), eq(behaviors.userId, user.id))
+        or(isNull(behaviors.userId), eq(behaviors.userId, user.id)),
       ),
       with: {
         category: true,
@@ -105,7 +117,9 @@ export class BehaviorRepository extends BaseRepository {
         .all();
 
       if (!updated) {
-        throw new DatabaseException("O comportamento não foi encontrado ou não pode ser alterado.");
+        throw new DatabaseException(
+          "O comportamento não foi encontrado ou não pode ser alterado.",
+        );
       }
 
       return updated;
@@ -117,10 +131,8 @@ export class BehaviorRepository extends BaseRepository {
     return db
       .update(behaviors)
       .set({ deletedAt: new Date() })
-      .where(and(
-        inArray(behaviors.id, ids),
-        eq(behaviors.userId, user.id),
-      ))
-      .returning().all();
+      .where(and(inArray(behaviors.id, ids), eq(behaviors.userId, user.id)))
+      .returning()
+      .all();
   }
 }

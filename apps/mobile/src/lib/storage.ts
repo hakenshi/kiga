@@ -34,10 +34,9 @@ export const appStorage: StateStorage = {
     const db = getDatabase();
     if (db) {
       try {
-        const row = db.getFirstSync(
-          "SELECT value FROM _app_kv WHERE key = ?",
-          [key]
-        ) as { value: string } | null;
+        const row = db.getFirstSync("SELECT value FROM _app_kv WHERE key = ?", [
+          key,
+        ]) as { value: string } | null;
         return row ? row.value : null;
       } catch (err) {
         console.error("appStorage.getItem error:", err);
@@ -52,7 +51,7 @@ export const appStorage: StateStorage = {
       try {
         db.runSync(
           "INSERT OR REPLACE INTO _app_kv (key, value) VALUES (?, ?)",
-          [key, value]
+          [key, value],
         );
         return;
       } catch (err) {

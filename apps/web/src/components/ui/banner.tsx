@@ -25,7 +25,14 @@ type BannerProps = ComponentProps<"div"> &
     alt?: string;
   };
 
-export function Banner({ src, alt = "", size, children, className, ...props }: BannerProps) {
+export function Banner({
+  src,
+  alt = "",
+  size,
+  children,
+  className,
+  ...props
+}: BannerProps) {
   const [loadedSrc, setLoadedSrc] = useState("");
 
   return (
@@ -35,7 +42,10 @@ export function Banner({ src, alt = "", size, children, className, ...props }: B
           key={src}
           src={src}
           alt={alt}
-          className={cn("absolute inset-0 -z-10 size-full object-cover", loadedSrc !== src && "opacity-0")}
+          className={cn(
+            "absolute inset-0 -z-10 size-full object-cover",
+            loadedSrc !== src && "opacity-0",
+          )}
           onLoad={() => setLoadedSrc(src)}
           onError={() => setLoadedSrc("")}
         />

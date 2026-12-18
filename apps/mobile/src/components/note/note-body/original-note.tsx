@@ -19,7 +19,11 @@ export default function OriginalNote({ note }: { note?: NoteReply }) {
   const router = useRouter();
   const colors = useThemeColors();
   if (!note) {
-    return <Text variant="muted" size="sm">Nota original indisponível.</Text>;
+    return (
+      <Text variant="muted" size="sm">
+        Nota original indisponível.
+      </Text>
+    );
   }
 
   return (
@@ -28,17 +32,26 @@ export default function OriginalNote({ note }: { note?: NoteReply }) {
         accessibilityRole="link"
         onPress={(event) => {
           event.stopPropagation();
-          router.push({ pathname: "/home/view-note", params: { noteId: note.id } });
+          router.push({
+            pathname: "/home/view-note",
+            params: { noteId: note.id },
+          });
         }}
         className="rounded-2xl border border-border bg-background p-3 gap-2 active:bg-secondary"
       >
         <HStack className="items-center gap-2">
-          <Text variant="primary" size="xs" weight="semibold">Nota original</Text>
-          <Text variant="muted" size="xs" className="flex-1">{formatNoteDate(note.date)}</Text>
+          <Text variant="primary" size="xs" weight="semibold">
+            Nota original
+          </Text>
+          <Text variant="muted" size="xs" className="flex-1">
+            {formatNoteDate(note.date)}
+          </Text>
           <ChevronRight size={16} color={colors.mutedForeground} />
         </HStack>
         {note.content.length > 0 && (
-          <Text variant="body" numberOfLines={5} className="leading-5">{note.content}</Text>
+          <Text variant="body" numberOfLines={5} className="leading-5">
+            {note.content}
+          </Text>
         )}
         <ImageCarousel images={note.noteImages} />
         <NoteTagsShell>
@@ -48,7 +61,9 @@ export default function OriginalNote({ note }: { note?: NoteReply }) {
           <ReactionTags size="xs" />
           <BehaviorTags size="xs" />
         </NoteTagsShell>
-        {note.behaviorReport.length > 0 && <BehaviorReportBlock text={note.behaviorReport} />}
+        {note.behaviorReport.length > 0 && (
+          <BehaviorReportBlock text={note.behaviorReport} />
+        )}
       </Pressable>
     </NoteContextProvider>
   );

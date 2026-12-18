@@ -6,14 +6,14 @@ This guide covers all official Zustand middlewares, their complete options, Type
 
 ## Quick Middleware Overview & Mutators
 
-| Middleware | Import Path | TypeScript Mutator | Purpose |
-| :--- | :--- | :--- | :--- |
-| `persist` | `zustand/middleware` | `['zustand/persist', PersistedState]` | Persist store to storage (`localStorage`, `AsyncStorage`, `MMKV`, `IndexedDB`, URL). |
-| `devtools` | `zustand/middleware` | `['zustand/devtools', never]` | Connects to Redux DevTools extension for inspection & time-travel debugging. |
-| `immer` | `zustand/middleware/immer` | `['zustand/immer', never]` | Enables draft-based mutable syntax (`state.a.b = c`) for nested state updates. |
-| `subscribeWithSelector` | `zustand/middleware` | `['zustand/subscribeWithSelector', never]` | Enables granular subscriptions with selectors outside React (`store.subscribe(selector, listener)`). |
-| `combine` | `zustand/middleware` | *(None — infers state)* | Merges initial state object with actions creator, auto-inferring types. |
-| `redux` | `zustand/middleware` | `['zustand/redux', ActionType]` | Adds Redux-style reducer and `dispatch(action)` method to the store. |
+| Middleware              | Import Path                | TypeScript Mutator                         | Purpose                                                                                              |
+| :---------------------- | :------------------------- | :----------------------------------------- | :--------------------------------------------------------------------------------------------------- |
+| `persist`               | `zustand/middleware`       | `['zustand/persist', PersistedState]`      | Persist store to storage (`localStorage`, `AsyncStorage`, `MMKV`, `IndexedDB`, URL).                 |
+| `devtools`              | `zustand/middleware`       | `['zustand/devtools', never]`              | Connects to Redux DevTools extension for inspection & time-travel debugging.                         |
+| `immer`                 | `zustand/middleware/immer` | `['zustand/immer', never]`                 | Enables draft-based mutable syntax (`state.a.b = c`) for nested state updates.                       |
+| `subscribeWithSelector` | `zustand/middleware`       | `['zustand/subscribeWithSelector', never]` | Enables granular subscriptions with selectors outside React (`store.subscribe(selector, listener)`). |
+| `combine`               | `zustand/middleware`       | _(None — infers state)_                    | Merges initial state object with actions creator, auto-inferring types.                              |
+| `redux`                 | `zustand/middleware`       | `['zustand/redux', ActionType]`            | Adds Redux-style reducer and `dispatch(action)` method to the store.                                 |
 
 ---
 
@@ -37,13 +37,13 @@ export const useAppStore = create<AppState>()(
       subscribeWithSelector(
         immer((set, get) => ({
           // State and actions
-        }))
+        })),
       ),
-      { name: 'app-storage' }
+      { name: "app-storage" },
     ),
-    { name: 'AppStore' }
-  )
-)
+    { name: "AppStore" },
+  ),
+);
 ```
 
 ---
@@ -55,48 +55,51 @@ Persists state across browser reloads, native app restarts, or user sessions.
 ### Signature & Basic Example
 
 ```ts
-import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 
 interface SettingsState {
-  theme: 'light' | 'dark'
-  notificationsEnabled: boolean
-  tempSessionId: string
-  setTheme: (theme: 'light' | 'dark') => void
+  theme: "light" | "dark";
+  notificationsEnabled: boolean;
+  tempSessionId: string;
+  setTheme: (theme: "light" | "dark") => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
-      theme: 'light',
+      theme: "light",
       notificationsEnabled: true,
-      tempSessionId: '',
+      tempSessionId: "",
       setTheme: (theme) => set({ theme }),
     }),
     {
-      name: 'settings-storage', // Required: Unique key in storage
+      name: "settings-storage", // Required: Unique key in storage
       storage: createJSONStorage(() => localStorage), // Defaults to localStorage
-    }
-  )
-)
+    },
+  ),
+);
 ```
 
 ### Complete Options Reference
 
 ```ts
 interface PersistOptions<T, U = T> {
-  name: string                          // Unique key name in storage engine
-  storage?: PersistStorage<U>           // Storage backend (use createJSONStorage)
-  partialize?: (state: T) => U          // Whitelist or blacklist properties
-  onRehydrateStorage?: (state: T) => ((state?: T, error?: Error) => void) | void
-  version?: number                      // Schema version (defaults to 0)
-  migrate?: (persistedState: unknown, version: number) => T | Promise<T>
-  merge?: (persistedState: unknown, currentState: T) => T
-  skipHydration?: boolean               // Delay hydration for manual trigger (SSR safe)
+  name: string; // Unique key name in storage engine
+  storage?: PersistStorage<U>; // Storage backend (use createJSONStorage)
+  partialize?: (state: T) => U; // Whitelist or blacklist properties
+  onRehydrateStorage?: (
+    state: T,
+  ) => ((state?: T, error?: Error) => void) | void;
+  version?: number; // Schema version (defaults to 0)
+  migrate?: (persistedState: unknown, version: number) => T | Promise<T>;
+  merge?: (persistedState: unknown, currentState: T) => T;
+  skipHydration?: boolean; // Delay hydration for manual trigger (SSR safe)
 }
 ```
 
 ### Deep Dive: `partialize` (Omit or Whitelist fields)
+
 Never persist temporary UI states, auth tokens with short lifespans, or non-serializable objects (functions, WebSocket instances).
 
 ```ts
@@ -114,34 +117,37 @@ partialize: (state) => {
 ```
 
 ### Deep Dive: `version` & `migrate` (Schema Evolution)
+
 When releasing an app update that renames or restructures a persisted property, use `version` and `migrate` so existing users' stored data isn't corrupted or wiped:
 
 ```ts
 export const useProfileStore = create<ProfileState>()(
   persist(
     (set) => ({
-      profile: { fullName: '' }, // Version 1: fullName
+      profile: { fullName: "" }, // Version 1: fullName
     }),
     {
-      name: 'profile-storage',
+      name: "profile-storage",
       version: 1,
       migrate: (persistedState: any, version: number) => {
         if (version === 0) {
           // Version 0 had firstName and lastName
           return {
             profile: {
-              fullName: `${persistedState.firstName ?? ''} ${persistedState.lastName ?? ''}`.trim(),
+              fullName:
+                `${persistedState.firstName ?? ""} ${persistedState.lastName ?? ""}`.trim(),
             },
-          }
+          };
         }
-        return persistedState as ProfileState
+        return persistedState as ProfileState;
       },
-    }
-  )
-)
+    },
+  ),
+);
 ```
 
 ### Deep Dive: `merge` (Nested Objects)
+
 By default, `persist` performs a **shallow merge** (`{ ...current, ...persisted }`). If you have nested objects, shallow merging will overwrite any newly introduced default properties in your store with the older stored snapshot.
 
 ```ts
@@ -154,47 +160,49 @@ merge: (persistedState, currentState) =>
 ```
 
 ### Deep Dive: Hydration Lifecycle & Methods
+
 The `persist` middleware attaches a `.persist` API to your store:
 
 ```ts
 // 1. Check if hydration has completed (synchronous, non-reactive)
-const hasHydrated = useSettingsStore.persist.hasHydrated()
+const hasHydrated = useSettingsStore.persist.hasHydrated();
 
 // 2. Trigger manual rehydration (useful when skipHydration: true)
-await useSettingsStore.persist.rehydrate()
+await useSettingsStore.persist.rehydrate();
 
 // 3. Clear storage item
-useSettingsStore.persist.clearStorage()
+useSettingsStore.persist.clearStorage();
 
 // 4. Listen to hydration events
 const unsubStart = useSettingsStore.persist.onHydrate((state) => {
-  console.log('Hydration started')
-})
+  console.log("Hydration started");
+});
 
 const unsubEnd = useSettingsStore.persist.onFinishHydration((state) => {
-  console.log('Hydration finished successfully')
-})
+  console.log("Hydration finished successfully");
+});
 ```
 
 #### Safe SSR Hydration Hook Recipe
+
 In SSR frameworks (Next.js), reading from localStorage during initial render causes hydration mismatches. Use this hook:
 
 ```ts
-import { useState, useEffect } from 'react'
+import { useState, useEffect } from "react";
 
 export const useHydratedStore = <T, U>(
   store: (selector: (state: T) => U) => U,
-  selector: (state: T) => U
+  selector: (state: T) => U,
 ): U | undefined => {
-  const [hydrated, setHydrated] = useState(false)
-  const result = store(selector)
+  const [hydrated, setHydrated] = useState(false);
+  const result = store(selector);
 
   useEffect(() => {
-    setHydrated(true)
-  }, [])
+    setHydrated(true);
+  }, []);
 
-  return hydrated ? result : undefined
-}
+  return hydrated ? result : undefined;
+};
 ```
 
 ---
@@ -204,17 +212,18 @@ export const useHydratedStore = <T, U>(
 Connects the store to the Redux DevTools extension for action logging, state diffing, and time-travel debugging.
 
 ### Basic Setup & Action Naming
+
 In standard Zustand, `set` updates are anonymous. With `devtools`, you can pass action names as the 3rd argument to `set`:
 
 ```ts
-import { create } from 'zustand'
-import { devtools } from 'zustand/middleware'
+import { create } from "zustand";
+import { devtools } from "zustand/middleware";
 
 interface CounterState {
-  count: number
-  increment: () => void
-  decrement: () => void
-  resetTo: (value: number) => void
+  count: number;
+  increment: () => void;
+  decrement: () => void;
+  resetTo: (value: number) => void;
 }
 
 export const useCounterStore = create<CounterState>()(
@@ -223,22 +232,29 @@ export const useCounterStore = create<CounterState>()(
       count: 0,
       // 1. Pass action name as 3rd parameter:
       increment: () =>
-        set((state) => ({ count: state.count + 1 }), false, 'counter/increment'),
+        set(
+          (state) => ({ count: state.count + 1 }),
+          false,
+          "counter/increment",
+        ),
 
       decrement: () =>
-        set((state) => ({ count: state.count - 1 }), false, 'counter/decrement'),
+        set(
+          (state) => ({ count: state.count - 1 }),
+          false,
+          "counter/decrement",
+        ),
 
       // 2. Complete replacement with replace: true + action name:
-      resetTo: (value) =>
-        set({ count: value }, true, 'counter/resetTo'),
+      resetTo: (value) => set({ count: value }, true, "counter/resetTo"),
     }),
     {
-      name: 'CounterStore', // Connection name in DevTools
-      enabled: process.env.NODE_ENV !== 'production', // Auto-disabled in prod
-      actionsDenylist: ['heartbeat/.*'], // Filter noisy actions
-    }
-  )
-)
+      name: "CounterStore", // Connection name in DevTools
+      enabled: process.env.NODE_ENV !== "production", // Auto-disabled in prod
+      actionsDenylist: ["heartbeat/.*"], // Filter noisy actions
+    },
+  ),
+);
 ```
 
 ### DevTools Options Reference
@@ -255,28 +271,30 @@ export const useCounterStore = create<CounterState>()(
 Allows direct mutations on state drafts, powered by Immer.
 
 ### When to Use
+
 - Deeply nested objects (`state.users[id].preferences.notifications.email = true`).
 - Complex array operations (`state.items.splice(index, 1)` or `state.todos.push(newTodo)`).
 
 ### When NOT to Use
+
 - Flat state structures. Creating Proxy drafts has runtime overhead and increases bundle size.
 
 ### Example
 
 ```ts
-import { create } from 'zustand'
-import { immer } from 'zustand/middleware/immer'
+import { create } from "zustand";
+import { immer } from "zustand/middleware/immer";
 
 interface Todo {
-  id: string
-  text: string
-  done: boolean
+  id: string;
+  text: string;
+  done: boolean;
 }
 
 interface TodoState {
-  todos: Record<string, Todo>
-  toggleTodo: (id: string) => void
-  addTodo: (todo: Todo) => void
+  todos: Record<string, Todo>;
+  toggleTodo: (id: string) => void;
+  addTodo: (todo: Todo) => void;
 }
 
 export const useTodoStore = create<TodoState>()(
@@ -286,15 +304,15 @@ export const useTodoStore = create<TodoState>()(
     toggleTodo: (id) =>
       set((draft) => {
         if (draft.todos[id]) {
-          draft.todos[id].done = !draft.todos[id].done
+          draft.todos[id].done = !draft.todos[id].done;
         }
       }),
     addTodo: (todo) =>
       set((draft) => {
-        draft.todos[todo.id] = todo
+        draft.todos[todo.id] = todo;
       }),
-  }))
-)
+  })),
+);
 ```
 
 ---
@@ -317,6 +335,7 @@ store.subscribe(
 ```
 
 ### Ideal Use Cases: Outside React Effects
+
 - Audio playback triggers (e.g., play sound when health drops to 0).
 - Analytics tracking (e.g., track user level-up).
 - Route redirection or deep linking.
@@ -325,14 +344,14 @@ store.subscribe(
 ### Example
 
 ```ts
-import { create } from 'zustand'
-import { subscribeWithSelector } from 'zustand/middleware'
+import { create } from "zustand";
+import { subscribeWithSelector } from "zustand/middleware";
 
 interface GameState {
-  score: number
-  health: number
-  isGameOver: boolean
-  damage: (amount: number) => void
+  score: number;
+  health: number;
+  isGameOver: boolean;
+  damage: (amount: number) => void;
 }
 
 export const useGameStore = create<GameState>()(
@@ -342,33 +361,33 @@ export const useGameStore = create<GameState>()(
     isGameOver: false,
     damage: (amount) =>
       set((state) => {
-        const nextHealth = Math.max(0, state.health - amount)
+        const nextHealth = Math.max(0, state.health - amount);
         return {
           health: nextHealth,
           isGameOver: nextHealth === 0,
-        }
+        };
       }),
-  }))
-)
+  })),
+);
 
 // Subscribing outside React to play sound effect only when health changes:
 useGameStore.subscribe(
   (state) => state.health,
   (health, prevHealth) => {
     if (health < prevHealth) {
-      soundEffects.play('ouch.mp3')
+      soundEffects.play("ouch.mp3");
     }
-  }
-)
+  },
+);
 
 // Subscribing with fireImmediately:
 useGameStore.subscribe(
   (state) => state.isGameOver,
   (isGameOver) => {
-    if (isGameOver) analytics.logEvent('game_over')
+    if (isGameOver) analytics.logEvent("game_over");
   },
-  { fireImmediately: true }
-)
+  { fireImmediately: true },
+);
 ```
 
 ---
@@ -378,20 +397,21 @@ useGameStore.subscribe(
 Merges an initial state with an actions creator. It automatically infers the state types, so you don't need `create<MyState>()(...)` currying.
 
 ```ts
-import { create } from 'zustand'
-import { combine } from 'zustand/middleware'
+import { create } from "zustand";
+import { combine } from "zustand/middleware";
 
 export const usePositionStore = create(
   combine(
     { x: 0, y: 0 }, // 1. Initial state (types inferred automatically)
     (set) => ({
       setPosition: (x: number, y: number) => set({ x, y }),
-    })
-  )
-)
+    }),
+  ),
+);
 ```
 
 ### Trade-offs of `combine`
+
 - **Pros**: Fast to write for simple stores; zero TypeScript type parameter boilerplate.
 - **Cons**: Inside actions, `get()` is typed only as the first object (`{ x: number, y: number }`), not including the actions. Replacing state via `set({ x: 0 }, true)` will compile but will delete the actions. Use `create<T>()(...)` for complex or enterprise stores.
 
@@ -402,37 +422,35 @@ export const usePositionStore = create(
 Enables traditional Redux-style action dispatching and reducer pattern.
 
 ### When to Use
+
 - Porting an existing Redux or useReducer application to Zustand without rewriting reducers.
 - Strict action-driven event sourcing requirements.
 
 ### Example
 
 ```ts
-import { create } from 'zustand'
-import { redux } from 'zustand/middleware'
+import { create } from "zustand";
+import { redux } from "zustand/middleware";
 
 interface State {
-  count: number
+  count: number;
 }
 
 type Action =
-  | { type: 'INCREMENT'; by: number }
-  | { type: 'DECREMENT'; by: number }
+  { type: "INCREMENT"; by: number } | { type: "DECREMENT"; by: number };
 
 const reducer = (state: State, action: Action): State => {
   switch (action.type) {
-    case 'INCREMENT':
-      return { count: state.count + action.by }
-    case 'DECREMENT':
-      return { count: state.count - action.by }
+    case "INCREMENT":
+      return { count: state.count + action.by };
+    case "DECREMENT":
+      return { count: state.count - action.by };
     default:
-      return state
+      return state;
   }
-}
+};
 
-export const useReduxStore = create(
-  redux(reducer, { count: 0 })
-)
+export const useReduxStore = create(redux(reducer, { count: 0 }));
 
 // Usage:
 // const count = useReduxStore((s) => s.count)

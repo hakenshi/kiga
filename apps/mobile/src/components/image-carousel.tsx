@@ -53,7 +53,7 @@ export const ImageCarousel = memo(function ImageCarousel({
         setActiveIndex(index);
       }
     },
-    [containerWidth, total, activeIndex]
+    [containerWidth, total, activeIndex],
   );
 
   if (total === 0) return null;
@@ -115,7 +115,9 @@ export const ImageCarousel = memo(function ImageCarousel({
               className="absolute bottom-2.5 right-2.5 h-7 px-3 rounded-full flex-row items-center justify-center gap-1.5 active:opacity-80 z-10"
             >
               <Crop size={13} color="#FFFFFF" />
-              <Text color="white" size="xs" weight="bold">Recortar</Text>
+              <Text color="white" size="xs" weight="bold">
+                Recortar
+              </Text>
             </Pressable>
           )}
         </View>
@@ -151,7 +153,11 @@ export const ImageCarousel = memo(function ImageCarousel({
                 })}
                 renderItem={({ item: { imageUrl: uri }, index }) => (
                   <View
-                    style={{ width: containerWidth, height: "100%", overflow: "hidden" }}
+                    style={{
+                      width: containerWidth,
+                      height: "100%",
+                      overflow: "hidden",
+                    }}
                     className="relative"
                   >
                     <Pressable
@@ -188,7 +194,9 @@ export const ImageCarousel = memo(function ImageCarousel({
                         className="absolute bottom-2.5 right-2.5 h-7 px-3 rounded-full flex-row items-center justify-center gap-1.5 active:opacity-80 z-10"
                       >
                         <Crop size={13} color="#FFFFFF" />
-                        <Text color="white" size="xs" weight="bold">Recortar</Text>
+                        <Text color="white" size="xs" weight="bold">
+                          Recortar
+                        </Text>
                       </Pressable>
                     )}
                   </View>
@@ -205,8 +213,9 @@ export const ImageCarousel = memo(function ImageCarousel({
             {/* Badge numérica de slide */}
             <View
               style={{ backgroundColor: "rgba(0, 0, 0, 0.7)" }}
-              className={`absolute ${isComposerMode ? "top-2.5 left-2.5" : "top-2.5 right-2.5"
-                } px-2.5 py-1 rounded-full z-10 pointer-events-none`}
+              className={`absolute ${
+                isComposerMode ? "top-2.5 left-2.5" : "top-2.5 right-2.5"
+              } px-2.5 py-1 rounded-full z-10 pointer-events-none`}
             >
               <Text color="white" size="xs" weight="bold">
                 {isComposerMode
@@ -223,8 +232,9 @@ export const ImageCarousel = memo(function ImageCarousel({
               return (
                 <View
                   key={`dot-${i}`}
-                  className={`rounded-full ${isActive ? "w-4 h-1.5 bg-primary" : "w-1.5 h-1.5 bg-border"
-                    }`}
+                  className={`rounded-full ${
+                    isActive ? "w-4 h-1.5 bg-primary" : "w-1.5 h-1.5 bg-border"
+                  }`}
                 />
               );
             })}

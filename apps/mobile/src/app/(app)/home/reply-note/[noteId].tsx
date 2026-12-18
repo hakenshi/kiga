@@ -32,7 +32,7 @@ import { ScrollView, TextInput, View } from "react-native";
 export default function ReplyNotePage() {
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
   const colors = useThemeColors();
-  const user = useAuthStore(s => s.user!);
+  const user = useAuthStore((s) => s.user!);
   const { note, formattedDate, mood } = useViewedNote(noteId);
   const draft = useReplyNoteCacheStore((s) => s.note);
   const update = useReplyNoteCacheStore((s) => s.update);
@@ -40,116 +40,152 @@ export default function ReplyNotePage() {
   const replaceImage = useReplyNoteCacheStore((s) => s.replaceImage);
 
   return (
-    <ComposerShell draftStore={useReplyNoteCacheStore} header={<ReplyNoteHeader />}>
-    <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-      {note ? (
-        <VStack className="px-4 pt-4 pb-2">
-          <HStack className="gap-3 items-stretch">
-            <VStack className="items-center">
-              <Avatar className="w-8 h-8">
-                <AvatarFallbackText className="text-xs font-semibold">
+    <ComposerShell
+      draftStore={useReplyNoteCacheStore}
+      header={<ReplyNoteHeader />}
+    >
+      <ScrollView
+        className="flex-1"
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {note ? (
+          <VStack className="px-4 pt-4 pb-2">
+            <HStack className="gap-3 items-stretch">
+              <VStack className="items-center">
+                <Avatar className="w-8 h-8">
+                  <AvatarFallbackText className="text-xs font-semibold">
+                    {`${user.firstName} ${user.secondName}`}
+                  </AvatarFallbackText>
+                </Avatar>
+                <View className="w-0.5 bg-border flex-1 my-1" />
+              </VStack>
+
+              <VStack className="flex-1 pb-4 gap-2">
+                <HStack className="justify-between items-center">
+                  <HStack className="items-center gap-1.5 flex-wrap">
+                    <Text variant="primary">
+                      {user.firstName} {user.secondName}
+                    </Text>
+                    <Text variant="caption">·</Text>
+                    <Text variant="muted">{formattedDate}</Text>
+                  </HStack>
+
+                  {mood && (
+                    <HStack
+                      className="items-center px-2 py-0.5 rounded-full border gap-1"
+                      style={{
+                        backgroundColor: mood.bg,
+                        borderColor: mood.border,
+                      }}
+                    >
+                      <mood.Icon size={11} color={mood.color} />
+                      <Text
+                        size="xs"
+                        weight="medium"
+                        style={{ color: mood.color }}
+                      >
+                        {mood.label}
+                      </Text>
+                    </HStack>
+                  )}
+                </HStack>
+
+                <Text numberOfLines={3} variant="body" className="leading-5">
+                  {note.content}
+                </Text>
+
+                <HStack className="gap-1.5 flex-wrap pt-0.5">
+                  {note.noteThoughts.map(({ thought }) => (
+                    <View
+                      key={thought.id}
+                      className="bg-violet-100 border border-violet-200 px-2 py-0.5 rounded-md"
+                    >
+                      <Text
+                        numberOfLines={1}
+                        variant="body"
+                        size="xs"
+                        weight="medium"
+                        color="violet"
+                      >
+                        “{thought.name}”
+                      </Text>
+                    </View>
+                  ))}
+                  {note.noteEmotions.map(({ emotion }) => (
+                    <View
+                      key={emotion.id}
+                      className="bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md"
+                    >
+                      <Text
+                        numberOfLines={1}
+                        variant="body"
+                        size="xs"
+                        weight="medium"
+                        color="blue"
+                      >
+                        {emotion.name}
+                      </Text>
+                    </View>
+                  ))}
+                </HStack>
+
+                <HStack className="items-center gap-1.5 pt-0.5">
+                  <CornerDownRight size={12} color={colors.mutedForeground} />
+                  <Text variant="muted">
+                    Respondendo à sua nota de {formattedDate}
+                  </Text>
+                </HStack>
+              </VStack>
+            </HStack>
+
+            <HStack className="gap-3 items-start pt-1">
+              <Avatar className="w-8 h-8 bg-primary">
+                <AvatarFallbackText className="text-primary-foreground text-xs font-semibold">
                   {`${user.firstName} ${user.secondName}`}
                 </AvatarFallbackText>
               </Avatar>
-              <View className="w-0.5 bg-border flex-1 my-1" />
-            </VStack>
-
-            <VStack className="flex-1 pb-4 gap-2">
-              <HStack className="justify-between items-center">
-                <HStack className="items-center gap-1.5 flex-wrap">
+              <VStack className="flex-1 gap-2">
+                <HStack className="items-center gap-2">
                   <Text variant="primary">
                     {user.firstName} {user.secondName}
                   </Text>
-                  <Text variant="caption">·</Text>
-                  <Text variant="muted">
-                    {formattedDate}
-                  </Text>
+                  <View className="bg-secondary border border-border/85 rounded-full px-2 py-0.5">
+                    <Text variant="label">Reflexão</Text>
+                  </View>
                 </HStack>
 
-                {mood && (
-                  <HStack
-                    className="items-center px-2 py-0.5 rounded-full border gap-1"
-                    style={{ backgroundColor: mood.bg, borderColor: mood.border }}
-                  >
-                    <mood.Icon size={11} color={mood.color} />
-                    <Text size="xs" weight="medium" style={{ color: mood.color }}>
-                      {mood.label}
-                    </Text>
-                  </HStack>
-                )}
-              </HStack>
-
-              <Text numberOfLines={3} variant="body" className="leading-5">
-                {note.content}
-              </Text>
-
-              <HStack className="gap-1.5 flex-wrap pt-0.5">
-                {note.noteThoughts.map(({ thought }) => (
-                  <View key={thought.id} className="bg-violet-100 border border-violet-200 px-2 py-0.5 rounded-md">
-                    <Text numberOfLines={1} variant="body" size="xs" weight="medium" color="violet">
-                      “{thought.name}”
-                    </Text>
-                  </View>
-                ))}
-                {note.noteEmotions.map(({ emotion }) => (
-                  <View key={emotion.id} className="bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md">
-                    <Text numberOfLines={1} variant="body" size="xs" weight="medium" color="blue">
-                      {emotion.name}
-                    </Text>
-                  </View>
-                ))}
-              </HStack>
-
-              <HStack className="items-center gap-1.5 pt-0.5">
-                <CornerDownRight size={12} color={colors.mutedForeground} />
-                <Text variant="muted">
-                  Respondendo à sua nota de {formattedDate}
-                </Text>
-              </HStack>
-            </VStack>
-          </HStack>
-
-          <HStack className="gap-3 items-start pt-1">
-            <Avatar className="w-8 h-8 bg-primary">
-              <AvatarFallbackText className="text-primary-foreground text-xs font-semibold">
-                  {`${user.firstName} ${user.secondName}`}
-              </AvatarFallbackText>
-            </Avatar>
-            <VStack className="flex-1 gap-2">
-              <HStack className="items-center gap-2">
-                <Text variant="primary">
-                  {user.firstName} {user.secondName}
-                </Text>
-                <View className="bg-secondary border border-border/85 rounded-full px-2 py-0.5">
-                  <Text variant="label">Reflexão</Text>
-                </View>
-              </HStack>
-
-              <TextInput
-                value={draft.content ?? ""}
-                onChangeText={(content) => update({ content })}
-                placeholder="Continuar esta nota..."
-                placeholderTextColor={colors.mutedForeground}
-                multiline
-                scrollEnabled={false}
-                style={{
-                  minHeight: 72,
-                  textAlignVertical: "top",
-                  color: colors.foreground,
-                  fontSize: 16,
-                  lineHeight: 22,
-                }}
-              />
-              <Media images={draft.noteImages ?? []} onRemove={removeImage} onReplace={replaceImage} />
-            </VStack>
-          </HStack>
-        </VStack>
-      ) : (
-        <View className="py-12 items-center justify-center">
-          <Text variant="muted" size="sm">Nota não encontrada</Text>
-        </View>
-      )}
-    </ScrollView>
+                <TextInput
+                  value={draft.content ?? ""}
+                  onChangeText={(content) => update({ content })}
+                  placeholder="Continuar esta nota..."
+                  placeholderTextColor={colors.mutedForeground}
+                  multiline
+                  scrollEnabled={false}
+                  style={{
+                    minHeight: 72,
+                    textAlignVertical: "top",
+                    color: colors.foreground,
+                    fontSize: 16,
+                    lineHeight: 22,
+                  }}
+                />
+                <Media
+                  images={draft.noteImages ?? []}
+                  onRemove={removeImage}
+                  onReplace={replaceImage}
+                />
+              </VStack>
+            </HStack>
+          </VStack>
+        ) : (
+          <View className="py-12 items-center justify-center">
+            <Text variant="muted" size="sm">
+              Nota não encontrada
+            </Text>
+          </View>
+        )}
+      </ScrollView>
     </ComposerShell>
   );
 }

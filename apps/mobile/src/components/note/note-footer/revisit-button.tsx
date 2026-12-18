@@ -18,5 +18,5 @@ export default function RevisitButton({ onPress, ...rest }: PressableProps) {
         Revisitar
       </Text>
     </Pressable>
-  )
+  );
 }

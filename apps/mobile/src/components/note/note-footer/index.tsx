@@ -3,8 +3,6 @@ import { PropsWithChildren } from "react";
 
 export default function NoteFooterShell({ children }: PropsWithChildren) {
   return (
-    <HStack className="justify-between items-center pt-1">
-      {children}
-    </HStack>
+    <HStack className="justify-between items-center pt-1">{children}</HStack>
   );
 }

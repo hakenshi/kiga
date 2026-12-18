@@ -10,8 +10,11 @@ import type { StatisticsPeriod } from "@/stores/statistics-store";
 import { noteKeys } from "./keys";
 
 const NOTE_PAGE_SIZE = 20;
-const flattenNotePages = ({ pages }: InfiniteData<Note[], number>) => pages.flat();
-const flattenProfilePages = ({ pages }: InfiniteData<ProfileData, number>): ProfileData => ({
+const flattenNotePages = ({ pages }: InfiniteData<Note[], number>) =>
+  pages.flat();
+const flattenProfilePages = ({
+  pages,
+}: InfiniteData<ProfileData, number>): ProfileData => ({
   notes: pages.flatMap((page) => page.notes),
   threads: pages.flatMap((page) => page.threads),
   liked: pages.flatMap((page) => page.liked),
@@ -24,14 +27,22 @@ export const noteQueries = {
     return infiniteQueryOptions({
       queryKey: noteKeys.findAll(userId),
       enabled,
-      queryFn: ({ pageParam }) => NoteRepository.findAll({ limit: NOTE_PAGE_SIZE, offset: pageParam }),
+      queryFn: ({ pageParam }) =>
+        NoteRepository.findAll({ limit: NOTE_PAGE_SIZE, offset: pageParam }),
       initialPageParam: 0,
-      initialData: enabled ? () => readInitialData(() => ({
-        pages: [NoteRepository.findAll({ limit: NOTE_PAGE_SIZE, offset: 0 })],
-        pageParams: [0],
-      })) : undefined,
+      initialData: enabled
+        ? () =>
+            readInitialData(() => ({
+              pages: [
+                NoteRepository.findAll({ limit: NOTE_PAGE_SIZE, offset: 0 }),
+              ],
+              pageParams: [0],
+            }))
+        : undefined,
       getNextPageParam: (lastPage, _pages, lastPageParam) =>
-        lastPage.length === NOTE_PAGE_SIZE ? lastPageParam + NOTE_PAGE_SIZE : undefined,
+        lastPage.length === NOTE_PAGE_SIZE
+          ? lastPageParam + NOTE_PAGE_SIZE
+          : undefined,
       select: flattenNotePages,
     });
   },
@@ -55,16 +66,20 @@ export const noteQueries = {
   },
   profileData: (enabled = true) => {
     const { id: userId } = AuthRepository.getSession();
-    const read = (offset: number) => NoteRepository.profileData({ limit: NOTE_PAGE_SIZE, offset });
+    const read = (offset: number) =>
+      NoteRepository.profileData({ limit: NOTE_PAGE_SIZE, offset });
     return infiniteQueryOptions({
       queryKey: noteKeys.profileData(userId),
       enabled,
       queryFn: ({ pageParam }) => read(pageParam),
       initialPageParam: 0,
-      initialData: enabled ? () => readInitialData(() => ({
-        pages: [read(0)],
-        pageParams: [0],
-      })) : undefined,
+      initialData: enabled
+        ? () =>
+            readInitialData(() => ({
+              pages: [read(0)],
+              pageParams: [0],
+            }))
+        : undefined,
       getNextPageParam: (lastPage, _pages, lastPageParam) =>
         lastPage.notes.length === NOTE_PAGE_SIZE ||
         lastPage.threads.length === NOTE_PAGE_SIZE ||
@@ -80,14 +95,17 @@ export const noteQueries = {
     const text = query.trim();
     const enabled = text !== "" || dateRange !== undefined;
     const limit = text ? undefined : NOTE_PAGE_SIZE;
-    const read = (offset: number) => NoteRepository.search(text, dateRange, { limit, offset });
+    const read = (offset: number) =>
+      NoteRepository.search(text, dateRange, { limit, offset });
 
     return infiniteQueryOptions({
       queryKey: noteKeys.search(userId, text, dateRange),
       enabled,
       queryFn: ({ pageParam }) => read(pageParam),
       initialPageParam: 0,
-      initialData: enabled ? () => readInitialData(() => ({ pages: [read(0)], pageParams: [0] })) : undefined,
+      initialData: enabled
+        ? () => readInitialData(() => ({ pages: [read(0)], pageParams: [0] }))
+        : undefined,
       getNextPageParam: (lastPage, _pages, lastPageParam) =>
         limit && lastPage.length === limit ? lastPageParam + limit : undefined,
       select: flattenNotePages,
@@ -97,7 +115,7 @@ export const noteQueries = {
     const { id: userId } = AuthRepository.getSession();
     const id = Number(noteId);
     const valid = Number.isInteger(id) && id > 0;
-    const read = () => valid ? NoteRepository.findOne(id) ?? null : null;
+    const read = () => (valid ? (NoteRepository.findOne(id) ?? null) : null);
     return queryOptions({
       queryKey: noteKeys.findOne(userId, id),
       enabled: valid,

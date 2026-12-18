@@ -4,7 +4,10 @@ import { useThemeColors } from "@/components/theme-provider";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
-import type { ConsistencyViewModel, PredominantMoodViewModel } from "@/lib/statistics-utils";
+import type {
+  ConsistencyViewModel,
+  PredominantMoodViewModel,
+} from "@/lib/statistics-utils";
 
 interface StatisticsKpiBandProps {
   predominantMood: PredominantMoodViewModel;

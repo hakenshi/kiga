@@ -18,11 +18,7 @@ export interface AuthTitleProps extends PropsWithChildren, ITextProps {
   className?: string;
 }
 
-export function AuthTitle({
-  children,
-  className,
-  ...props
-}: AuthTitleProps) {
+export function AuthTitle({ children, className, ...props }: AuthTitleProps) {
   return (
     <Text variant="title" className={className} {...props}>
       {children}

@@ -2,7 +2,7 @@
 
 > Aplicativo de Terapia Cognitivo-Comportamental (TCC) focado em simplicidade, flexibilidade e privacidade absoluta.
 
-O **Kiga** é um software de registro e acompanhamento de pensamentos, emoções, atividades e humor. Inspirado no Cogni, porém desenhado com interface moderna, flexibilidade para gerenciar registros e uma arquitetura *local-first* orientada à privacidade.
+O **Kiga** é um software de registro e acompanhamento de pensamentos, emoções, atividades e humor. Inspirado no Cogni, porém desenhado com interface moderna, flexibilidade para gerenciar registros e uma arquitetura _local-first_ orientada à privacidade.
 
 ---
 
@@ -34,9 +34,9 @@ kiga/
 
 ### Pré-requisitos
 
-* [Bun](https://bun.sh/) (>= 1.2)
-* [Node.js](https://nodejs.org/) (recomendado LTS)
-* Android Studio / Xcode (para desenvolvimento mobile)
+- [Bun](https://bun.sh/) (>= 1.2)
+- [Node.js](https://nodejs.org/) (recomendado LTS)
+- Android Studio / Xcode (para desenvolvimento mobile)
 
 ### Instalação
 
@@ -68,12 +68,12 @@ bun --filter @kiga/mobile dev
 
 Cada aplicação possui seu próprio banco SQLite e configuração do Drizzle:
 
-| Comando | Descrição |
-| :--- | :--- |
-| `bun run db:push` | Aplica alterações do schema diretamente no banco da API |
-| `bun run db:generate` | Gera arquivos de migração SQL para a API |
-| `bun run db:studio` | Abre o Drizzle Studio para visualizar dados da API |
-| `bun run db:mobile:generate` | Gera novas migrações SQL para o app Mobile (Expo) |
+| Comando                      | Descrição                                               |
+| :--------------------------- | :------------------------------------------------------ |
+| `bun run db:push`            | Aplica alterações do schema diretamente no banco da API |
+| `bun run db:generate`        | Gera arquivos de migração SQL para a API                |
+| `bun run db:studio`          | Abre o Drizzle Studio para visualizar dados da API      |
+| `bun run db:mobile:generate` | Gera novas migrações SQL para o app Mobile (Expo)       |
 
 ---
 

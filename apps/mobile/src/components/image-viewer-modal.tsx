@@ -45,7 +45,7 @@ export function ImageViewerModal({
         setCurrentIndex(index);
       }
     },
-    [screenWidth, total, currentIndex]
+    [screenWidth, total, currentIndex],
   );
 
   if (total === 0) return null;
@@ -59,7 +59,11 @@ export function ImageViewerModal({
       onRequestClose={onClose}
     >
       <View className="flex-1 bg-black relative">
-        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+        <StatusBar
+          barStyle="light-content"
+          translucent
+          backgroundColor="transparent"
+        />
 
         {/* Barra superior de controle */}
         <View
@@ -106,7 +110,10 @@ export function ImageViewerModal({
           })}
           onScrollToIndexFailed={(info) => {
             setTimeout(() => {
-              flatListRef.current?.scrollToIndex({ index: info.index, animated: false });
+              flatListRef.current?.scrollToIndex({
+                index: info.index,
+                animated: false,
+              });
             }, 50);
           }}
           onScroll={handleScroll}
@@ -131,7 +138,9 @@ export function ImageViewerModal({
             style={{ bottom: bottom + 36 }}
             className="absolute self-center bg-black/70 rounded-full px-5 py-3"
           >
-            <Text color="white" weight="semibold">Ver nota</Text>
+            <Text color="white" weight="semibold">
+              Ver nota
+            </Text>
           </Pressable>
         )}
         {total > 1 && total <= 12 && (
@@ -142,8 +151,11 @@ export function ImageViewerModal({
             {images.map((_, idx) => (
               <View
                 key={`viewer-dot-${idx}`}
-                className={`rounded-full ${idx === currentIndex ? "w-4 h-1.5 bg-white" : "w-1.5 h-1.5 bg-white/40"
-                  }`}
+                className={`rounded-full ${
+                  idx === currentIndex
+                    ? "w-4 h-1.5 bg-white"
+                    : "w-1.5 h-1.5 bg-white/40"
+                }`}
               />
             ))}
           </View>

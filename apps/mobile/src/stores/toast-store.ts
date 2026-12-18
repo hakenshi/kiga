@@ -19,7 +19,7 @@ interface ToastStore {
     message: string,
     actionLabel: string,
     onAction: () => void,
-    duration?: number
+    duration?: number,
   ) => void;
   dismiss: () => void;
 }

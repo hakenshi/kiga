@@ -14,12 +14,10 @@ export interface IRepository<TInsert, TUpdate, TReturn = any> {
 }
 
 export abstract class BaseRepository {
-  protected static insert<T extends SQLiteTable, Z extends z.ZodType<InferInsertModel<T>>>(
-    tx: Tx,
-    data: z.input<Z>,
-    zodSchema: Z,
-    drizzleSchema: T
-  ) {
+  protected static insert<
+    T extends SQLiteTable,
+    Z extends z.ZodType<InferInsertModel<T>>,
+  >(tx: Tx, data: z.input<Z>, zodSchema: Z, drizzleSchema: T) {
     const safeData = zodSchema.safeParse(data);
     if (!safeData.success) {
       throw safeData.error;

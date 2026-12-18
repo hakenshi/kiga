@@ -13,7 +13,12 @@ export class EmotionRepository extends BaseRepository {
   public static create(data: EmotionInsert) {
     const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newEmotion] = this.insert(tx, { ...data, userId: user.id }, emotionInsertSchema, emotions);
+      const [newEmotion] = this.insert(
+        tx,
+        { ...data, userId: user.id },
+        emotionInsertSchema,
+        emotions,
+      );
 
       if (!newEmotion) {
         throw new DatabaseException("Falha ao criar emoção");
@@ -31,58 +36,65 @@ export class EmotionRepository extends BaseRepository {
     query = query.trim();
     const user = AuthRepository.getSession();
     const nameFilter = query ? like(emotions.name, `%${query}%`) : undefined;
-    const categoryFilter = categoryId === undefined ? undefined : eq(categories.id, categoryId);
-    const userEmotions = db.query.categories.findMany({
-      where: and(
-        eq(categories.type, "emotion"),
-        eq(categories.userId, user.id),
-        isNull(categories.deletedAt),
-        categoryFilter,
-      ),
-      with: {
-        emotions: {
-          where: and(
-            isNull(emotions.deletedAt),
-            eq(emotions.userId, user.id),
-            nameFilter,
-          )
-        }
-      }
-    }).sync()
+    const categoryFilter =
+      categoryId === undefined ? undefined : eq(categories.id, categoryId);
+    const userEmotions = db.query.categories
+      .findMany({
+        where: and(
+          eq(categories.type, "emotion"),
+          eq(categories.userId, user.id),
+          isNull(categories.deletedAt),
+          categoryFilter,
+        ),
+        with: {
+          emotions: {
+            where: and(
+              isNull(emotions.deletedAt),
+              eq(emotions.userId, user.id),
+              nameFilter,
+            ),
+          },
+        },
+      })
+      .sync();
 
-    const defaults = db.query.categories.findMany({
-      where: and(
-        eq(categories.type, "emotion"),
-        isNull(categories.userId),
-        isNull(categories.deletedAt),
-        categoryFilter,
-      ),
-      with: {
-        emotions: {
-          where: and(
-            isNull(emotions.deletedAt),
-            or(isNull(emotions.userId), eq(emotions.userId, user.id)),
-            nameFilter,
-          )
-        }
-      }
-    }).sync()
+    const defaults = db.query.categories
+      .findMany({
+        where: and(
+          eq(categories.type, "emotion"),
+          isNull(categories.userId),
+          isNull(categories.deletedAt),
+          categoryFilter,
+        ),
+        with: {
+          emotions: {
+            where: and(
+              isNull(emotions.deletedAt),
+              or(isNull(emotions.userId), eq(emotions.userId, user.id)),
+              nameFilter,
+            ),
+          },
+        },
+      })
+      .sync();
     const results = [...userEmotions, ...defaults];
     if (query === "") return results;
-    return results.filter(category => category.emotions.length > 0);
+    return results.filter((category) => category.emotions.length > 0);
   }
   public static findUncategorized(query = "") {
     const trimmed = query.trim();
     const user = AuthRepository.getSession();
 
-    return db.query.emotions.findMany({
-      where: and(
-        eq(emotions.userId, user.id),
-        isNull(emotions.categoryId),
-        isNull(emotions.deletedAt),
-        trimmed ? like(emotions.name, `%${trimmed}%`) : undefined,
-      ),
-    }).sync();
+    return db.query.emotions
+      .findMany({
+        where: and(
+          eq(emotions.userId, user.id),
+          isNull(emotions.categoryId),
+          isNull(emotions.deletedAt),
+          trimmed ? like(emotions.name, `%${trimmed}%`) : undefined,
+        ),
+      })
+      .sync();
   }
 
   public static async findById(id: number) {
@@ -91,7 +103,7 @@ export class EmotionRepository extends BaseRepository {
       where: and(
         eq(emotions.id, id),
         isNull(emotions.deletedAt),
-        or(isNull(emotions.userId), eq(emotions.userId, user.id))
+        or(isNull(emotions.userId), eq(emotions.userId, user.id)),
       ),
       with: {
         category: true,
@@ -115,7 +127,9 @@ export class EmotionRepository extends BaseRepository {
         .all();
 
       if (!updated) {
-        throw new DatabaseException("A emoção não foi encontrada ou não pode ser alterada.");
+        throw new DatabaseException(
+          "A emoção não foi encontrada ou não pode ser alterada.",
+        );
       }
 
       return updated;
@@ -127,10 +141,8 @@ export class EmotionRepository extends BaseRepository {
     return db
       .update(emotions)
       .set({ deletedAt: new Date() })
-      .where(and(
-        inArray(emotions.id, ids),
-        eq(emotions.userId, user.id),
-      ))
-      .returning().all();
+      .where(and(inArray(emotions.id, ids), eq(emotions.userId, user.id)))
+      .returning()
+      .all();
   }
 }

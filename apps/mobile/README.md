@@ -6,16 +6,16 @@ Aplicativo móvel do Kiga construído com [React Native](https://reactnative.dev
 
 ## 📱 Visão Geral
 
-O Kiga Mobile é o cliente *local-first* para registro e acompanhamento de pensamentos, sentimentos, atividades e humor (TCC). Todos os dados do usuário são mantidos primariamente no dispositivo em um banco SQLite embutido.
+O Kiga Mobile é o cliente _local-first_ para registro e acompanhamento de pensamentos, sentimentos, atividades e humor (TCC). Todos os dados do usuário são mantidos primariamente no dispositivo em um banco SQLite embutido.
 
 ---
 
 ## 🛠️ Stack Tecnológica
 
-* **Framework**: [Expo](https://expo.dev/) (~57) com [Expo Router](https://docs.expo.dev/router/introduction/) (file-based routing)
-* **Banco Local**: [Expo SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/)
-* **ORM**: [Drizzle ORM](https://orm.drizzle.team/) (`drizzle-orm/expo-sqlite`)
-* **Migrações**: [Drizzle Kit](https://orm.drizzle.team/) gerando migrações embutidas no bundle (`babel-plugin-inline-import`)
+- **Framework**: [Expo](https://expo.dev/) (~57) com [Expo Router](https://docs.expo.dev/router/introduction/) (file-based routing)
+- **Banco Local**: [Expo SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/)
+- **ORM**: [Drizzle ORM](https://orm.drizzle.team/) (`drizzle-orm/expo-sqlite`)
+- **Migrações**: [Drizzle Kit](https://orm.drizzle.team/) gerando migrações embutidas no bundle (`babel-plugin-inline-import`)
 
 ---
 

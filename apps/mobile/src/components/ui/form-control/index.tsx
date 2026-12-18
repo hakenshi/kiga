@@ -1,139 +1,139 @@
-'use client';
-import { Text, View } from 'react-native';
-import React from 'react';
-import { createFormControl } from '@gluestack-ui/core/form-control/creator';
-import { tva } from '@gluestack-ui/utils/nativewind-utils';
-import { withStyleContext } from '@gluestack-ui/utils/nativewind-utils';
-import { styled } from 'nativewind';
-import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
-import { UIIcon } from '@gluestack-ui/core/icon/creator';
+"use client";
+import { Text, View } from "react-native";
+import React from "react";
+import { createFormControl } from "@gluestack-ui/core/form-control/creator";
+import { tva } from "@gluestack-ui/utils/nativewind-utils";
+import { withStyleContext } from "@gluestack-ui/utils/nativewind-utils";
+import { styled } from "nativewind";
+import type { VariantProps } from "@gluestack-ui/utils/nativewind-utils";
+import { UIIcon } from "@gluestack-ui/core/icon/creator";
 
-const SCOPE = 'FORM_CONTROL';
+const SCOPE = "FORM_CONTROL";
 
 const formControlStyle = tva({
-  base: 'flex flex-col',
+  base: "flex flex-col",
 });
 
 const formControlErrorIconStyle = tva({
-  base: 'text-destructive fill-none h-4.5 w-4.5',
+  base: "text-destructive fill-none h-4.5 w-4.5",
 });
 
 const formControlErrorStyle = tva({
-  base: 'flex flex-row justify-start items-center mt-1 gap-1',
+  base: "flex flex-row justify-start items-center mt-1 gap-1",
 });
 
 const formControlErrorTextStyle = tva({
-  base: 'text-destructive text-xs font-sans font-medium',
+  base: "text-destructive text-xs font-sans font-medium",
   variants: {
     isTruncated: {
-      true: 'web:truncate',
+      true: "web:truncate",
     },
     bold: {
-      true: 'font-bold',
+      true: "font-bold",
     },
     underline: {
-      true: 'underline',
+      true: "underline",
     },
     strikeThrough: {
-      true: 'line-through',
+      true: "line-through",
     },
     sub: {
-      true: 'text-xs',
+      true: "text-xs",
     },
     italic: {
-      true: 'italic',
+      true: "italic",
     },
     highlight: {
-      true: 'bg-yellow-500',
+      true: "bg-yellow-500",
     },
   },
 });
 
 const formControlHelperStyle = tva({
-  base: 'flex flex-row justify-start items-center mt-1 font-body',
+  base: "flex flex-row justify-start items-center mt-1 font-body",
 });
 
 const formControlHelperTextStyle = tva({
-  base: 'text-foreground/70 font-body text-sm',
+  base: "text-foreground/70 font-body text-sm",
   variants: {
     isTruncated: {
-      true: 'web:truncate',
+      true: "web:truncate",
     },
     bold: {
-      true: 'font-bold',
+      true: "font-bold",
     },
     underline: {
-      true: 'underline',
+      true: "underline",
     },
     strikeThrough: {
-      true: 'line-through',
+      true: "line-through",
     },
     sub: {
-      true: 'text-xs',
+      true: "text-xs",
     },
     italic: {
-      true: 'italic',
+      true: "italic",
     },
     highlight: {
-      true: 'bg-yellow-500',
+      true: "bg-yellow-500",
     },
   },
 });
 
 const formControlLabelStyle = tva({
-  base: 'flex flex-row justify-start items-center mb-1',
+  base: "flex flex-row justify-start items-center mb-1",
 });
 
 const formControlLabelTextStyle = tva({
-  base: 'font-sans font-medium text-foreground text-sm',
+  base: "font-sans font-medium text-foreground text-sm",
   variants: {
     isTruncated: {
-      true: 'web:truncate',
+      true: "web:truncate",
     },
     bold: {
-      true: 'font-bold',
+      true: "font-bold",
     },
     underline: {
-      true: 'underline',
+      true: "underline",
     },
     strikeThrough: {
-      true: 'line-through',
+      true: "line-through",
     },
     sub: {
-      true: 'text-xs',
+      true: "text-xs",
     },
     italic: {
-      true: 'italic',
+      true: "italic",
     },
     highlight: {
-      true: 'bg-yellow-500',
+      true: "bg-yellow-500",
     },
   },
 });
 
 const formControlLabelAstrickStyle = tva({
-  base: 'font-medium text-foreground text-base',
+  base: "font-medium text-foreground text-base",
   variants: {
     isTruncated: {
-      true: 'web:truncate',
+      true: "web:truncate",
     },
     bold: {
-      true: 'font-bold',
+      true: "font-bold",
     },
     underline: {
-      true: 'underline',
+      true: "underline",
     },
     strikeThrough: {
-      true: 'line-through',
+      true: "line-through",
     },
     sub: {
-      true: 'text-xs',
+      true: "text-xs",
     },
     italic: {
-      true: 'italic',
+      true: "italic",
     },
     highlight: {
-      true: 'bg-yellow-500',
+      true: "bg-yellow-500",
     },
   },
 });
@@ -171,7 +171,6 @@ export const UIFormControl = createFormControl({
   Helper: View,
   HelperText: Text,
 });
-
 
 type IFormControlProps = React.ComponentProps<typeof UIFormControl> &
   VariantProps<typeof formControlStyle>;
@@ -221,8 +220,8 @@ const FormControlErrorText = React.forwardRef<
       })}
       style={[
         {
-          fontFamily: 'PlusJakartaSans_500Medium',
-          fontWeight: 'normal',
+          fontFamily: "PlusJakartaSans_500Medium",
+          fontWeight: "normal",
         },
         style,
       ]}
@@ -285,8 +284,8 @@ const FormControlLabelText = React.forwardRef<
       })}
       style={[
         {
-          fontFamily: 'PlusJakartaSans_500Medium',
-          fontWeight: 'normal',
+          fontFamily: "PlusJakartaSans_500Medium",
+          fontWeight: "normal",
         },
         style,
       ]}
@@ -336,15 +335,15 @@ const FormControlHelperText = React.forwardRef<
   );
 });
 
-FormControl.displayName = 'FormControl';
-FormControlError.displayName = 'FormControlError';
-FormControlErrorText.displayName = 'FormControlErrorText';
-FormControlErrorIcon.displayName = 'FormControlErrorIcon';
-FormControlLabel.displayName = 'FormControlLabel';
-FormControlLabelText.displayName = 'FormControlLabelText';
-FormControlLabelAstrick.displayName = 'FormControlLabelAstrick';
-FormControlHelper.displayName = 'FormControlHelper';
-FormControlHelperText.displayName = 'FormControlHelperText';
+FormControl.displayName = "FormControl";
+FormControlError.displayName = "FormControlError";
+FormControlErrorText.displayName = "FormControlErrorText";
+FormControlErrorIcon.displayName = "FormControlErrorIcon";
+FormControlLabel.displayName = "FormControlLabel";
+FormControlLabelText.displayName = "FormControlLabelText";
+FormControlLabelAstrick.displayName = "FormControlLabelAstrick";
+FormControlHelper.displayName = "FormControlHelper";
+FormControlHelperText.displayName = "FormControlHelperText";
 
 export {
   FormControl,

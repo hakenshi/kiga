@@ -2,7 +2,10 @@
  * Converte erros técnicos do SQLite / React Native em mensagens diretas
  * e compreensíveis para o ser humano, sem jargões de backend.
  */
-export function formatAppError(err: unknown, fallbackMessage = "Falha ao processar a ação."): {
+export function formatAppError(
+  err: unknown,
+  fallbackMessage = "Falha ao processar a ação.",
+): {
   message: string;
   technicalDetails?: string;
 } {
@@ -11,16 +14,25 @@ export function formatAppError(err: unknown, fallbackMessage = "Falha ao process
   }
 
   const rawMessage =
-    err instanceof Error ? err.message : typeof err === "string" ? err : JSON.stringify(err);
+    err instanceof Error
+      ? err.message
+      : typeof err === "string"
+        ? err
+        : JSON.stringify(err);
 
   const lower = rawMessage.toLowerCase();
 
   let message = fallbackMessage;
 
-  if (lower.includes("enospc") || lower.includes("full") || lower.includes("disk")) {
+  if (
+    lower.includes("enospc") ||
+    lower.includes("full") ||
+    lower.includes("disk")
+  ) {
     message = "Armazenamento do celular insuficiente para concluir a operação.";
   } else if (lower.includes("sqlite_busy") || lower.includes("locked")) {
-    message = "Banco de dados ocupado em segundo plano. Tente novamente em instantes.";
+    message =
+      "Banco de dados ocupado em segundo plano. Tente novamente em instantes.";
   } else if (lower.includes("foreign key") || lower.includes("constraint")) {
     message = "Não foi possível vincular as tags a esta entrada.";
   } else if (lower.includes("enoent") || lower.includes("not found")) {

@@ -9,5 +9,5 @@ export default function NoteTagsShell({ children }: PropsWithChildren) {
         {children}
       </View>
     </VStack>
-  )
+  );
 }

@@ -6,6 +6,6 @@ export const themeBaseInsertSchema = createInsertSchema(themes, {
 });
 export const themeInsertSchema = themeBaseInsertSchema.omit({
   id: true,
-  userId: true
-})
-export const themesUpdateSchema = themeBaseInsertSchema.partial()
+  userId: true,
+});
+export const themesUpdateSchema = themeBaseInsertSchema.partial();

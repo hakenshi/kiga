@@ -1,17 +1,23 @@
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react-native"
-import { PropsWithChildren } from "react"
-import { Button, ButtonGroup, ButtonIcon, ButtonText } from "../ui/button"
-import { useRouter } from "expo-router"
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react-native";
+import { PropsWithChildren } from "react";
+import { Button, ButtonGroup, ButtonIcon, ButtonText } from "../ui/button";
+import { useRouter } from "expo-router";
 
 interface AuthPagesButtonsProps extends React.PropsWithChildren {
-  testId?: string
-  disabled?: boolean
-  onPress?: () => void | Promise<void>
-  variant?: "half" | "full"
+  testId?: string;
+  disabled?: boolean;
+  onPress?: () => void | Promise<void>;
+  variant?: "half" | "full";
 }
 
-export function AuthButtonBack({ disabled, testId, onPress, children, variant }: AuthPagesButtonsProps) {
-  const router = useRouter()
+export function AuthButtonBack({
+  disabled,
+  testId,
+  onPress,
+  children,
+  variant,
+}: AuthPagesButtonsProps) {
+  const router = useRouter();
   return (
     <Button
       testID={testId}
@@ -21,14 +27,18 @@ export function AuthButtonBack({ disabled, testId, onPress, children, variant }:
       variant="secondary"
     >
       <ButtonIcon as={ArrowLeftIcon} />
-      <ButtonText>
-        {children}
-      </ButtonText>
+      <ButtonText>{children}</ButtonText>
     </Button>
-  )
+  );
 }
 
-export function AuthButtonNext({ disabled, testId, onPress, children, variant = "full" }: AuthPagesButtonsProps) {
+export function AuthButtonNext({
+  disabled,
+  testId,
+  onPress,
+  children,
+  variant = "full",
+}: AuthPagesButtonsProps) {
   return (
     <Button
       testID={testId}
@@ -36,20 +46,12 @@ export function AuthButtonNext({ disabled, testId, onPress, children, variant = 
       onPress={onPress}
       disabled={disabled}
     >
-      <ButtonText>
-        {children}
-      </ButtonText>
+      <ButtonText>{children}</ButtonText>
       <ButtonIcon as={ArrowRightIcon} />
     </Button>
-  )
+  );
 }
 
 export function AuthButtonsContainer({ children }: PropsWithChildren) {
-  return (
-    <ButtonGroup className="pt-8">
-      {children}
-    </ButtonGroup>
-
-  )
+  return <ButtonGroup className="pt-8">{children}</ButtonGroup>;
 }
-

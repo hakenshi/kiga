@@ -4,11 +4,12 @@ import { Text } from "@/components/ui/text";
 import { Pressable } from "react-native";
 import { useNote } from "../note-context";
 export default function Content() {
-
   const [expand, setExpand] = useState(false);
   const maxChars = 280;
 
-  const { note: { content } } = useNote()
+  const {
+    note: { content },
+  } = useNote();
 
   const shouldTruncate = content.length > maxChars;
 
@@ -18,10 +19,10 @@ export default function Content() {
     return lastSpace > 0 ? sub.slice(0, lastSpace) : sub;
   };
 
-  const displayText = !expand && shouldTruncate ? getCleanPreview(content, maxChars) : content;
+  const displayText =
+    !expand && shouldTruncate ? getCleanPreview(content, maxChars) : content;
 
   return (
-
     <VStack space="xs">
       <Text variant="body" size="base" className="leading-5">
         {shouldTruncate && !expand ? `${displayText}...` : displayText}
@@ -37,5 +38,5 @@ export default function Content() {
         </Pressable>
       )}
     </VStack>
-  )
+  );
 }

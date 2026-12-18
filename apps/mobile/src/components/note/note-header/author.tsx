@@ -1,4 +1,8 @@
-import { Avatar, AvatarFallbackText, AvatarImage } from "@/components/ui/avatar";
+import {
+  Avatar,
+  AvatarFallbackText,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
@@ -21,11 +25,7 @@ export default function Author() {
       </Avatar>
       <VStack className="flex-1 justify-center">
         <HStack className="items-center gap-1.5 flex-wrap">
-          <Text
-            variant="heading"
-            size="base"
-            numberOfLines={1}
-          >
+          <Text variant="heading" size="base" numberOfLines={1}>
             {user?.firstName} {user?.secondName}
           </Text>
           <Text variant="muted" size="sm">

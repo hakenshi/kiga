@@ -9,10 +9,11 @@ import ComposerHeader from "./composer-header";
 
 export default function NewNoteHeader() {
   const router = useRouter();
-  const moodId = useNewNoteCacheStore(state => state.note.moodId);
-  const toggleMood = useNewNoteCacheStore(state => state.toggleMood);
+  const moodId = useNewNoteCacheStore((state) => state.note.moodId);
+  const toggleMood = useNewNoteCacheStore((state) => state.toggleMood);
   const save = useMutation(noteMutations.createDraft());
-  const submit = () => save.mutate(undefined, { onSuccess: () => router.back() });
+  const submit = () =>
+    save.mutate(undefined, { onSuccess: () => router.back() });
   const close = () => {
     router.back();
   };

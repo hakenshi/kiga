@@ -11,12 +11,22 @@ import { Text } from "@/components/ui/text";
 import { KeyboardAvoidingView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
-import { selectDraftImageCount, selectDraftWordCount, type NoteDraftState } from "@/stores/note-draft";
+import {
+  selectDraftImageCount,
+  selectDraftWordCount,
+  type NoteDraftState,
+} from "@/stores/note-draft";
 import type { PropsWithChildren, ReactNode } from "react";
 import { useStore, type StoreApi } from "zustand";
 
-type DraftStore = Pick<StoreApi<NoteDraftState>, "getState" | "getInitialState" | "subscribe">;
-type ComposerDraft = Pick<NoteDraftState, "note" | "update" | "toggleResource" | "removeResources" | "addImages">;
+type DraftStore = Pick<
+  StoreApi<NoteDraftState>,
+  "getState" | "getInitialState" | "subscribe"
+>;
+type ComposerDraft = Pick<
+  NoteDraftState,
+  "note" | "update" | "toggleResource" | "removeResources" | "addImages"
+>;
 
 interface Props extends PropsWithChildren {
   draftStore: DraftStore;
@@ -32,20 +42,32 @@ function WordCount({ wordCount }: { wordCount: number }) {
   );
 }
 
-export default function ComposerShell({ draftStore, draft, header, children }: Props) {
+export default function ComposerShell({
+  draftStore,
+  draft,
+  header,
+  children,
+}: Props) {
   const { bottom } = useSafeAreaInsets();
   const colors = useThemeColors();
   const storedDraft = useStore(draftStore);
-  const { note, update, toggleResource, removeResources, addImages } = draft ?? storedDraft;
-  const wordCount = useStore(draftStore, state => selectDraftWordCount(draft ?? state));
-  const imageCount = useStore(draftStore, state => selectDraftImageCount(draft ?? state));
+  const { note, update, toggleResource, removeResources, addImages } =
+    draft ?? storedDraft;
+  const wordCount = useStore(draftStore, (state) =>
+    selectDraftWordCount(draft ?? state),
+  );
+  const imageCount = useStore(draftStore, (state) =>
+    selectDraftImageCount(draft ?? state),
+  );
 
   const pick = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"], allowsMultipleSelection: true, quality: 1,
+      mediaTypes: ["images"],
+      allowsMultipleSelection: true,
+      quality: 1,
     });
     if (!result.canceled && result.assets.length > 0) {
-      addImages(result.assets.map(asset => asset.uri));
+      addImages(result.assets.map((asset) => asset.uri));
     }
   };
 
@@ -87,10 +109,12 @@ export default function ComposerShell({ draftStore, draft, header, children }: P
               onToggle={(id) => toggleResource("noteBehaviors", id)}
               onRemove={(ids) => removeResources("noteBehaviors", ids)}
             />
-            <NavButton Icon={ImageIcon} badge={imageCount} onPress={pick}>Foto</NavButton>
+            <NavButton Icon={ImageIcon} badge={imageCount} onPress={pick}>
+              Foto
+            </NavButton>
           </HStack>
         </VStack>
       </KeyboardAvoidingView>
     </VStack>
-  )
+  );
 }

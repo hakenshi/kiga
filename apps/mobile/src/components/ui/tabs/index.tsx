@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
 import {
   tva,
   useStyleContext,
   withStyleContext,
-} from '@gluestack-ui/utils/nativewind-utils';
-import React from 'react';
-import { Text } from '@/components/ui/text';
+} from "@gluestack-ui/utils/nativewind-utils";
+import React from "react";
+import { Text } from "@/components/ui/text";
 import {
   Platform,
   Pressable,
@@ -14,96 +14,96 @@ import {
   StyleSheet,
   View,
   type LayoutRectangle,
-} from 'react-native';
+} from "react-native";
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-} from 'react-native-reanimated';
-import { Icon } from '../icon';
-import { TabsAnimatedIndicator } from './TabsAnimatedIndicator';
-import { tabsAnimationConfig } from './animation-config';
+} from "react-native-reanimated";
+import { Icon } from "../icon";
+import { TabsAnimatedIndicator } from "./TabsAnimatedIndicator";
+import { tabsAnimationConfig } from "./animation-config";
 
-const SCOPE = 'TABS';
-const TRIGGER_SCOPE = 'TABS_TRIGGER';
+const SCOPE = "TABS";
+const TRIGGER_SCOPE = "TABS_TRIGGER";
 const UNDERLINE_LENGTH = 32;
 
 const Root = withStyleContext(View, SCOPE) as React.ForwardRefExoticComponent<
-  React.ComponentPropsWithoutRef<typeof View> &
-    { context?: Record<string, unknown> } &
-    React.RefAttributes<View>
+  React.ComponentPropsWithoutRef<typeof View> & {
+    context?: Record<string, unknown>;
+  } & React.RefAttributes<View>
 >;
 
 const Trigger = withStyleContext(
   Pressable,
-  TRIGGER_SCOPE
+  TRIGGER_SCOPE,
 ) as React.ForwardRefExoticComponent<
-  React.ComponentPropsWithoutRef<typeof Pressable> &
-    { context?: Record<string, unknown> } &
-    React.RefAttributes<View>
+  React.ComponentPropsWithoutRef<typeof Pressable> & {
+    context?: Record<string, unknown>;
+  } & React.RefAttributes<View>
 >;
 
-const tabsStyle = tva({ base: 'w-full gap-2' });
+const tabsStyle = tva({ base: "w-full gap-2" });
 
 const tabsListStyle = tva({
-  base: 'relative',
+  base: "relative",
   variants: {
     orientation: {
-      horizontal: 'flex-row',
-      vertical: 'flex-col',
+      horizontal: "flex-row",
+      vertical: "flex-col",
     },
   },
   parentVariants: {
     variant: {
-      underlined: 'bg-background',
-      filled: 'rounded-lg bg-muted p-1',
+      underlined: "bg-background",
+      filled: "rounded-lg bg-muted p-1",
     },
   },
 });
 
 const tabsTriggerStyle = tva({
-  base: 'relative z-10 min-h-11 flex-row items-center justify-center gap-1.5 px-2.5 py-2.5 web:cursor-pointer web:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring active:opacity-70',
+  base: "relative z-10 min-h-11 flex-row items-center justify-center gap-1.5 px-2.5 py-2.5 web:cursor-pointer web:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring active:opacity-70",
   variants: {
-    stretch: { true: 'flex-1', false: 'shrink-0' },
-    disabled: { true: 'opacity-40 web:cursor-default' },
+    stretch: { true: "flex-1", false: "shrink-0" },
+    disabled: { true: "opacity-40 web:cursor-default" },
   },
   parentVariants: {
     variant: {
-      underlined: '',
-      filled: 'rounded-md',
+      underlined: "",
+      filled: "rounded-md",
     },
   },
 });
 
 const tabsTriggerTextStyle = tva({
-  base: 'text-xs web:select-none',
+  base: "text-xs web:select-none",
   parentVariants: {
     selected: {
-      true: 'font-semibold text-foreground',
-      false: 'font-medium text-muted-foreground',
+      true: "font-semibold text-foreground",
+      false: "font-medium text-muted-foreground",
     },
   },
 });
 
 const tabsTriggerIconStyle = tva({
-  base: 'fill-none shrink-0',
+  base: "fill-none shrink-0",
   parentVariants: {
     selected: {
-      true: 'text-foreground',
-      false: 'text-muted-foreground',
+      true: "text-foreground",
+      false: "text-muted-foreground",
     },
   },
 });
 
-const tabsContentStyle = tva({ base: 'w-full' });
-const tabsContentWrapperStyle = tva({ base: 'relative overflow-hidden' });
+const tabsContentStyle = tva({ base: "w-full" });
+const tabsContentWrapperStyle = tva({ base: "relative overflow-hidden" });
 
 const tabsIndicatorStyle = tva({
   parentVariants: {
     variant: {
-      underlined: 'rounded-full bg-foreground',
-      filled: 'rounded-md bg-background',
+      underlined: "rounded-full bg-foreground",
+      filled: "rounded-md bg-background",
     },
   },
 });
@@ -112,17 +112,17 @@ type TabsProps = React.ComponentPropsWithRef<typeof View> & {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  variant?: 'underlined' | 'filled';
-  orientation?: 'horizontal' | 'vertical';
-  activationMode?: 'automatic' | 'manual';
+  variant?: "underlined" | "filled";
+  orientation?: "horizontal" | "vertical";
+  activationMode?: "automatic" | "manual";
   disabled?: boolean;
 };
 
 type TabsContextValue = {
   selectedValue: string;
   selectValue: (value: string) => void;
-  orientation: 'horizontal' | 'vertical';
-  activationMode: 'automatic' | 'manual';
+  orientation: "horizontal" | "vertical";
+  activationMode: "automatic" | "manual";
   disabled: boolean;
   id: string;
 };
@@ -139,24 +139,25 @@ const TabsListContext = React.createContext<TabsListContextValue | null>(null);
 
 function useTabsContext() {
   const context = React.use(TabsContext);
-  if (!context) throw new Error('Use os componentes de abas dentro de Tabs.');
+  if (!context) throw new Error("Use os componentes de abas dentro de Tabs.");
   return context;
 }
 
 function useTabsListContext() {
   const context = React.use(TabsListContext);
-  if (!context) throw new Error('Use os botões e o indicador dentro de TabsList.');
+  if (!context)
+    throw new Error("Use os botões e o indicador dentro de TabsList.");
   return context;
 }
 
 function Tabs({
   ref,
   value,
-  defaultValue = '',
+  defaultValue = "",
   onValueChange,
-  variant = 'underlined',
-  orientation = 'horizontal',
-  activationMode = 'automatic',
+  variant = "underlined",
+  orientation = "horizontal",
+  activationMode = "automatic",
   disabled = false,
   className,
   children,
@@ -172,12 +173,19 @@ function Tabs({
       if (value === undefined) setInternalValue(nextValue);
       onValueChange?.(nextValue);
     },
-    [disabled, selectedValue, value, onValueChange]
+    [disabled, selectedValue, value, onValueChange],
   );
 
   const context = React.useMemo(
-    () => ({ selectedValue, selectValue, orientation, activationMode, disabled, id }),
-    [selectedValue, selectValue, orientation, activationMode, disabled, id]
+    () => ({
+      selectedValue,
+      selectValue,
+      orientation,
+      activationMode,
+      disabled,
+      id,
+    }),
+    [selectedValue, selectValue, orientation, activationMode, disabled, id],
   );
 
   return (
@@ -211,30 +219,31 @@ function TabsList({
 }: TabsListProps) {
   const { selectedValue, orientation } = useTabsContext();
   const { variant } = useStyleContext(SCOPE);
-  const [layouts, setLayouts] = React.useState(new Map<string, LayoutRectangle>());
+  const [layouts, setLayouts] = React.useState(
+    new Map<string, LayoutRectangle>(),
+  );
   const [viewportLength, setViewportLength] = React.useState(0);
   const [contentLength, setContentLength] = React.useState(0);
   const scrollRef = React.useRef<ScrollView>(null);
   const scrollOffset = React.useRef(0);
-  const horizontal = orientation === 'horizontal';
+  const horizontal = orientation === "horizontal";
 
-  const registerLayout = React.useCallback<TabsListContextValue['registerLayout']>(
-    (value, layout) => {
-      setLayouts((previous) => {
-        const current = previous.get(value);
-        if (
-          current?.x === layout.x &&
-          current.y === layout.y &&
-          current.width === layout.width &&
-          current.height === layout.height
-        ) {
-          return previous;
-        }
-        return new Map(previous).set(value, layout);
-      });
-    },
-    []
-  );
+  const registerLayout = React.useCallback<
+    TabsListContextValue["registerLayout"]
+  >((value, layout) => {
+    setLayouts((previous) => {
+      const current = previous.get(value);
+      if (
+        current?.x === layout.x &&
+        current.y === layout.y &&
+        current.width === layout.width &&
+        current.height === layout.height
+      ) {
+        return previous;
+      }
+      return new Map(previous).set(value, layout);
+    });
+  }, []);
 
   const unregisterTrigger = React.useCallback((value: string) => {
     setLayouts((previous) => {
@@ -256,47 +265,54 @@ function TabsList({
       ? start + (length - viewportLength) / 2
       : Math.min(
           start,
-          Math.max(scrollOffset.current, start + length - viewportLength)
+          Math.max(scrollOffset.current, start + length - viewportLength),
         );
     const nextOffset = Math.max(
       0,
-      Math.min(offset, contentLength - viewportLength)
+      Math.min(offset, contentLength - viewportLength),
     );
 
     scrollRef.current?.scrollTo(
       horizontal
         ? { x: nextOffset, animated: true }
-        : { y: nextOffset, animated: true }
+        : { y: nextOffset, animated: true },
     );
-  }, [scrollable, selectedLayout, viewportLength, contentLength, horizontal, snapToCenter]);
+  }, [
+    scrollable,
+    selectedLayout,
+    viewportLength,
+    contentLength,
+    horizontal,
+    snapToCenter,
+  ]);
 
   const context = React.useMemo(
     () => ({ layouts, scrollable, registerLayout, unregisterTrigger }),
-    [layouts, scrollable, registerLayout, unregisterTrigger]
+    [layouts, scrollable, registerLayout, unregisterTrigger],
   );
 
   const handleKeyDown: React.KeyboardEventHandler<HTMLElement> = (event) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
 
-    const previousKey = horizontal ? 'ArrowLeft' : 'ArrowUp';
-    const nextKey = horizontal ? 'ArrowRight' : 'ArrowDown';
-    if (![previousKey, nextKey, 'Home', 'End'].includes(event.key)) return;
+    const previousKey = horizontal ? "ArrowLeft" : "ArrowUp";
+    const nextKey = horizontal ? "ArrowRight" : "ArrowDown";
+    if (![previousKey, nextKey, "Home", "End"].includes(event.key)) return;
 
     const triggers = Array.from(
       event.currentTarget.querySelectorAll<HTMLElement>(
-        '[role="tab"]:not([aria-disabled="true"])'
-      )
+        '[role="tab"]:not([aria-disabled="true"])',
+      ),
     );
     const index = triggers.findIndex((trigger) =>
-      trigger.contains(event.target as Node)
+      trigger.contains(event.target as Node),
     );
     if (index === -1) return;
 
     const nextIndex =
-      event.key === 'Home'
+      event.key === "Home"
         ? 0
-        : event.key === 'End'
+        : event.key === "End"
           ? triggers.length - 1
           : (index + (event.key === nextKey ? 1 : -1) + triggers.length) %
             triggers.length;
@@ -309,7 +325,7 @@ function TabsList({
     <TabsListContext value={context}>
       <View
         {...props}
-        {...(Platform.OS === 'web' ? { onKeyDown: handleKeyDown } : {})}
+        {...(Platform.OS === "web" ? { onKeyDown: handleKeyDown } : {})}
         ref={ref}
         role="tablist"
         aria-orientation={orientation}
@@ -339,7 +355,9 @@ function TabsList({
             }}
             scrollEventThrottle={16}
           >
-            <View className={horizontal ? 'relative flex-row' : 'relative flex-col'}>
+            <View
+              className={horizontal ? "relative flex-row" : "relative flex-col"}
+            >
               {children}
             </View>
           </ScrollView>
@@ -353,7 +371,7 @@ function TabsList({
 
 type TabsTriggerProps = Omit<
   React.ComponentPropsWithRef<typeof Pressable>,
-  'children'
+  "children"
 > & {
   value: string;
   children: React.ReactNode;
@@ -371,14 +389,15 @@ function TabsTrigger({
   ...props
 }: TabsTriggerProps) {
   const tabs = useTabsContext();
-  const { scrollable, registerLayout, unregisterTrigger } = useTabsListContext();
+  const { scrollable, registerLayout, unregisterTrigger } =
+    useTabsListContext();
   const { variant } = useStyleContext(SCOPE);
   const selected = tabs.selectedValue === value;
   const isDisabled = disabled || tabs.disabled;
 
   React.useEffect(
     () => () => unregisterTrigger(value),
-    [value, unregisterTrigger]
+    [value, unregisterTrigger],
   );
 
   return (
@@ -388,7 +407,11 @@ function TabsTrigger({
       role="tab"
       id={`${tabs.id}-tab-${value}`}
       aria-controls={`${tabs.id}-panel-${value}`}
-      accessibilityState={{ ...props.accessibilityState, selected, disabled: isDisabled }}
+      accessibilityState={{
+        ...props.accessibilityState,
+        selected,
+        disabled: isDisabled,
+      }}
       aria-selected={selected}
       aria-disabled={isDisabled}
       tabIndex={selected && !isDisabled ? 0 : -1}
@@ -396,7 +419,7 @@ function TabsTrigger({
       context={{ selected }}
       className={tabsTriggerStyle({
         parentVariants: { variant },
-        stretch: !scrollable && tabs.orientation === 'horizontal',
+        stretch: !scrollable && tabs.orientation === "horizontal",
         disabled: isDisabled,
         class: className,
       })}
@@ -406,7 +429,11 @@ function TabsTrigger({
       }}
       onFocus={(event) => {
         onFocus?.(event);
-        if (!event.defaultPrevented && !isDisabled && tabs.activationMode === 'automatic') {
+        if (
+          !event.defaultPrevented &&
+          !isDisabled &&
+          tabs.activationMode === "automatic"
+        ) {
           tabs.selectValue(value);
         }
       }}
@@ -441,7 +468,7 @@ function TabsTriggerText({
 
 function TabsTriggerIcon({
   className,
-  size = 'sm',
+  size = "sm",
   ...props
 }: React.ComponentPropsWithRef<typeof Icon>) {
   const { selected } = useStyleContext(TRIGGER_SCOPE);
@@ -484,7 +511,7 @@ function TabsContent({
       aria-labelledby={`${id}-tab-${value}`}
       aria-hidden={!selected}
       accessibilityElementsHidden={!selected}
-      importantForAccessibility={selected ? 'auto' : 'no-hide-descendants'}
+      importantForAccessibility={selected ? "auto" : "no-hide-descendants"}
       className={tabsContentStyle({ class: className })}
       style={[style, !selected && styles.hidden]}
     />
@@ -519,7 +546,7 @@ function TabsContentWrapper({
                   duration: tabsAnimationConfig.contentDuration,
                   reduceMotion: ReduceMotion.System,
                 })
-              : nextHeight
+              : nextHeight,
           );
           measured.current = true;
         }}
@@ -541,8 +568,8 @@ function TabsIndicator({
   if (!trigger) return null;
 
   const layout =
-    variant === 'underlined'
-      ? orientation === 'horizontal'
+    variant === "underlined"
+      ? orientation === "horizontal"
         ? {
             x: trigger.x + (trigger.width - UNDERLINE_LENGTH) / 2,
             y: trigger.y + trigger.height - 2,
@@ -572,8 +599,8 @@ function TabsIndicator({
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 0, flexShrink: 1 },
-  hidden: { display: 'none' },
-  contentMeasure: { position: 'absolute', top: 0, left: 0, right: 0 },
+  hidden: { display: "none" },
+  contentMeasure: { position: "absolute", top: 0, left: 0, right: 0 },
 });
 
 export {

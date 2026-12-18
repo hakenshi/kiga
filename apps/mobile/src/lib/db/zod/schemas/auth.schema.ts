@@ -16,7 +16,11 @@ import { moodSelectSchema } from "./mood/index.schema";
 import { reactionSelectSchema } from "./reaction/index.schema";
 import { thoughtSelectSchema } from "./thought/index.schema";
 import { noteSelectSchema } from "./note/index.schema";
-import { profileImageRowSelectSchema, sessionRowSelectSchema, userSelectBaseSchema } from "./rows.schema";
+import {
+  profileImageRowSelectSchema,
+  sessionRowSelectSchema,
+  userSelectBaseSchema,
+} from "./rows.schema";
 
 export const profileImageSelectSchema = profileImageRowSelectSchema.extend({
   user: userSelectBaseSchema.optional(),
@@ -26,17 +30,21 @@ export const sessionSelectSchema = sessionRowSelectSchema.extend({
   user: userSelectBaseSchema.optional(),
 });
 
-const birthDateSchema = z.string({ error: "Insira uma data válida" }).trim().min(1, "Informe uma data de nascimento").transform((v, ctx) => {
-  const date = parse(v, "dd/MM/yyyy", new Date());
-  if (!isValid(date) || format(date, "dd/MM/yyyy") !== v) {
-    ctx.addIssue({
-      code: "custom",
-      message: "Data inválida, use DD/MM/YYYY",
-    });
-    return z.NEVER;
-  }
-  return date;
-})
+const birthDateSchema = z
+  .string({ error: "Insira uma data válida" })
+  .trim()
+  .min(1, "Informe uma data de nascimento")
+  .transform((v, ctx) => {
+    const date = parse(v, "dd/MM/yyyy", new Date());
+    if (!isValid(date) || format(date, "dd/MM/yyyy") !== v) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Data inválida, use DD/MM/YYYY",
+      });
+      return z.NEVER;
+    }
+    return date;
+  })
   .refine((d) => d.getFullYear() >= 1920, {
     message: "Ano de nascimento inválido",
   })
@@ -44,40 +52,41 @@ const birthDateSchema = z.string({ error: "Insira uma data válida" }).trim().mi
     message: "Você não é um viajante do tempo.",
   });
 
-const birthDateUpdateSchema = z.custom<Date | string>(
-  (v) => v instanceof Date || typeof v === "string",
-  { error: "Insira uma data válida" },
-).transform((v, ctx) => {
-  if (v instanceof Date) {
-    if (!isValid(v)) {
+const birthDateUpdateSchema = z
+  .custom<Date | string>((v) => v instanceof Date || typeof v === "string", {
+    error: "Insira uma data válida",
+  })
+  .transform((v, ctx) => {
+    if (v instanceof Date) {
+      if (!isValid(v)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Data inválida, use DD/MM/YYYY",
+        });
+        return z.NEVER;
+      }
+      return v;
+    }
+
+    const trimmed = v.trim();
+    if (trimmed.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Informe uma data de nascimento",
+      });
+      return z.NEVER;
+    }
+
+    const date = parse(trimmed, "dd/MM/yyyy", new Date());
+    if (!isValid(date) || format(date, "dd/MM/yyyy") !== trimmed) {
       ctx.addIssue({
         code: "custom",
         message: "Data inválida, use DD/MM/YYYY",
       });
       return z.NEVER;
     }
-    return v;
-  }
-
-  const trimmed = v.trim();
-  if (trimmed.length === 0) {
-    ctx.addIssue({
-      code: "custom",
-      message: "Informe uma data de nascimento",
-    });
-    return z.NEVER;
-  }
-
-  const date = parse(trimmed, "dd/MM/yyyy", new Date());
-  if (!isValid(date) || format(date, "dd/MM/yyyy") !== trimmed) {
-    ctx.addIssue({
-      code: "custom",
-      message: "Data inválida, use DD/MM/YYYY",
-    });
-    return z.NEVER;
-  }
-  return date;
-})
+    return date;
+  })
   .refine((d) => d.getFullYear() >= 1920, {
     message: "Ano de nascimento inválido",
   })
@@ -109,7 +118,9 @@ export const userInsertBaseSchema = createInsertSchema(users, {
   birthDate: z.date({ error: "Informe uma data de nascimento" }),
   gender: z.enum(genderEnum, { error: "Selecione um gênero" }),
   pronoun: z.enum(pronounEnum, { error: "Selecione um pronome" }),
-  bannerColor: z.enum(bannerColorEnum, { error: "Selecione uma cor de capa" }).optional(),
+  bannerColor: z
+    .enum(bannerColorEnum, { error: "Selecione uma cor de capa" })
+    .optional(),
 }).omit({
   createdAt: true,
   uiFontOverride: true,
@@ -144,21 +155,27 @@ export const loginSchema = userInsertBaseSchema.pick({
   password: true,
 });
 
-const registerBaseSchema = userInsertBaseSchema.extend({
-  confirmPassword: z
-    .string({ error: "Confirme sua senha" })
-    .min(1, "Confirme sua senha"),
-  birthDate: birthDateSchema,
-}).omit({
-  id: true,
-});
+const registerBaseSchema = userInsertBaseSchema
+  .extend({
+    confirmPassword: z
+      .string({ error: "Confirme sua senha" })
+      .min(1, "Confirme sua senha"),
+    birthDate: birthDateSchema,
+  })
+  .omit({
+    id: true,
+  });
 
 export const registerSchema = registerBaseSchema
   .partial()
-  .refine(({ password, confirmPassword }) => !confirmPassword || !password || confirmPassword === password, {
-    message: "As senhas não coincidem",
-    path: ["confirmPassword"],
-  });
+  .refine(
+    ({ password, confirmPassword }) =>
+      !confirmPassword || !password || confirmPassword === password,
+    {
+      message: "As senhas não coincidem",
+      path: ["confirmPassword"],
+    },
+  );
 
 export const registerProfileStepSchema = registerBaseSchema.pick({
   firstName: true,

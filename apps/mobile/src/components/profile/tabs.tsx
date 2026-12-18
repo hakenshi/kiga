@@ -24,16 +24,40 @@ export default function ProfileTabs({ value, onChange }: ProfileTabsProps) {
     >
       <TabsList className="bg-transparent">
         <TabsTrigger value="notes" className="px-1">
-          <TabsTriggerText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>Registros</TabsTriggerText>
+          <TabsTriggerText
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
+          >
+            Registros
+          </TabsTriggerText>
         </TabsTrigger>
         <TabsTrigger value="threads" className="px-1">
-          <TabsTriggerText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>Reflexões</TabsTriggerText>
+          <TabsTriggerText
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
+          >
+            Reflexões
+          </TabsTriggerText>
         </TabsTrigger>
         <TabsTrigger value="liked" className="px-1">
-          <TabsTriggerText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>Guardados</TabsTriggerText>
+          <TabsTriggerText
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
+          >
+            Guardados
+          </TabsTriggerText>
         </TabsTrigger>
         <TabsTrigger value="media" className="px-1">
-          <TabsTriggerText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>Mídia</TabsTriggerText>
+          <TabsTriggerText
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
+          >
+            Mídia
+          </TabsTriggerText>
         </TabsTrigger>
         <TabsIndicator />
       </TabsList>

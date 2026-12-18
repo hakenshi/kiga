@@ -1,7 +1,11 @@
 import { notes } from "@/lib/db/schema";
 import { createInsertSchema } from "drizzle-zod";
 import z from "zod";
-import { moodRowSelectSchema, noteRowSelectSchema, userSelectBaseSchema } from "../rows.schema";
+import {
+  moodRowSelectSchema,
+  noteRowSelectSchema,
+  userSelectBaseSchema,
+} from "../rows.schema";
 import { noteBehaviorSelectSchema } from "./behavior.schema";
 import { noteEmotionsSelectSchema } from "./emotion.schema";
 import { noteImagesSelectSchema } from "./image.schema";
@@ -13,11 +17,26 @@ import { noteThoughtsSelectSchema } from "./thought.schema";
 const noteWithoutThreadSelectSchema = noteRowSelectSchema.extend({
   user: userSelectBaseSchema.optional(),
   mood: moodRowSelectSchema.nullable().optional(),
-  noteReactions: noteReactionsSelectSchema.partial({ id: true, noteId: true, reactionId: true }).array().optional(),
-  noteThoughts: noteThoughtsSelectSchema.partial({ id: true, noteId: true, thoughtsId: true }).array().optional(),
-  noteEmotions: noteEmotionsSelectSchema.partial({ id: true, noteId: true, emotionId: true }).array().optional(),
-  noteBehaviors: noteBehaviorSelectSchema.partial({ id: true, noteId: true, behaviorId: true }).array().optional(),
-  noteImages: noteImagesSelectSchema.partial({ noteId: true }).array().optional(),
+  noteReactions: noteReactionsSelectSchema
+    .partial({ id: true, noteId: true, reactionId: true })
+    .array()
+    .optional(),
+  noteThoughts: noteThoughtsSelectSchema
+    .partial({ id: true, noteId: true, thoughtsId: true })
+    .array()
+    .optional(),
+  noteEmotions: noteEmotionsSelectSchema
+    .partial({ id: true, noteId: true, emotionId: true })
+    .array()
+    .optional(),
+  noteBehaviors: noteBehaviorSelectSchema
+    .partial({ id: true, noteId: true, behaviorId: true })
+    .array()
+    .optional(),
+  noteImages: noteImagesSelectSchema
+    .partial({ noteId: true })
+    .array()
+    .optional(),
   reposts: noteRepostSelectSchema.array().optional(),
 });
 

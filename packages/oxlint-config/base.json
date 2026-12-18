@@ -1,23 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/crates/oxc_linter/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "oxc",
-    "react"
-  ],
+  "plugins": ["typescript", "unicorn", "oxc", "react"],
   "categories": {
     "correctness": "error"
   },
   "rules": {
     "unicorn/no-empty-file": "off"
   },
-  "ignorePatterns": [
-    "dist/**",
-    ".expo/**",
-    "node_modules/**",
-    "example/**"
-  ],
+  "ignorePatterns": ["dist/**", ".expo/**", "node_modules/**", "example/**"],
   "env": {
     "builtin": true,
     "browser": true,

@@ -1,6 +1,9 @@
 import { useThemeColors } from "@/components/theme-provider";
 import { Text } from "@/components/ui/text";
-import { useThemeSwitcher, type ThemeMode } from "@/stores/theme-switcher-store";
+import {
+  useThemeSwitcher,
+  type ThemeMode,
+} from "@/stores/theme-switcher-store";
 import { Moon, Smartphone, Sun, type LucideIcon } from "lucide-react-native";
 import { useEffect } from "react";
 import { Pressable, View } from "react-native";
@@ -71,12 +74,17 @@ function SwitcherOption({
     };
   });
 
-  const iconColor = isActive ? colors.primaryForeground : colors.mutedForeground;
+  const iconColor = isActive
+    ? colors.primaryForeground
+    : colors.mutedForeground;
 
   return (
     <Animated.View
       style={[
-        { height: PILL_HEIGHT, width: isActive ? ACTIVE_WIDTH : INACTIVE_WIDTH },
+        {
+          height: PILL_HEIGHT,
+          width: isActive ? ACTIVE_WIDTH : INACTIVE_WIDTH,
+        },
         optionStyle,
       ]}
     >

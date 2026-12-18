@@ -1,12 +1,29 @@
 import db from "@/lib/db";
 import {
-  behaviors, emotions, moods, noteBehaviors, noteEmotions, noteImages, noteReactions, noteReplies,
-  noteReposts, notes, noteThoughts, profileImages, reactions, thoughts, users,
+  behaviors,
+  emotions,
+  moods,
+  noteBehaviors,
+  noteEmotions,
+  noteImages,
+  noteReactions,
+  noteReplies,
+  noteReposts,
+  notes,
+  noteThoughts,
+  profileImages,
+  reactions,
+  thoughts,
+  users,
 } from "@/lib/db/schema";
 import { noteBehaviorInsertSchema } from "@/lib/db/zod/schemas/note/behavior.schema";
 import { noteEmotionsInsertSchema } from "@/lib/db/zod/schemas/note/emotion.schema";
 import { noteImagesInsertSchema } from "@/lib/db/zod/schemas/note/image.schema";
-import { noteInsertSchema, noteRecordInsertSchema, noteUpdateSchema } from "@/lib/db/zod/schemas/note/index.schema";
+import {
+  noteInsertSchema,
+  noteRecordInsertSchema,
+  noteUpdateSchema,
+} from "@/lib/db/zod/schemas/note/index.schema";
 import { noteReactionsInsertSchema } from "@/lib/db/zod/schemas/note/reaction.schema";
 import { noteRepliesInsertSchema } from "@/lib/db/zod/schemas/note/reply.schema";
 import { noteRepostInsertSchema } from "@/lib/db/zod/schemas/note/repost.schema";
@@ -14,8 +31,31 @@ import { noteThoughtsInsertSchema } from "@/lib/db/zod/schemas/note/thought.sche
 import { DatabaseException } from "@/lib/exceptions/database/index.exception";
 import { NotFoundException } from "@/lib/exceptions/not-found/index.exception";
 import { ValidationException } from "@/lib/exceptions/validation/index.exception";
-import { and, asc, desc, eq, exists, gte, inArray, isNotNull, isNull, like, lte, notExists, sql } from "drizzle-orm";
-import { eachDayOfInterval, endOfDay, endOfWeek, format, startOfDay, startOfWeek, subDays, subWeeks } from "date-fns";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  exists,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  like,
+  lte,
+  notExists,
+  sql,
+} from "drizzle-orm";
+import {
+  eachDayOfInterval,
+  endOfDay,
+  endOfWeek,
+  format,
+  startOfDay,
+  startOfWeek,
+  subDays,
+  subWeeks,
+} from "date-fns";
 import { unionAll } from "drizzle-orm/sqlite-core";
 import type { StatisticsPeriod } from "@/stores/statistics-store";
 import { BaseRepository } from "../base-repository";
@@ -33,7 +73,6 @@ export class NoteRepository extends BaseRepository {
 
   private static readonly HEATMAP_WEEKS = 15;
 
-
   private static readonly noteRelations = {
     noteBehaviors: { columns: {}, with: { behavior: true } },
     noteEmotions: { columns: {}, with: { emotion: true } },
@@ -47,61 +86,98 @@ export class NoteRepository extends BaseRepository {
     ...NoteRepository.noteRelations,
     repostSource: {
       columns: {},
-      where: ({ noteId }: Pick<typeof noteReposts, "noteId">) => exists(
-        db.select({ id: notes.id }).from(notes).where(and(
-          eq(notes.id, noteId),
-          eq(notes.userId, AuthRepository.getSession().id),
-          isNull(notes.deletedAt),
-        )),
-      ),
+      where: ({ noteId }: Pick<typeof noteReposts, "noteId">) =>
+        exists(
+          db
+            .select({ id: notes.id })
+            .from(notes)
+            .where(
+              and(
+                eq(notes.id, noteId),
+                eq(notes.userId, AuthRepository.getSession().id),
+                isNull(notes.deletedAt),
+              ),
+            ),
+        ),
       with: { note: { with: NoteRepository.noteRelations } },
     },
     thread: {
       columns: {},
       extras: {},
-      where: ({ replyId }: Pick<typeof noteReplies, "replyId">) => exists(
-        db.select({ id: notes.id }).from(notes).where(and(
-          eq(notes.id, replyId),
-          eq(notes.userId, AuthRepository.getSession().id),
-          isNull(notes.deletedAt),
-        )),
-      ),
+      where: ({ replyId }: Pick<typeof noteReplies, "replyId">) =>
+        exists(
+          db
+            .select({ id: notes.id })
+            .from(notes)
+            .where(
+              and(
+                eq(notes.id, replyId),
+                eq(notes.userId, AuthRepository.getSession().id),
+                isNull(notes.deletedAt),
+              ),
+            ),
+        ),
       orderBy: [asc(noteReplies.id)],
       with: { reply: { with: NoteRepository.noteRelations } },
     },
   };
 
-  public static findAll({ limit, offset = 0 }: { limit?: number; offset?: number } = {}) {
+  public static findAll({
+    limit,
+    offset = 0,
+  }: { limit?: number; offset?: number } = {}) {
     const user = AuthRepository.getSession();
-    return db.query.notes.findMany({
-      where: and(eq(notes.userId, user.id), isNull(notes.deletedAt), inArray(notes.noteType, ["note", "repost"])),
-      orderBy: [desc(notes.fixed), desc(notes.id)],
-      limit,
-      offset,
-      with: this.withThread,
-    }).sync();
+    return db.query.notes
+      .findMany({
+        where: and(
+          eq(notes.userId, user.id),
+          isNull(notes.deletedAt),
+          inArray(notes.noteType, ["note", "repost"]),
+        ),
+        orderBy: [desc(notes.fixed), desc(notes.id)],
+        limit,
+        offset,
+        with: this.withThread,
+      })
+      .sync();
   }
 
   public static findNoteDates(): Date[] {
     const user = AuthRepository.getSession();
 
-    return db.select({ date: notes.date }).from(notes).where(and(
-      eq(notes.userId, user.id),
-      isNull(notes.deletedAt),
-      inArray(notes.noteType, ["note", "repost"]),
-    )).all().map(({ date }) => date);
+    return db
+      .select({ date: notes.date })
+      .from(notes)
+      .where(
+        and(
+          eq(notes.userId, user.id),
+          isNull(notes.deletedAt),
+          inArray(notes.noteType, ["note", "repost"]),
+        ),
+      )
+      .all()
+      .map(({ date }) => date);
   }
 
   public static findOne(noteId: number): Note | undefined {
     const user = AuthRepository.getSession();
-    const deletedParent = db.select({ id: noteReplies.id }).from(noteReplies)
+    const deletedParent = db
+      .select({ id: noteReplies.id })
+      .from(noteReplies)
       .innerJoin(notes, eq(noteReplies.noteId, notes.id))
       .where(and(eq(noteReplies.replyId, noteId), isNotNull(notes.deletedAt)));
 
-    return db.query.notes.findFirst({
-      where: and(eq(notes.id, noteId), eq(notes.userId, user.id), isNull(notes.deletedAt), notExists(deletedParent)),
-      with: this.withThread,
-    }).sync();
+    return db.query.notes
+      .findFirst({
+        where: and(
+          eq(notes.id, noteId),
+          eq(notes.userId, user.id),
+          isNull(notes.deletedAt),
+          notExists(deletedParent),
+        ),
+        with: this.withThread,
+      })
+      .sync();
   }
 
   public static search(
@@ -113,50 +189,93 @@ export class NoteRepository extends BaseRepository {
     const text = query.trim();
     if (!text && !dateRange) return [];
 
-    return db.query.notes.findMany({
-      where: and(
-        eq(notes.userId, user.id),
-        isNull(notes.deletedAt),
-        inArray(notes.noteType, ["note", "repost"]),
-        text ? like(notes.content, `%${text}%`) : undefined,
-        dateRange ? gte(notes.date, dateRange.start) : undefined,
-        dateRange ? lte(notes.date, dateRange.end) : undefined,
-      ),
-      orderBy: [desc(notes.fixed), desc(notes.id)],
-      limit,
-      offset,
-      with: this.withThread,
-    }).sync();
+    return db.query.notes
+      .findMany({
+        where: and(
+          eq(notes.userId, user.id),
+          isNull(notes.deletedAt),
+          inArray(notes.noteType, ["note", "repost"]),
+          text ? like(notes.content, `%${text}%`) : undefined,
+          dateRange ? gte(notes.date, dateRange.start) : undefined,
+          dateRange ? lte(notes.date, dateRange.end) : undefined,
+        ),
+        orderBy: [desc(notes.fixed), desc(notes.id)],
+        limit,
+        offset,
+        with: this.withThread,
+      })
+      .sync();
   }
 
   public static create(data: NoteInsert): Note {
     const user = AuthRepository.getSession();
     if (data.noteType === "reply") {
-      throw new ValidationException("Use a nota original para adicionar uma resposta.");
+      throw new ValidationException(
+        "Use a nota original para adicionar uma resposta.",
+      );
     }
     if (data.noteType === "repost") {
-      throw new ValidationException("Use a nota original para adicionar um repost.");
+      throw new ValidationException(
+        "Use a nota original para adicionar um repost.",
+      );
     }
     const {
-      noteBehaviors: behaviorIds = [], noteEmotions: emotionIds = [],
-      noteImages: images = [], noteReactions: reactionIds = [],
-      noteThoughts: thoughtIds = [], ...values
+      noteBehaviors: behaviorIds = [],
+      noteEmotions: emotionIds = [],
+      noteImages: images = [],
+      noteReactions: reactionIds = [],
+      noteThoughts: thoughtIds = [],
+      ...values
     } = noteInsertSchema.parse(data);
 
     return db.transaction((tx) => {
       const [created] = this.insert(
-        tx, { ...values, userId: user.id, noteType: values.noteType ?? "note" }, noteRecordInsertSchema, notes
+        tx,
+        { ...values, userId: user.id, noteType: values.noteType ?? "note" },
+        noteRecordInsertSchema,
+        notes,
       );
       if (!created) throw new DatabaseException("Falha ao criar nova nota.");
 
-      for (const behaviorId of behaviorIds) this.insert(tx, { noteId: created.id, behaviorId }, noteBehaviorInsertSchema, noteBehaviors);
-      for (const emotionId of emotionIds) this.insert(tx, { noteId: created.id, emotionId }, noteEmotionsInsertSchema, noteEmotions);
-      for (const imageUrl of images) this.insert(tx, { noteId: created.id, imageUrl }, noteImagesInsertSchema, noteImages);
-      for (const reactionId of reactionIds) this.insert(tx, { noteId: created.id, reactionId }, noteReactionsInsertSchema, noteReactions);
-      for (const thoughtsId of thoughtIds) this.insert(tx, { noteId: created.id, thoughtsId }, noteThoughtsInsertSchema, noteThoughts);
+      for (const behaviorId of behaviorIds)
+        this.insert(
+          tx,
+          { noteId: created.id, behaviorId },
+          noteBehaviorInsertSchema,
+          noteBehaviors,
+        );
+      for (const emotionId of emotionIds)
+        this.insert(
+          tx,
+          { noteId: created.id, emotionId },
+          noteEmotionsInsertSchema,
+          noteEmotions,
+        );
+      for (const imageUrl of images)
+        this.insert(
+          tx,
+          { noteId: created.id, imageUrl },
+          noteImagesInsertSchema,
+          noteImages,
+        );
+      for (const reactionId of reactionIds)
+        this.insert(
+          tx,
+          { noteId: created.id, reactionId },
+          noteReactionsInsertSchema,
+          noteReactions,
+        );
+      for (const thoughtsId of thoughtIds)
+        this.insert(
+          tx,
+          { noteId: created.id, thoughtsId },
+          noteThoughtsInsertSchema,
+          noteThoughts,
+        );
 
       const note = this.findOne(created.id);
-      if (!note) throw new DatabaseException("Falha ao consultar a nota criada.");
+      if (!note)
+        throw new DatabaseException("Falha ao consultar a nota criada.");
       return note;
     });
   }
@@ -164,30 +283,77 @@ export class NoteRepository extends BaseRepository {
   public static reply(noteId: number, data: NoteInsert): Note {
     const user = AuthRepository.getSession();
     const {
-      noteBehaviors: behaviorIds = [], noteEmotions: emotionIds = [],
-      noteImages: images = [], noteReactions: reactionIds = [],
-      noteThoughts: thoughtIds = [], ...values
+      noteBehaviors: behaviorIds = [],
+      noteEmotions: emotionIds = [],
+      noteImages: images = [],
+      noteReactions: reactionIds = [],
+      noteThoughts: thoughtIds = [],
+      ...values
     } = noteInsertSchema.parse({ ...data, noteType: "reply" });
 
     return db.transaction((tx) => {
       const original = this.findOne(noteId);
-      if (!original) throw new NotFoundException("Nota respondida não encontrada.");
+      if (!original)
+        throw new NotFoundException("Nota respondida não encontrada.");
       if (original.noteType !== "note") {
-        throw new ValidationException("Só é possível responder à nota original.");
+        throw new ValidationException(
+          "Só é possível responder à nota original.",
+        );
       }
 
-      const [reply] = this.insert(tx, { ...values, userId: user.id }, noteRecordInsertSchema, notes);
+      const [reply] = this.insert(
+        tx,
+        { ...values, userId: user.id },
+        noteRecordInsertSchema,
+        notes,
+      );
       if (!reply) throw new DatabaseException("Falha ao criar a resposta.");
-      this.insert(tx, { noteId, replyId: reply.id }, noteRepliesInsertSchema, noteReplies);
+      this.insert(
+        tx,
+        { noteId, replyId: reply.id },
+        noteRepliesInsertSchema,
+        noteReplies,
+      );
 
-      for (const behaviorId of behaviorIds) this.insert(tx, { noteId: reply.id, behaviorId }, noteBehaviorInsertSchema, noteBehaviors);
-      for (const emotionId of emotionIds) this.insert(tx, { noteId: reply.id, emotionId }, noteEmotionsInsertSchema, noteEmotions);
-      for (const imageUrl of images) this.insert(tx, { noteId: reply.id, imageUrl }, noteImagesInsertSchema, noteImages);
-      for (const reactionId of reactionIds) this.insert(tx, { noteId: reply.id, reactionId }, noteReactionsInsertSchema, noteReactions);
-      for (const thoughtsId of thoughtIds) this.insert(tx, { noteId: reply.id, thoughtsId }, noteThoughtsInsertSchema, noteThoughts);
+      for (const behaviorId of behaviorIds)
+        this.insert(
+          tx,
+          { noteId: reply.id, behaviorId },
+          noteBehaviorInsertSchema,
+          noteBehaviors,
+        );
+      for (const emotionId of emotionIds)
+        this.insert(
+          tx,
+          { noteId: reply.id, emotionId },
+          noteEmotionsInsertSchema,
+          noteEmotions,
+        );
+      for (const imageUrl of images)
+        this.insert(
+          tx,
+          { noteId: reply.id, imageUrl },
+          noteImagesInsertSchema,
+          noteImages,
+        );
+      for (const reactionId of reactionIds)
+        this.insert(
+          tx,
+          { noteId: reply.id, reactionId },
+          noteReactionsInsertSchema,
+          noteReactions,
+        );
+      for (const thoughtsId of thoughtIds)
+        this.insert(
+          tx,
+          { noteId: reply.id, thoughtsId },
+          noteThoughtsInsertSchema,
+          noteThoughts,
+        );
 
       const note = this.findOne(noteId);
-      if (!note) throw new DatabaseException("Falha ao consultar a nota respondida.");
+      if (!note)
+        throw new DatabaseException("Falha ao consultar a nota respondida.");
       return note;
     });
   }
@@ -195,27 +361,72 @@ export class NoteRepository extends BaseRepository {
   public static repost(noteId: number, data: NoteInsert): Note {
     const user = AuthRepository.getSession();
     const {
-      noteBehaviors: behaviorIds = [], noteEmotions: emotionIds = [],
-      noteImages: images = [], noteReactions: reactionIds = [],
-      noteThoughts: thoughtIds = [], ...values
+      noteBehaviors: behaviorIds = [],
+      noteEmotions: emotionIds = [],
+      noteImages: images = [],
+      noteReactions: reactionIds = [],
+      noteThoughts: thoughtIds = [],
+      ...values
     } = noteInsertSchema.parse({ ...data, noteType: "repost" });
 
     return db.transaction((tx) => {
       const original = this.findOne(noteId);
-      if (!original) throw new NotFoundException("Nota original não encontrada.");
+      if (!original)
+        throw new NotFoundException("Nota original não encontrada.");
 
-      const [repost] = this.insert(tx, { ...values, userId: user.id }, noteRecordInsertSchema, notes);
+      const [repost] = this.insert(
+        tx,
+        { ...values, userId: user.id },
+        noteRecordInsertSchema,
+        notes,
+      );
       if (!repost) throw new DatabaseException("Falha ao criar o repost.");
-      this.insert(tx, { noteId, repostId: repost.id }, noteRepostInsertSchema, noteReposts);
+      this.insert(
+        tx,
+        { noteId, repostId: repost.id },
+        noteRepostInsertSchema,
+        noteReposts,
+      );
 
-      for (const behaviorId of behaviorIds) this.insert(tx, { noteId: repost.id, behaviorId }, noteBehaviorInsertSchema, noteBehaviors);
-      for (const emotionId of emotionIds) this.insert(tx, { noteId: repost.id, emotionId }, noteEmotionsInsertSchema, noteEmotions);
-      for (const imageUrl of images) this.insert(tx, { noteId: repost.id, imageUrl }, noteImagesInsertSchema, noteImages);
-      for (const reactionId of reactionIds) this.insert(tx, { noteId: repost.id, reactionId }, noteReactionsInsertSchema, noteReactions);
-      for (const thoughtsId of thoughtIds) this.insert(tx, { noteId: repost.id, thoughtsId }, noteThoughtsInsertSchema, noteThoughts);
+      for (const behaviorId of behaviorIds)
+        this.insert(
+          tx,
+          { noteId: repost.id, behaviorId },
+          noteBehaviorInsertSchema,
+          noteBehaviors,
+        );
+      for (const emotionId of emotionIds)
+        this.insert(
+          tx,
+          { noteId: repost.id, emotionId },
+          noteEmotionsInsertSchema,
+          noteEmotions,
+        );
+      for (const imageUrl of images)
+        this.insert(
+          tx,
+          { noteId: repost.id, imageUrl },
+          noteImagesInsertSchema,
+          noteImages,
+        );
+      for (const reactionId of reactionIds)
+        this.insert(
+          tx,
+          { noteId: repost.id, reactionId },
+          noteReactionsInsertSchema,
+          noteReactions,
+        );
+      for (const thoughtsId of thoughtIds)
+        this.insert(
+          tx,
+          { noteId: repost.id, thoughtsId },
+          noteThoughtsInsertSchema,
+          noteThoughts,
+        );
 
       const note = this.findOne(repost.id);
-      if (!note) throw new DatabaseException("Falha ao consultar o repost criado.");
+      if (!note)
+        throw new DatabaseException("Falha ao consultar o repost criado.");
       return note;
     });
   }
@@ -223,41 +434,83 @@ export class NoteRepository extends BaseRepository {
   public static update(noteId: number, data: NoteUpdate): Note {
     const user = AuthRepository.getSession();
     const {
-      noteBehaviors: behaviorIds, noteEmotions: emotionIds,
-      noteImages: images, noteReactions: reactionIds, noteThoughts: thoughtIds,
+      noteBehaviors: behaviorIds,
+      noteEmotions: emotionIds,
+      noteImages: images,
+      noteReactions: reactionIds,
+      noteThoughts: thoughtIds,
       ...values
     } = noteUpdateSchema.parse(data);
 
     return db.transaction((tx) => {
-      const [updated] = tx.update(notes)
+      const [updated] = tx
+        .update(notes)
         .set({ ...values, updatedAt: new Date() })
-        .where(and(eq(notes.id, noteId), eq(notes.userId, user.id), isNull(notes.deletedAt)))
-        .returning().all();
+        .where(
+          and(
+            eq(notes.id, noteId),
+            eq(notes.userId, user.id),
+            isNull(notes.deletedAt),
+          ),
+        )
+        .returning()
+        .all();
       if (!updated) throw new NotFoundException("Nota não encontrada.");
 
       if (behaviorIds) {
         tx.delete(noteBehaviors).where(eq(noteBehaviors.noteId, noteId)).run();
-        for (const behaviorId of behaviorIds) this.insert(tx, { noteId, behaviorId }, noteBehaviorInsertSchema, noteBehaviors);
+        for (const behaviorId of behaviorIds)
+          this.insert(
+            tx,
+            { noteId, behaviorId },
+            noteBehaviorInsertSchema,
+            noteBehaviors,
+          );
       }
       if (emotionIds) {
         tx.delete(noteEmotions).where(eq(noteEmotions.noteId, noteId)).run();
-        for (const emotionId of emotionIds) this.insert(tx, { noteId, emotionId }, noteEmotionsInsertSchema, noteEmotions);
+        for (const emotionId of emotionIds)
+          this.insert(
+            tx,
+            { noteId, emotionId },
+            noteEmotionsInsertSchema,
+            noteEmotions,
+          );
       }
       if (images) {
         tx.delete(noteImages).where(eq(noteImages.noteId, noteId)).run();
-        for (const imageUrl of images) this.insert(tx, { noteId, imageUrl }, noteImagesInsertSchema, noteImages);
+        for (const imageUrl of images)
+          this.insert(
+            tx,
+            { noteId, imageUrl },
+            noteImagesInsertSchema,
+            noteImages,
+          );
       }
       if (reactionIds) {
         tx.delete(noteReactions).where(eq(noteReactions.noteId, noteId)).run();
-        for (const reactionId of reactionIds) this.insert(tx, { noteId, reactionId }, noteReactionsInsertSchema, noteReactions);
+        for (const reactionId of reactionIds)
+          this.insert(
+            tx,
+            { noteId, reactionId },
+            noteReactionsInsertSchema,
+            noteReactions,
+          );
       }
       if (thoughtIds) {
         tx.delete(noteThoughts).where(eq(noteThoughts.noteId, noteId)).run();
-        for (const thoughtsId of thoughtIds) this.insert(tx, { noteId, thoughtsId }, noteThoughtsInsertSchema, noteThoughts);
+        for (const thoughtsId of thoughtIds)
+          this.insert(
+            tx,
+            { noteId, thoughtsId },
+            noteThoughtsInsertSchema,
+            noteThoughts,
+          );
       }
 
       const note = this.findOne(noteId);
-      if (!note) throw new DatabaseException("Falha ao consultar a nota atualizada.");
+      if (!note)
+        throw new DatabaseException("Falha ao consultar a nota atualizada.");
       return note;
     });
   }
@@ -265,19 +518,35 @@ export class NoteRepository extends BaseRepository {
   public static delete(noteId: number) {
     const user = AuthRepository.getSession();
 
-    return db.update(notes)
+    return db
+      .update(notes)
       .set({ deletedAt: new Date() })
-      .where(and(eq(notes.id, noteId), eq(notes.userId, user.id), isNull(notes.deletedAt)))
-      .returning().all();
+      .where(
+        and(
+          eq(notes.id, noteId),
+          eq(notes.userId, user.id),
+          isNull(notes.deletedAt),
+        ),
+      )
+      .returning()
+      .all();
   }
 
   public static restore(noteId: number) {
     const user = AuthRepository.getSession();
 
-    return db.update(notes)
+    return db
+      .update(notes)
       .set({ deletedAt: null })
-      .where(and(eq(notes.id, noteId), eq(notes.userId, user.id), isNotNull(notes.deletedAt)))
-      .returning().all();
+      .where(
+        and(
+          eq(notes.id, noteId),
+          eq(notes.userId, user.id),
+          isNotNull(notes.deletedAt),
+        ),
+      )
+      .returning()
+      .all();
   }
 
   public static stats() {
@@ -293,15 +562,27 @@ export class NoteRepository extends BaseRepository {
         .select({
           notesCount: db.$count(
             notes,
-            and(eq(notes.userId, user.id), eq(notes.noteType, "note"), isNull(notes.deletedAt)),
+            and(
+              eq(notes.userId, user.id),
+              eq(notes.noteType, "note"),
+              isNull(notes.deletedAt),
+            ),
           ),
           threadsCount: db.$count(
             notes,
-            and(eq(notes.userId, user.id), eq(notes.noteType, "reply"), isNull(notes.deletedAt)),
+            and(
+              eq(notes.userId, user.id),
+              eq(notes.noteType, "reply"),
+              isNull(notes.deletedAt),
+            ),
           ),
           likeCount: db.$count(
             notes,
-            and(eq(notes.userId, user.id), eq(notes.liked, true), isNull(notes.deletedAt)),
+            and(
+              eq(notes.userId, user.id),
+              eq(notes.liked, true),
+              isNull(notes.deletedAt),
+            ),
           ),
           mediaCount: sql<number>`${db.$count(
             profileImages,
@@ -319,32 +600,49 @@ export class NoteRepository extends BaseRepository {
     );
   }
 
-  public static profileData({ limit, offset = 0 }: { limit?: number; offset?: number } = {}) {
+  public static profileData({
+    limit,
+    offset = 0,
+  }: { limit?: number; offset?: number } = {}) {
     const user = AuthRepository.getSession();
 
     const userNotes = this.findAll({ limit, offset });
 
-    const userThreads = db.query.notes.findMany({
-      where: and(eq(notes.userId, user.id), eq(notes.noteType, "reply"), isNull(notes.deletedAt)),
-      orderBy: [desc(notes.id)],
-      limit,
-      offset,
-      with: this.withThread,
-    }).sync();
+    const userThreads = db.query.notes
+      .findMany({
+        where: and(
+          eq(notes.userId, user.id),
+          eq(notes.noteType, "reply"),
+          isNull(notes.deletedAt),
+        ),
+        orderBy: [desc(notes.id)],
+        limit,
+        offset,
+        with: this.withThread,
+      })
+      .sync();
 
-    const userLiked = db.query.notes.findMany({
-      where: and(eq(notes.userId, user.id), isNull(notes.deletedAt), eq(notes.liked, true)),
-      orderBy: [desc(notes.fixed), desc(notes.id)],
-      limit,
-      offset,
-      with: this.withThread,
-    }).sync();
+    const userLiked = db.query.notes
+      .findMany({
+        where: and(
+          eq(notes.userId, user.id),
+          isNull(notes.deletedAt),
+          eq(notes.liked, true),
+        ),
+        orderBy: [desc(notes.fixed), desc(notes.id)],
+        limit,
+        offset,
+        with: this.withThread,
+      })
+      .sync();
 
     const fromProfile = db
       .select({
         id: profileImages.id,
         url: profileImages.url,
-        source: sql<"avatar" | "banner" | "note">`${profileImages.type}`.as("source"),
+        source: sql<"avatar" | "banner" | "note">`${profileImages.type}`.as(
+          "source",
+        ),
         noteId: sql<number | null>`null`.as("noteId"),
       })
       .from(profileImages)
@@ -362,9 +660,10 @@ export class NoteRepository extends BaseRepository {
       .where(and(eq(notes.userId, user.id), isNull(notes.deletedAt)));
 
     const mediaQuery = unionAll(fromProfile, fromNotes);
-    const media = limit !== undefined
-      ? mediaQuery.limit(limit).offset(offset).all()
-      : mediaQuery.all();
+    const media =
+      limit !== undefined
+        ? mediaQuery.limit(limit).offset(offset).all()
+        : mediaQuery.all();
 
     return {
       notes: userNotes,
@@ -374,13 +673,18 @@ export class NoteRepository extends BaseRepository {
     };
   }
 
-  public static statistics(period: StatisticsPeriod, now = new Date()): NoteStatistics {
+  public static statistics(
+    period: StatisticsPeriod,
+    now = new Date(),
+  ): NoteStatistics {
     const user = AuthRepository.getSession();
     const periodStart = startOfDay(subDays(now, this.PERIOD_DAYS[period] - 1));
     const periodEnd = endOfDay(now);
 
     const currentWeekStart = startOfWeek(now, { weekStartsOn: 1 });
-    const heatmapStart = startOfDay(subWeeks(currentWeekStart, this.HEATMAP_WEEKS - 1));
+    const heatmapStart = startOfDay(
+      subWeeks(currentWeekStart, this.HEATMAP_WEEKS - 1),
+    );
     const heatmapEnd = endOfDay(endOfWeek(now, { weekStartsOn: 1 }));
 
     const baseNoteCondition = and(
@@ -399,20 +703,26 @@ export class NoteRepository extends BaseRepository {
     const dayKeySql = sql<string>`date(${notes.date}, 'unixepoch', 'localtime')`;
 
     const totalNotes = Number(
-      db.select({ count: countExpr }).from(notes).where(periodNoteCondition).get()?.count ?? 0,
+      db
+        .select({ count: countExpr })
+        .from(notes)
+        .where(periodNoteCondition)
+        .get()?.count ?? 0,
     );
 
     const threadsCount = Number(
       db
         .select({ count: countExpr })
         .from(notes)
-        .where(and(
-          eq(notes.userId, user.id),
-          eq(notes.noteType, "reply"),
-          isNull(notes.deletedAt),
-          gte(notes.date, periodStart),
-          lte(notes.date, periodEnd),
-        ))
+        .where(
+          and(
+            eq(notes.userId, user.id),
+            eq(notes.noteType, "reply"),
+            isNull(notes.deletedAt),
+            gte(notes.date, periodStart),
+            lte(notes.date, periodEnd),
+          ),
+        )
         .get()?.count ?? 0,
     );
 
@@ -463,23 +773,34 @@ export class NoteRepository extends BaseRepository {
       })
       .from(notes)
       .innerJoin(moods, eq(notes.moodId, moods.id))
-      .where(and(
-        baseNoteCondition,
-        gte(notes.date, heatmapStart),
-        lte(notes.date, heatmapEnd),
-      ))
+      .where(
+        and(
+          baseNoteCondition,
+          gte(notes.date, heatmapStart),
+          lte(notes.date, heatmapEnd),
+        ),
+      )
       .groupBy(dayKeySql, moods.id)
       .orderBy(desc(sql`count(*)`), desc(sql`max(${notes.date})`))
       .all();
 
-    const heatmapByDay = new Map<string, { moodId: number; moodName: string }>();
+    const heatmapByDay = new Map<
+      string,
+      { moodId: number; moodName: string }
+    >();
     for (const row of heatmapMoodRows) {
       if (!heatmapByDay.has(row.dayKey)) {
-        heatmapByDay.set(row.dayKey, { moodId: row.moodId, moodName: row.moodName });
+        heatmapByDay.set(row.dayKey, {
+          moodId: row.moodId,
+          moodName: row.moodName,
+        });
       }
     }
 
-    const heatmapDays: HeatmapDayStat[] = eachDayOfInterval({ start: heatmapStart, end: heatmapEnd }).map((date) => {
+    const heatmapDays: HeatmapDayStat[] = eachDayOfInterval({
+      start: heatmapStart,
+      end: heatmapEnd,
+    }).map((date) => {
       const winner = heatmapByDay.get(this.toDayKey(date));
       return {
         date,
@@ -502,7 +823,10 @@ export class NoteRepository extends BaseRepository {
         label: row.label,
         icon: null,
         count: Number(row.count),
-        percentage: totalNotes > 0 ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100)) : 0,
+        percentage:
+          totalNotes > 0
+            ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100))
+            : 0,
       }));
 
     const topEmotions = db
@@ -519,7 +843,10 @@ export class NoteRepository extends BaseRepository {
         label: row.label,
         icon: null,
         count: Number(row.count),
-        percentage: totalNotes > 0 ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100)) : 0,
+        percentage:
+          totalNotes > 0
+            ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100))
+            : 0,
       }));
 
     const topReactions = db
@@ -536,11 +863,19 @@ export class NoteRepository extends BaseRepository {
         label: row.label,
         icon: null,
         count: Number(row.count),
-        percentage: totalNotes > 0 ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100)) : 0,
+        percentage:
+          totalNotes > 0
+            ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100))
+            : 0,
       }));
 
     const topBehaviors = db
-      .select({ id: behaviors.id, label: behaviors.content, icon: behaviors.icon, count: countExpr })
+      .select({
+        id: behaviors.id,
+        label: behaviors.content,
+        icon: behaviors.icon,
+        count: countExpr,
+      })
       .from(noteBehaviors)
       .innerJoin(notes, eq(noteBehaviors.noteId, notes.id))
       .innerJoin(behaviors, eq(noteBehaviors.behaviorId, behaviors.id))
@@ -553,12 +888,22 @@ export class NoteRepository extends BaseRepository {
         label: row.label ?? "",
         icon: row.icon,
         count: Number(row.count),
-        percentage: totalNotes > 0 ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100)) : 0,
+        percentage:
+          totalNotes > 0
+            ? Math.min(100, Math.round((Number(row.count) / totalNotes) * 100))
+            : 0,
       }));
 
-    const patterns = [...topThoughts, ...topEmotions, ...topReactions, ...topBehaviors]
+    const patterns = [
+      ...topThoughts,
+      ...topEmotions,
+      ...topReactions,
+      ...topBehaviors,
+    ]
       .filter((item) => item.label.trim().length > 0)
-      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "pt-BR"))
+      .sort(
+        (a, b) => b.count - a.count || a.label.localeCompare(b.label, "pt-BR"),
+      )
       .slice(0, 4);
 
     return {
@@ -568,12 +913,15 @@ export class NoteRepository extends BaseRepository {
       streakDays,
       predominantMood: topMood
         ? {
-          moodId: topMood.moodId,
-          name: topMood.name,
-          count: Number(topMood.count),
-          totalNotes,
-          percentage: totalNotes > 0 ? Math.round((Number(topMood.count) / totalNotes) * 100) : 0,
-        }
+            moodId: topMood.moodId,
+            name: topMood.name,
+            count: Number(topMood.count),
+            totalNotes,
+            percentage:
+              totalNotes > 0
+                ? Math.round((Number(topMood.count) / totalNotes) * 100)
+                : 0,
+          }
         : null,
       heatmap: {
         weeksCount: this.HEATMAP_WEEKS,

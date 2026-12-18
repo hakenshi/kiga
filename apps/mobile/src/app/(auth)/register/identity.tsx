@@ -1,5 +1,12 @@
-import { AuthButtonBack, AuthButtonsContainer } from "@/components/auth/auth-pages-buttons";
-import { AuthHeader, AuthSubtitle, AuthTitle } from "@/components/auth/auth-pages-header";
+import {
+  AuthButtonBack,
+  AuthButtonsContainer,
+} from "@/components/auth/auth-pages-buttons";
+import {
+  AuthHeader,
+  AuthSubtitle,
+  AuthTitle,
+} from "@/components/auth/auth-pages-header";
 import AuthPagesShell from "@/components/auth/auth-pages-shell";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import {
@@ -47,7 +54,11 @@ export default function IdentityPage() {
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterIdentityStepSchema["input"], unknown, RegisterIdentityStepSchema["output"]>({
+  } = useForm<
+    RegisterIdentityStepSchema["input"],
+    unknown,
+    RegisterIdentityStepSchema["output"]
+  >({
     resolver: firstErrorResolver(registerIdentityStepSchema),
     defaultValues: {
       gender,
@@ -104,7 +115,9 @@ export default function IdentityPage() {
             )}
           />
           <FormControlError>
-            <FormControlErrorText>{errors.gender?.message}</FormControlErrorText>
+            <FormControlErrorText>
+              {errors.gender?.message}
+            </FormControlErrorText>
           </FormControlError>
         </FormControl>
 
@@ -136,7 +149,9 @@ export default function IdentityPage() {
             )}
           />
           <FormControlError>
-            <FormControlErrorText>{errors.pronoun?.message}</FormControlErrorText>
+            <FormControlErrorText>
+              {errors.pronoun?.message}
+            </FormControlErrorText>
           </FormControlError>
         </FormControl>
       </VStack>

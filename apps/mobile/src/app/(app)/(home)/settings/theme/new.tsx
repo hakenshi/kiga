@@ -16,7 +16,11 @@ import ThemeSwitcher from "@/components/settings/theme-switcher";
 import ThemeColorSelector from "@/components/settings/theme/color-selector";
 import { ThemeScope, useThemeColors } from "@/components/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
-import { FormControl, FormControlError, FormControlErrorText } from "@/components/ui/form-control";
+import {
+  FormControl,
+  FormControlError,
+  FormControlErrorText,
+} from "@/components/ui/form-control";
 import { HStack } from "@/components/ui/hstack";
 import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
@@ -24,7 +28,10 @@ import { VStack } from "@/components/ui/vstack";
 import { themeInsertSchema } from "@/lib/db/zod/schemas/theme/index.schema";
 import type { ThemeVariant } from "@/lib/db/schema";
 import { useCreateTheme } from "@/queries/themes/hooks";
-import { useNewThemeCacheStore, type ThemeColorField } from "@/stores/new-theme-cache-store";
+import {
+  useNewThemeCacheStore,
+  type ThemeColorField,
+} from "@/stores/new-theme-cache-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
 import { ArrowLeftIcon } from "lucide-react-native";
@@ -35,7 +42,8 @@ import { Pressable, ScrollView } from "react-native";
 const previewNote: Note = {
   id: -1,
   userId: -1,
-  content: "Saí para caminhar sem pressa hoje. Na volta, fiz café e fiquei um tempo na janela ouvindo a chuva.",
+  content:
+    "Saí para caminhar sem pressa hoje. Na volta, fiz café e fiquei um tempo na janela ouvindo a chuva.",
   behaviorReport: "",
   noteType: "note",
   moodId: null,
@@ -55,7 +63,10 @@ const previewNote: Note = {
   repostSource: [],
 };
 
-const COLOR_ROWS: readonly (readonly { field: ThemeColorField; title: string }[])[] = [
+const COLOR_ROWS: readonly (readonly {
+  field: ThemeColorField;
+  title: string;
+}[])[] = [
   [
     { field: "background", title: "Fundo" },
     { field: "card", title: "Superfície" },
@@ -126,10 +137,12 @@ export default function NewThemePage() {
             Novo Tema
           </Text>
         </HStack>
-        <Button size="sm" onPress={handleSubmit(onSubmit)} disabled={createTheme.isPending}>
-          <ButtonText>
-            Salvar
-          </ButtonText>
+        <Button
+          size="sm"
+          onPress={handleSubmit(onSubmit)}
+          disabled={createTheme.isPending}
+        >
+          <ButtonText>Salvar</ButtonText>
         </Button>
       </SettingsHeader>
 
@@ -152,11 +165,16 @@ export default function NewThemePage() {
             </HStack>
             <ThemeScope colors={draftColors}>
               <VStack className="px-2 py-4 rounded-xl bg-background">
-                <VStack space="md" className="border rounded-lg border-border/90 bg-card p-4">
+                <VStack
+                  space="md"
+                  className="border rounded-lg border-border/90 bg-card p-4"
+                >
                   <NoteShell
                     note={fakeNote}
                     preview
-                    onPreviewUpdate={(data) => setFakeNote((prev) => ({ ...prev, ...data }))}
+                    onPreviewUpdate={(data) =>
+                      setFakeNote((prev) => ({ ...prev, ...data }))
+                    }
                   >
                     {fakeNote.fixed && <Fixed />}
                     <NoteHeader>
@@ -228,7 +246,10 @@ export default function NewThemePage() {
                         params: { field, title },
                       }}
                     >
-                      <ThemeColorSelector title={title} color={draftColors[field]} />
+                      <ThemeColorSelector
+                        title={title}
+                        color={draftColors[field]}
+                      />
                     </Link>
                   ))}
                 </HStack>

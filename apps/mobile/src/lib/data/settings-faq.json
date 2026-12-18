@@ -16,7 +16,16 @@
         {
           "id": "create-note",
           "question": "Como criar uma nova nota?",
-          "keywords": ["criar", "escrever", "novo", "registro", "post", "diário", "botão", "mais"],
+          "keywords": [
+            "criar",
+            "escrever",
+            "novo",
+            "registro",
+            "post",
+            "diário",
+            "botão",
+            "mais"
+          ],
           "intro": "Você pode registrar qualquer momento rapidamente sem precisar preencher um formulário longo.",
           "steps": [
             {
@@ -41,7 +50,18 @@
         {
           "id": "rpd-tags",
           "question": "O que são pensamentos, emoções, reações e ações?",
-          "keywords": ["tcc", "rpd", "pensamento", "emoção", "reação", "comportamento", "ação", "tags", "selos", "cores"],
+          "keywords": [
+            "tcc",
+            "rpd",
+            "pensamento",
+            "emoção",
+            "reação",
+            "comportamento",
+            "ação",
+            "tags",
+            "selos",
+            "cores"
+          ],
           "intro": "O Kiga se inspira no Registro de Pensamentos Disfuncionais (RPD) da Terapia Cognitivo-Comportamental, mas de forma leve e opcional. Cada cor identifica um tipo de registro nas suas notas:",
           "visual": "rpd-tags",
           "tip": "Além de selecionar ações prontas, você pode escrever um relato breve explicando o que fez naquela situação."
@@ -49,7 +69,16 @@
         {
           "id": "edit-or-delete-note",
           "question": "Como editar ou excluir uma nota?",
-          "keywords": ["editar", "alterar", "apagar", "excluir", "deletar", "remover", "desfazer", "post"],
+          "keywords": [
+            "editar",
+            "alterar",
+            "apagar",
+            "excluir",
+            "deletar",
+            "remover",
+            "desfazer",
+            "post"
+          ],
           "intro": "Você pode ajustar ou remover qualquer nota direto pelo Feed ou pela tela de detalhes.",
           "steps": [
             {
@@ -66,14 +95,30 @@
         {
           "id": "drafts-behavior",
           "question": "Como funcionam os rascunhos automáticos?",
-          "keywords": ["rascunho", "fechar", "perder", "texto", "salvo", "expira", "15 minutos"],
+          "keywords": [
+            "rascunho",
+            "fechar",
+            "perder",
+            "texto",
+            "salvo",
+            "expira",
+            "15 minutos"
+          ],
           "intro": "Enquanto você escreve, o Kiga guarda um rascunho local separado para cada modo (nova nota, edição, resposta e releitura).",
           "tip": "Se você sair da tela sem salvar, pode voltar e continuar de onde parou. Rascunhos expiram automaticamente após 15 minutos sem edição."
         },
         {
           "id": "custom-catalog",
           "question": "Posso criar minhas próprias emoções, pensamentos ou ações?",
-          "keywords": ["criar", "personalizar", "lista", "nova emoção", "novo pensamento", "nova reação", "categoria"],
+          "keywords": [
+            "criar",
+            "personalizar",
+            "lista",
+            "nova emoção",
+            "novo pensamento",
+            "nova reação",
+            "categoria"
+          ],
           "intro": "Sim. Dentro dos seletores do editor de notas, você pode buscar um item e criar novos pensamentos, emoções, reações, comportamentos e categorias com as suas próprias palavras.",
           "tip": "Tudo o que você cria fica salvo só na sua conta local neste aparelho."
         }
@@ -88,7 +133,14 @@
         {
           "id": "reply-thread",
           "question": "Como continuar uma nota?",
-          "keywords": ["thread", "responder", "continuar", "reflexão", "conversa", "atualizar"],
+          "keywords": [
+            "thread",
+            "responder",
+            "continuar",
+            "reflexão",
+            "conversa",
+            "atualizar"
+          ],
           "intro": "Continuar uma nota é como conversar consigo mesmo ao longo do tempo. Você pode voltar a uma situação horas ou dias depois e registrar uma nova perspectiva.",
           "steps": [
             {
@@ -124,7 +176,15 @@
         {
           "id": "keep-and-pin",
           "question": "Para que servem Guardar e Fixar?",
-          "keywords": ["guardar", "favoritar", "coração", "fixar", "topo", "pinned", "salvar"],
+          "keywords": [
+            "guardar",
+            "favoritar",
+            "coração",
+            "fixar",
+            "topo",
+            "pinned",
+            "salvar"
+          ],
           "intro": "São duas formas rápidas de destacar registros importantes:",
           "steps": [
             {
@@ -140,7 +200,17 @@
         {
           "id": "search-and-filters",
           "question": "Como buscar notas por texto ou por data?",
-          "keywords": ["buscar", "pesquisar", "filtrar", "histórico", "semana", "mês", "ano", "calendário", "dia"],
+          "keywords": [
+            "buscar",
+            "pesquisar",
+            "filtrar",
+            "histórico",
+            "semana",
+            "mês",
+            "ano",
+            "calendário",
+            "dia"
+          ],
           "intro": "No topo do Feed, você pode combinar busca textual e filtros de calendário para localizar qualquer dia em segundos.",
           "steps": [
             {
@@ -168,7 +238,15 @@
         {
           "id": "read-heatmap",
           "question": "Como ler o Mapa de humor?",
-          "keywords": ["heatmap", "mapa", "quadradinhos", "github", "cores", "humor", "15 semanas"],
+          "keywords": [
+            "heatmap",
+            "mapa",
+            "quadradinhos",
+            "github",
+            "cores",
+            "humor",
+            "15 semanas"
+          ],
           "intro": "O Mapa de humor exibe as últimas 15 semanas (de segunda a domingo). Cada quadrado representa um dia e assume a cor do humor predominante registrado naquela data:",
           "visual": "mood-scale",
           "tip": "Se você fizer mais de uma nota no mesmo dia com humores diferentes, o mapa mostra o humor mais frequente daquele dia (em caso de empate, vale o mais recente)."
@@ -176,7 +254,18 @@
         {
           "id": "kpis-and-periods",
           "question": "O que significam Humor predominante, Constância e Padrões?",
-          "keywords": ["estatísticas", "constância", "sequência", "streak", "padrões", "recorrentes", "7d", "30d", "90d", "período"],
+          "keywords": [
+            "estatísticas",
+            "constância",
+            "sequência",
+            "streak",
+            "padrões",
+            "recorrentes",
+            "7d",
+            "30d",
+            "90d",
+            "período"
+          ],
           "intro": "Use o seletor 7d, 30d ou 90d no canto superior direito da aba Estatísticas para mudar a janela de análise:",
           "steps": [
             {
@@ -204,14 +293,33 @@
         {
           "id": "my-kiga-tabs",
           "question": "O que aparece na aba Meu Kiga?",
-          "keywords": ["perfil", "meu kiga", "abas", "mídia", "guardados", "threads", "capa", "avatar"],
+          "keywords": [
+            "perfil",
+            "meu kiga",
+            "abas",
+            "mídia",
+            "guardados",
+            "threads",
+            "capa",
+            "avatar"
+          ],
           "intro": "O Meu Kiga reúne quatro abas: Registros, Reflexões, Guardados e Mídia. Em Mídia, toque em uma foto para ampliá-la. Se ela veio de uma nota, toque em Ver nota para abrir o registro.",
           "tip": "Toque em Editar perfil para trocar seu nome, @usuário, pronomes, foto de perfil e capa (imagem ou cor sólida)."
         },
         {
           "id": "themes-and-custom",
           "question": "Como mudar o tema ou criar um tema próprio?",
-          "keywords": ["tema", "escuro", "claro", "dark", "light", "sistema", "cores", "paleta", "customizar"],
+          "keywords": [
+            "tema",
+            "escuro",
+            "claro",
+            "dark",
+            "light",
+            "sistema",
+            "cores",
+            "paleta",
+            "customizar"
+          ],
           "intro": "O Kiga permite escolher temas prontos ou montar sua própria combinação de cores para o modo claro e escuro.",
           "steps": [
             {
@@ -239,21 +347,44 @@
         {
           "id": "offline-first",
           "question": "Posso usar o Kiga sem internet?",
-          "keywords": ["offline", "internet", "sem rede", "servidor", "nuvem", "privacidade"],
+          "keywords": [
+            "offline",
+            "internet",
+            "sem rede",
+            "servidor",
+            "nuvem",
+            "privacidade"
+          ],
           "intro": "Sim, 100%. O Kiga foi construído para funcionar completamente offline: você escreve, lê, busca, vê estatísticas e muda temas sem precisar de conexão.",
           "tip": "O aplicativo não envia seu diário para nenhum servidor externo."
         },
         {
           "id": "why-local-account",
           "question": "Por que preciso criar uma conta se o app é offline?",
-          "keywords": ["conta", "cadastro", "login", "usuário", "senha", "local"],
+          "keywords": [
+            "conta",
+            "cadastro",
+            "login",
+            "usuário",
+            "senha",
+            "local"
+          ],
           "intro": "A conta existe apenas neste aparelho para organizar seu perfil, isolar suas notas e proteger o acesso caso outra pessoa use o aplicativo.",
           "tip": "Sair da conta em Configurações apenas encerra a sessão atual — todas as suas notas continuam salvas no aparelho para quando você entrar novamente."
         },
         {
           "id": "how-data-is-stored",
           "question": "O que o Kiga guarda e como funciona o armazenamento?",
-          "keywords": ["dados", "sqlite", "banco", "armazenamento", "imagens", "galeria", "fotos", "backup"],
+          "keywords": [
+            "dados",
+            "sqlite",
+            "banco",
+            "armazenamento",
+            "imagens",
+            "galeria",
+            "fotos",
+            "backup"
+          ],
           "intro": "Seu perfil, listas personalizadas, notas, respostas, temas e rascunhos ficam gravados em um banco SQLite local no aparelho.",
           "steps": [
             {

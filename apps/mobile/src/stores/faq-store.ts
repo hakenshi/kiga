@@ -59,7 +59,10 @@ function normalize(value: string) {
     .trim();
 }
 
-function resolveCategories(query: string, selectedCategoryId: string): {
+function resolveCategories(
+  query: string,
+  selectedCategoryId: string,
+): {
   categories: FaqCategory[];
   resultCount: number;
   resultLabel: string;
@@ -68,11 +71,17 @@ function resolveCategories(query: string, selectedCategoryId: string): {
   const normalized = normalize(query);
 
   if (!normalized) {
-    const visible = selectedCategoryId === "all"
-      ? ALL_CATEGORIES
-      : ALL_CATEGORIES.filter((category) => category.id === selectedCategoryId);
+    const visible =
+      selectedCategoryId === "all"
+        ? ALL_CATEGORIES
+        : ALL_CATEGORIES.filter(
+            (category) => category.id === selectedCategoryId,
+          );
 
-    const total = visible.reduce((sum, category) => sum + category.items.length, 0);
+    const total = visible.reduce(
+      (sum, category) => sum + category.items.length,
+      0,
+    );
     return {
       categories: visible,
       resultCount: total,
@@ -96,7 +105,10 @@ function resolveCategories(query: string, selectedCategoryId: string): {
           item.intro,
           item.tip ?? "",
           ...item.keywords,
-          ...(item.steps ?? []).flatMap((step) => [step.title, step.description]),
+          ...(item.steps ?? []).flatMap((step) => [
+            step.title,
+            step.description,
+          ]),
         ].join(" "),
       );
       return terms.every((term) => haystack.includes(term));
@@ -157,10 +169,8 @@ export const useFaqStore = create<FaqState & FaqActions>()((set) => ({
   resultLabel: "",
   setQuery: (query) =>
     set((state) => {
-      const { categories, resultCount, resultLabel, singleMatchId } = resolveCategories(
-        query,
-        state.selectedCategoryId,
-      );
+      const { categories, resultCount, resultLabel, singleMatchId } =
+        resolveCategories(query, state.selectedCategoryId);
       return {
         query,
         isSearching: query.trim().length > 0,
@@ -172,7 +182,10 @@ export const useFaqStore = create<FaqState & FaqActions>()((set) => ({
     }),
   selectCategory: (categoryId) =>
     set(() => {
-      const { categories, resultCount, resultLabel } = resolveCategories("", categoryId);
+      const { categories, resultCount, resultLabel } = resolveCategories(
+        "",
+        categoryId,
+      );
       return {
         query: "",
         isSearching: false,

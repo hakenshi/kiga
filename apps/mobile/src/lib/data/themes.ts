@@ -1,6 +1,9 @@
 import type { themes } from "../db/schema";
 
-type ThemePreset = Omit<typeof themes.$inferInsert, "id" | "userId" | "uiFont" | "noteFont" | "uiFontSize" | "noteFontSize">;
+type ThemePreset = Omit<
+  typeof themes.$inferInsert,
+  "id" | "userId" | "uiFont" | "noteFont" | "uiFontSize" | "noteFontSize"
+>;
 export type ThemeColors = Omit<ThemePreset, "name" | "variant" | "active">;
 
 type ThemePair = {
@@ -43,16 +46,48 @@ export const monochromeDark: ThemeColors = {
 
 // Tons 500 do Tailwind 4.2 com accent harmônico claro/escuro e texto contrastante.
 const accents = [
-  ["Vermelho", "#FB2C36", "#FFFFFF", "#FFE2E2", "#9F0712", "#460809", "#FFA2A2"],
+  [
+    "Vermelho",
+    "#FB2C36",
+    "#FFFFFF",
+    "#FFE2E2",
+    "#9F0712",
+    "#460809",
+    "#FFA2A2",
+  ],
   ["Laranja", "#FF6900", "#FFFFFF", "#FFEDD4", "#9F2D00", "#441306", "#FFB86A"],
   ["Âmbar", "#FE9A00", "#18181B", "#FEF3C6", "#973C00", "#461901", "#FFD230"],
   ["Amarelo", "#F0B100", "#18181B", "#FEF9C2", "#894B00", "#432004", "#FFDF20"],
   ["Lima", "#7CCF00", "#18181B", "#ECFCCA", "#3C6300", "#192E03", "#BBF451"],
   ["Verde", "#00C950", "#18181B", "#DCFCE7", "#016630", "#032E15", "#7BF1A8"],
-  ["Esmeralda", "#00BC7D", "#18181B", "#D0FAE5", "#006045", "#002C22", "#5EE9B5"],
-  ["Petróleo", "#00BBA7", "#18181B", "#CBFBF1", "#005F5A", "#022F2E", "#46ECD5"],
+  [
+    "Esmeralda",
+    "#00BC7D",
+    "#18181B",
+    "#D0FAE5",
+    "#006045",
+    "#002C22",
+    "#5EE9B5",
+  ],
+  [
+    "Petróleo",
+    "#00BBA7",
+    "#18181B",
+    "#CBFBF1",
+    "#005F5A",
+    "#022F2E",
+    "#46ECD5",
+  ],
   ["Ciano", "#00B8DB", "#18181B", "#CEFAFE", "#005F78", "#053345", "#53EAFD"],
-  ["Azul-céu", "#00A6F4", "#18181B", "#DFF2FE", "#00598A", "#052F4A", "#74D4FF"],
+  [
+    "Azul-céu",
+    "#00A6F4",
+    "#18181B",
+    "#DFF2FE",
+    "#00598A",
+    "#052F4A",
+    "#74D4FF",
+  ],
   ["Azul", "#2B7FFF", "#FFFFFF", "#DBEAFE", "#193CB8", "#162456", "#8EC5FF"],
   ["Índigo", "#615FFF", "#FFFFFF", "#E0E7FF", "#372AAC", "#1E1A4D", "#A3B3FF"],
   ["Violeta", "#8E51FF", "#FFFFFF", "#EDE9FE", "#5D0EC0", "#2F0D68", "#C4B4FF"],
@@ -71,23 +106,33 @@ const themePairs: ThemePair[] = [
     light: monochromeLight,
     dark: monochromeDark,
   },
-  ...accents.map(([name, primary, primaryForeground, lightAccent, lightAccentFg, darkAccent, darkAccentFg]) => ({
-    name,
-    light: {
-      ...monochromeLight,
+  ...accents.map(
+    ([
+      name,
       primary,
       primaryForeground,
-      accent: lightAccent,
-      accentForeground: lightAccentFg,
-    },
-    dark: {
-      ...monochromeDark,
-      primary,
-      primaryForeground,
-      accent: darkAccent,
-      accentForeground: darkAccentFg,
-    },
-  })),
+      lightAccent,
+      lightAccentFg,
+      darkAccent,
+      darkAccentFg,
+    ]) => ({
+      name,
+      light: {
+        ...monochromeLight,
+        primary,
+        primaryForeground,
+        accent: lightAccent,
+        accentForeground: lightAccentFg,
+      },
+      dark: {
+        ...monochromeDark,
+        primary,
+        primaryForeground,
+        accent: darkAccent,
+        accentForeground: darkAccentFg,
+      },
+    }),
+  ),
   {
     name: "Kanagawa",
     light: {
@@ -453,7 +498,9 @@ const themePairs: ThemePair[] = [
   },
 ];
 
-export const defaultThemes: ThemePreset[] = themePairs.flatMap(({ name, light, dark }, index) => [
-  { name, variant: "light", active: index === 0, ...light },
-  { name, variant: "dark", active: index === 0, ...dark },
-]);
+export const defaultThemes: ThemePreset[] = themePairs.flatMap(
+  ({ name, light, dark }, index) => [
+    { name, variant: "light", active: index === 0, ...light },
+    { name, variant: "dark", active: index === 0, ...dark },
+  ],
+);

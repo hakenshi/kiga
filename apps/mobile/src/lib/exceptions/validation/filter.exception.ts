@@ -11,7 +11,7 @@ export class ValidationExceptionFilter {
 
     return new ValidationException(
       "Os dados informados não atendem aos critérios de validação.",
-      err.issues
+      err.issues,
     );
   }
 }

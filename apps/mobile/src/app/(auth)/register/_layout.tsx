@@ -20,11 +20,15 @@ export default function RegisterLayout() {
       style={{ paddingTop: top + 8, paddingBottom: bottom }}
     >
       <View className="w-full px-5 py-3">
-        <Progress orientation="horizontal" value={PATH_PERCENTAGE[pathName as keyof typeof PATH_PERCENTAGE]} className="bg-secondary">
+        <Progress
+          orientation="horizontal"
+          value={PATH_PERCENTAGE[pathName as keyof typeof PATH_PERCENTAGE]}
+          className="bg-secondary"
+        >
           <ProgressFilledTrack className="rounded-full bg-primary" />
         </Progress>
       </View>
       <Slot />
-    </VStack >
+    </VStack>
   );
 }

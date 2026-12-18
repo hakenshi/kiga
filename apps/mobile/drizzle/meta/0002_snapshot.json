@@ -35,12 +35,8 @@
           "name": "emotions_userId_users_id_fk",
           "tableFrom": "emotions",
           "tableTo": "users",
-          "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["userId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -115,12 +111,8 @@
           "name": "journal_entries_userId_users_id_fk",
           "tableFrom": "journal_entries",
           "tableTo": "users",
-          "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["userId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -128,12 +120,8 @@
           "name": "journal_entries_moodId_moods_id_fk",
           "tableFrom": "journal_entries",
           "tableTo": "moods",
-          "columnsFrom": [
-            "moodId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["moodId"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -187,12 +175,8 @@
           "name": "journal_entry_items_entryId_journal_entries_id_fk",
           "tableFrom": "journal_entry_items",
           "tableTo": "journal_entries",
-          "columnsFrom": [
-            "entryId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["entryId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -200,12 +184,8 @@
           "name": "journal_entry_items_thoughtsId_thoughts_id_fk",
           "tableFrom": "journal_entry_items",
           "tableTo": "thoughts",
-          "columnsFrom": [
-            "thoughtsId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["thoughtsId"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -213,12 +193,8 @@
           "name": "journal_entry_items_emotionsId_emotions_id_fk",
           "tableFrom": "journal_entry_items",
           "tableTo": "emotions",
-          "columnsFrom": [
-            "emotionsId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["emotionsId"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -226,12 +202,8 @@
           "name": "journal_entry_items_reactionsId_reactions_id_fk",
           "tableFrom": "journal_entry_items",
           "tableTo": "reactions",
-          "columnsFrom": [
-            "reactionsId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reactionsId"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -271,12 +243,8 @@
           "name": "moods_userId_users_id_fk",
           "tableFrom": "moods",
           "tableTo": "users",
-          "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["userId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -340,12 +308,8 @@
           "name": "reactions_userId_users_id_fk",
           "tableFrom": "reactions",
           "tableTo": "users",
-          "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["userId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -385,12 +349,8 @@
           "name": "thoughts_userId_users_id_fk",
           "tableFrom": "thoughts",
           "tableTo": "users",
-          "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["userId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -430,12 +390,8 @@
           "name": "user_profile_images_userId_users_id_fk",
           "tableFrom": "user_profile_images",
           "tableTo": "users",
-          "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["userId"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -443,12 +399,8 @@
           "name": "user_profile_images_profileImageId_profile_images_id_fk",
           "tableFrom": "user_profile_images",
           "tableTo": "profile_images",
-          "columnsFrom": [
-            "profileImageId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["profileImageId"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -513,9 +465,7 @@
       "indexes": {
         "users_username_unique": {
           "name": "users_username_unique",
-          "columns": [
-            "username"
-          ],
+          "columns": ["username"],
           "isUnique": true
         }
       },

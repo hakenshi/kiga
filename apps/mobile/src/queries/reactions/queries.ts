@@ -10,7 +10,8 @@ export const reactionQueries = {
     return queryOptions({
       queryKey: reactionKeys.uncategorized(userId),
       queryFn: () => ReactionRepository.findUncategorized(),
-      initialData: () => readInitialData(() => ReactionRepository.findUncategorized()),
+      initialData: () =>
+        readInitialData(() => ReactionRepository.findUncategorized()),
     });
   },
   list: (query = "", categoryId?: number) => {
@@ -18,7 +19,8 @@ export const reactionQueries = {
     return queryOptions({
       queryKey: reactionKeys.list(userId, query, categoryId),
       queryFn: () => ReactionRepository.search(query, categoryId),
-      initialData: () => readInitialData(() => ReactionRepository.search(query, categoryId)),
+      initialData: () =>
+        readInitialData(() => ReactionRepository.search(query, categoryId)),
     });
   },
 };

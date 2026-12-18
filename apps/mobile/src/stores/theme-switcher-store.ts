@@ -1,7 +1,11 @@
 import type { ThemeVariant } from "@/lib/db/schema";
 import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
-import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+import {
+  createJSONStorage,
+  persist,
+  type StateStorage,
+} from "zustand/middleware";
 
 export type ThemeMode = ThemeVariant | "system";
 

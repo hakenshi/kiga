@@ -1,8 +1,12 @@
 import { categories } from "@/lib/db/schema";
 import { createInsertSchema } from "drizzle-zod";
 import {
-  behaviorRowSelectSchema, categoryRowSelectSchema, emotionRowSelectSchema,
-  reactionRowSelectSchema, thoughtRowSelectSchema, userSelectBaseSchema,
+  behaviorRowSelectSchema,
+  categoryRowSelectSchema,
+  emotionRowSelectSchema,
+  reactionRowSelectSchema,
+  thoughtRowSelectSchema,
+  userSelectBaseSchema,
 } from "../rows.schema";
 
 export const categorySelectSchema = categoryRowSelectSchema.extend({
@@ -16,4 +20,6 @@ export const categoryInsertSchema = createInsertSchema(categories, {
   name: (schema) => schema.trim().min(1, "Informe o nome da categoria"),
 });
 export const categoryUpdateSchema = categoryInsertSchema.partial();
-export const categoryCreateFormSchema = categoryInsertSchema.pick({ name: true });
+export const categoryCreateFormSchema = categoryInsertSchema.pick({
+  name: true,
+});

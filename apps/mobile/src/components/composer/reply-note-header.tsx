@@ -10,12 +10,13 @@ import SaveButton from "./composer-header/save-button";
 export default function ReplyNoteHeader() {
   const router = useRouter();
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
-  const moodId = useReplyNoteCacheStore(state => state.note.moodId);
-  const toggleMood = useReplyNoteCacheStore(state => state.toggleMood);
+  const moodId = useReplyNoteCacheStore((state) => state.note.moodId);
+  const toggleMood = useReplyNoteCacheStore((state) => state.toggleMood);
   const save = useMutation(noteMutations.replyDraft(noteId));
-  const submit = () => save.mutate(undefined, {
-    onSuccess: () => router.back(),
-  });
+  const submit = () =>
+    save.mutate(undefined, {
+      onSuccess: () => router.back(),
+    });
   const close = () => {
     router.back();
   };

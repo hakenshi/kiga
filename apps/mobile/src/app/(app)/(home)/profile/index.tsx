@@ -31,18 +31,34 @@ import { VStack } from "@/components/ui/vstack";
 import { useProfile } from "@/queries/notes/hooks";
 
 const emptyTabs = {
-  notes: ["Nenhum registro ainda", "Toque em + no Feed para escrever sua primeira nota."],
-  threads: ["Nenhuma reflexão ainda", "Toque em Continuar em uma nota para escrever uma reflexão."],
-  liked: ["Nenhuma nota guardada", "Toque no coração de uma nota para encontrá-la aqui."],
-  media: ["Nenhuma imagem ainda", "As fotos das suas notas e do seu perfil aparecerão aqui."],
+  notes: [
+    "Nenhum registro ainda",
+    "Toque em + no Feed para escrever sua primeira nota.",
+  ],
+  threads: [
+    "Nenhuma reflexão ainda",
+    "Toque em Continuar em uma nota para escrever uma reflexão.",
+  ],
+  liked: [
+    "Nenhuma nota guardada",
+    "Toque no coração de uma nota para encontrá-la aqui.",
+  ],
+  media: [
+    "Nenhuma imagem ainda",
+    "As fotos das suas notas e do seu perfil aparecerão aqui.",
+  ],
 };
 
 function EmptyTab({ tab }: { tab: ProfileTab }) {
   const [title, hint] = emptyTabs[tab];
   return (
     <VStack className="items-center px-8 py-12" space="sm">
-      <Text variant="heading" size="base">{title}</Text>
-      <Text variant="muted" className="text-center">{hint}</Text>
+      <Text variant="heading" size="base">
+        {title}
+      </Text>
+      <Text variant="muted" className="text-center">
+        {hint}
+      </Text>
     </VStack>
   );
 }
@@ -51,8 +67,12 @@ function MasonryItem({ uri, onPress }: { uri: string; onPress: () => void }) {
   const [ratio, setRatio] = useState(1);
 
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Ampliar imagem" onPress={onPress}
-      className="w-full overflow-hidden rounded-xl border border-border/85 active:opacity-75">
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Ampliar imagem"
+      onPress={onPress}
+      className="w-full overflow-hidden rounded-xl border border-border/85 active:opacity-75"
+    >
       <Image
         source={{ uri }}
         recyclingKey={uri}
@@ -73,7 +93,11 @@ function MasonryItem({ uri, onPress }: { uri: string; onPress: () => void }) {
   );
 }
 
-function MasonryList({ gallery }: { gallery: ReturnType<typeof useProfile>["gallery"] }) {
+function MasonryList({
+  gallery,
+}: {
+  gallery: ReturnType<typeof useProfile>["gallery"];
+}) {
   const router = useRouter();
   const [selected, setSelected] = useState<number>();
   if (!gallery.images.length) return <EmptyTab tab="media" />;
@@ -83,7 +107,11 @@ function MasonryList({ gallery }: { gallery: ReturnType<typeof useProfile>["gall
       {gallery.columns.map((column, index) => (
         <VStack key={index} className="flex-1" space="md">
           {column.map((item) => (
-            <MasonryItem key={`${item.source}-${item.id}`} uri={item.url} onPress={() => setSelected(item.index)} />
+            <MasonryItem
+              key={`${item.source}-${item.id}`}
+              uri={item.url}
+              onPress={() => setSelected(item.index)}
+            />
           ))}
         </VStack>
       ))}
@@ -174,9 +202,7 @@ export default function ProfilePage() {
   });
 
   const handleTabChange = (next: ProfileTab) => {
-    setVisitedTabs((prev) =>
-      prev[next] ? prev : { ...prev, [next]: true }
-    );
+    setVisitedTabs((prev) => (prev[next] ? prev : { ...prev, [next]: true }));
     setActiveTab(next);
   };
 

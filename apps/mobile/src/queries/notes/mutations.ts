@@ -1,6 +1,9 @@
 import { mutationOptions } from "@tanstack/react-query";
 import { z } from "zod";
-import { noteInsertSchema, noteUpdateSchema } from "@/lib/db/zod/schemas/note/index.schema";
+import {
+  noteInsertSchema,
+  noteUpdateSchema,
+} from "@/lib/db/zod/schemas/note/index.schema";
 import { ForbiddenException } from "@/lib/exceptions/forbidden/index.exception";
 import { ValidationException } from "@/lib/exceptions/validation/index.exception";
 import { AuthRepository } from "@/repositories/auth-repository";
@@ -12,8 +15,14 @@ import { useRepostNoteCacheStore } from "@/stores/repost-note-cache-store";
 import { useToastStore } from "@/stores/toast-store";
 import { noteKeys } from "./keys";
 
-const noteIdSchema = z.coerce.number().int().positive("Informe a nota que está sendo respondida.");
-const repostNoteIdSchema = z.coerce.number().int().positive("Informe a nota que está sendo revisitada.");
+const noteIdSchema = z.coerce
+  .number()
+  .int()
+  .positive("Informe a nota que está sendo respondida.");
+const repostNoteIdSchema = z.coerce
+  .number()
+  .int()
+  .positive("Informe a nota que está sendo revisitada.");
 
 export const noteMutations = {
   create: () => {
@@ -27,8 +36,13 @@ export const noteMutations = {
   update: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
-      mutationFn: async ({ noteId, data }: { noteId: number; data: NoteUpdate }) =>
-        NoteRepository.update(noteId, data),
+      mutationFn: async ({
+        noteId,
+        data,
+      }: {
+        noteId: number;
+        data: NoteUpdate;
+      }) => NoteRepository.update(noteId, data),
       onSuccess: (_note, _data, _result, { client }) =>
         client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
     });
@@ -38,8 +52,12 @@ export const noteMutations = {
     return mutationOptions({
       mutationFn: async () => {
         const draft = useNewNoteCacheStore.getState();
-        if (!draft.revalidate()) throw new ValidationException("O rascunho não está mais disponível.");
-        const data = noteInsertSchema.parse({ ...draft.note, noteType: "note" });
+        if (!draft.revalidate())
+          throw new ValidationException("O rascunho não está mais disponível.");
+        const data = noteInsertSchema.parse({
+          ...draft.note,
+          noteType: "note",
+        });
         return NoteRepository.create(data);
       },
       onSuccess: (_note, _data, _result, { client }) => {
@@ -53,9 +71,13 @@ export const noteMutations = {
     return mutationOptions({
       mutationFn: async () => {
         const draft = useEditNoteCacheStore.getState();
-        if (!draft.revalidate()) throw new ValidationException("O rascunho não está mais disponível.");
+        if (!draft.revalidate())
+          throw new ValidationException("O rascunho não está mais disponível.");
         const data = noteUpdateSchema.parse(draft.note);
-        if (draft.noteId === null) throw new ValidationException("Informe a nota que está sendo editada.");
+        if (draft.noteId === null)
+          throw new ValidationException(
+            "Informe a nota que está sendo editada.",
+          );
         return NoteRepository.update(draft.noteId, data);
       },
       onSuccess: (_note, _data, _result, { client }) => {
@@ -70,8 +92,12 @@ export const noteMutations = {
       mutationFn: async () => {
         const id = noteIdSchema.parse(noteId);
         const draft = useReplyNoteCacheStore.getState();
-        if (!draft.revalidate()) throw new ValidationException("O rascunho não está mais disponível.");
-        const data = noteInsertSchema.parse({ ...draft.note, noteType: "reply" });
+        if (!draft.revalidate())
+          throw new ValidationException("O rascunho não está mais disponível.");
+        const data = noteInsertSchema.parse({
+          ...draft.note,
+          noteType: "reply",
+        });
         return NoteRepository.reply(id, data);
       },
       onSuccess: (_note, _data, _result, { client }) => {
@@ -86,8 +112,12 @@ export const noteMutations = {
       mutationFn: async () => {
         const id = repostNoteIdSchema.parse(noteId);
         const draft = useRepostNoteCacheStore.getState();
-        if (!draft.revalidate()) throw new ValidationException("O rascunho não está mais disponível.");
-        const data = noteInsertSchema.parse({ ...draft.note, noteType: "repost" });
+        if (!draft.revalidate())
+          throw new ValidationException("O rascunho não está mais disponível.");
+        const data = noteInsertSchema.parse({
+          ...draft.note,
+          noteType: "repost",
+        });
         return NoteRepository.repost(id, data);
       },
       onSuccess: (_note, _data, _result, { client }) => {
@@ -128,12 +158,15 @@ export const noteMutations = {
       },
       onSuccess: ([deleted], noteId, _result, { client }) => {
         if (!deleted) return;
-        useToastStore.getState().showAction("Nota excluída.", "Desfazer", () => {
-          void client.getMutationCache()
-            .build(client, noteMutations.restore(userId))
-            .execute(noteId)
-            .catch(() => {}); // O MutationCache já apresenta o erro.
-        });
+        useToastStore
+          .getState()
+          .showAction("Nota excluída.", "Desfazer", () => {
+            void client
+              .getMutationCache()
+              .build(client, noteMutations.restore(userId))
+              .execute(noteId)
+              .catch(() => {}); // O MutationCache já apresenta o erro.
+          });
         return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
       },
     });
@@ -147,7 +180,8 @@ export const noteMutations = {
         return NoteRepository.restore(noteId);
       },
       onSuccess: ([restored], _noteId, _result, { client }) => {
-        if (restored) return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
+        if (restored)
+          return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
       },
     });
   },

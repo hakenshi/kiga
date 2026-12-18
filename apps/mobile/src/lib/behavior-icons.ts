@@ -56,7 +56,9 @@ export const AVAILABLE_BEHAVIOR_ICONS = [
   { id: "headphones", label: "Áudio", Icon: Headphones },
 ];
 
-export function getBehaviorIcon(iconName?: string | null): React.ComponentType<any> {
+export function getBehaviorIcon(
+  iconName?: string | null,
+): React.ComponentType<any> {
   if (!iconName) return Footprints;
   return BEHAVIOR_ICON_MAP[iconName] || Footprints;
 }

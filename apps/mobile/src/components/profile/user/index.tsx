@@ -6,5 +6,5 @@ export default function ProfileUserShell({ children }: PropsWithChildren) {
     <HStack space="md" className="px-2 py-4 justify-between w-full">
       {children}
     </HStack>
-  )
+  );
 }

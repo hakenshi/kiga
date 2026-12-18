@@ -2,8 +2,20 @@ import { Brain, Check, Plus, Search, X } from "lucide-react-native";
 import NavButton from "@/components/common/nav-button";
 import { useThemeColors } from "@/components/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
-import { Drawer, DrawerBackdrop, DrawerBody, DrawerCloseButton, DrawerContent, DrawerFooter, DrawerHeader } from "@/components/ui/drawer";
-import { FormControl, FormControlError, FormControlErrorText } from "@/components/ui/form-control";
+import {
+  Drawer,
+  DrawerBackdrop,
+  DrawerBody,
+  DrawerCloseButton,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+} from "@/components/ui/drawer";
+import {
+  FormControl,
+  FormControlError,
+  FormControlErrorText,
+} from "@/components/ui/form-control";
 import { HStack } from "@/components/ui/hstack";
 import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
@@ -23,21 +35,25 @@ interface Props {
   onToggle: (id: number) => void;
 }
 
-export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle: toggleThought }: Props) {
+export default function ThoughtsDrawer({
+  selectedIds: selectedThoughts,
+  onToggle: toggleThought,
+}: Props) {
   const { top, bottom } = useSafeAreaInsets();
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const { data: thoughts = [] } = useQuery({ ...thoughtQueries.list(searchQuery), enabled: open });
-  const createThought = useMutation(thoughtMutations.create());
-  const {
-    control,
-    handleSubmit,
-    reset,
-  } = useForm<Pick<ThoughtInsert, "name">>({
-    resolver: zodResolver(thoughtCreateFormSchema),
-    defaultValues: { name: "" },
+  const { data: thoughts = [] } = useQuery({
+    ...thoughtQueries.list(searchQuery),
+    enabled: open,
   });
+  const createThought = useMutation(thoughtMutations.create());
+  const { control, handleSubmit, reset } = useForm<Pick<ThoughtInsert, "name">>(
+    {
+      resolver: zodResolver(thoughtCreateFormSchema),
+      defaultValues: { name: "" },
+    },
+  );
 
   const handleOpen = () => {
     setSearchQuery("");
@@ -47,7 +63,7 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
 
   const onSubmitThought = (data: Pick<ThoughtInsert, "name">) => {
     createThought.mutate(data, {
-      onSuccess: thought => {
+      onSuccess: (thought) => {
         toggleThought(thought.id);
         setSearchQuery("");
         reset({ name: "" });
@@ -57,10 +73,19 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
 
   return (
     <>
-      <NavButton Icon={Brain} badge={selectedThoughts.length} onPress={handleOpen}>
+      <NavButton
+        Icon={Brain}
+        badge={selectedThoughts.length}
+        onPress={handleOpen}
+      >
         Pensamentos
       </NavButton>
-      <Drawer isOpen={open} onClose={() => setOpen(false)} size="full" anchor="bottom">
+      <Drawer
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        size="full"
+        anchor="bottom"
+      >
         <DrawerBackdrop />
         <DrawerContent
           className="h-full rounded-none px-6 bg-background"
@@ -71,9 +96,7 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
               <X size={18} color={colors.foreground} />
             </DrawerCloseButton>
             <VStack space="xs" className="flex-1">
-              <Text variant="heading">
-                Pensamentos automáticos
-              </Text>
+              <Text variant="heading">Pensamentos automáticos</Text>
               <Text variant="secondary" size="xs">
                 O que passou pela sua mente neste momento?
               </Text>
@@ -137,18 +160,22 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
               </Pressable>
             )}
           </Input>
-          <DrawerBody className="flex-1 mt-2 mb-2" showsVerticalScrollIndicator={false}>
+          <DrawerBody
+            className="flex-1 mt-2 mb-2"
+            showsVerticalScrollIndicator={false}
+          >
             <VStack space="xs" className="pb-4">
-              {thoughts.map(item => {
+              {thoughts.map((item) => {
                 const isSelected = selectedThoughts.includes(item.id);
                 return (
                   <Pressable
                     key={item.id}
                     onPress={() => toggleThought(item.id)}
-                    className={`flex-row items-center rounded-xl px-3.5 py-3 gap-2.5 border ${isSelected
-                      ? "bg-violet-100 border-violet-900"
-                      : "bg-card border-border/85"
-                      }`}
+                    className={`flex-row items-center rounded-xl px-3.5 py-3 gap-2.5 border ${
+                      isSelected
+                        ? "bg-violet-100 border-violet-900"
+                        : "bg-card border-border/85"
+                    }`}
                   >
                     {isSelected && <Check size={16} color="#4B3B8F" />}
                     <Text
@@ -163,14 +190,16 @@ export default function ThoughtsDrawer({ selectedIds: selectedThoughts, onToggle
                 );
               })}
               {thoughts.length === 0 && (
-                <Text variant="secondary">
-                  Nenhum pensamento encontrado.
-                </Text>
+                <Text variant="secondary">Nenhum pensamento encontrado.</Text>
               )}
             </VStack>
           </DrawerBody>
           <DrawerFooter className="pt-2">
-            <Button rounding="2xl" className="w-full h-13" onPress={() => setOpen(false)}>
+            <Button
+              rounding="2xl"
+              className="w-full h-13"
+              onPress={() => setOpen(false)}
+            >
               <ButtonText className="text-base font-semibold">
                 {selectedThoughts.length === 0 && "Concluir"}
                 {selectedThoughts.length > 0 &&

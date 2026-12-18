@@ -6,5 +6,5 @@ export default function NoteHeader({ children }: PropsWithChildren) {
     <HStack className="justify-between items-start" space="md">
       {children}
     </HStack>
-  )
+  );
 }

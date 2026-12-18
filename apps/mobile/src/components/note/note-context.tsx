@@ -1,6 +1,5 @@
 import { createContext, PropsWithChildren, useContext } from "react";
 
-
 interface NoteContextValue {
   note: Note | NoteReply;
   preview: boolean;
@@ -12,15 +11,15 @@ interface NoteContextProps extends PropsWithChildren {
   preview?: boolean;
   onPreviewUpdate?: (data: Partial<Note>) => void;
 }
-const NoteContext = createContext<NoteContextValue | null>(null)
+const NoteContext = createContext<NoteContextValue | null>(null);
 
 export function useNote() {
-  const context = useContext(NoteContext)
+  const context = useContext(NoteContext);
   if (!context) {
-    throw new Error("hook context was use ouside of the hook context.")
+    throw new Error("hook context was use ouside of the hook context.");
   }
 
-  return context
+  return context;
 }
 export default function NoteContextProvider({
   note,
@@ -32,5 +31,5 @@ export default function NoteContextProvider({
     <NoteContext value={{ note, preview, onPreviewUpdate }}>
       {children}
     </NoteContext>
-  )
+  );
 }

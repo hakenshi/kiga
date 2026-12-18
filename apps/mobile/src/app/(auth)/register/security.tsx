@@ -1,5 +1,13 @@
-import { AuthButtonBack, AuthButtonNext, AuthButtonsContainer } from "@/components/auth/auth-pages-buttons";
-import { AuthHeader, AuthSubtitle, AuthTitle } from "@/components/auth/auth-pages-header";
+import {
+  AuthButtonBack,
+  AuthButtonNext,
+  AuthButtonsContainer,
+} from "@/components/auth/auth-pages-buttons";
+import {
+  AuthHeader,
+  AuthSubtitle,
+  AuthTitle,
+} from "@/components/auth/auth-pages-header";
 import AuthPagesShell from "@/components/auth/auth-pages-shell";
 import {
   FormControl,
@@ -28,7 +36,11 @@ export default function SecurityPage() {
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterSecurityStepSchema["input"], unknown, RegisterSecurityStepSchema["output"]>({
+  } = useForm<
+    RegisterSecurityStepSchema["input"],
+    unknown,
+    RegisterSecurityStepSchema["output"]
+  >({
     resolver: firstErrorResolver(registerSecurityStepSchema),
     defaultValues: {
       password: password ?? "",

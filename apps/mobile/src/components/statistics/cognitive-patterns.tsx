@@ -6,7 +6,10 @@ import { Progress, ProgressFilledTrack } from "@/components/ui/progress";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { getBehaviorIcon } from "@/lib/behavior-icons";
-import type { PatternsViewModel, RecurringPatternViewModel } from "@/lib/statistics-utils";
+import type {
+  PatternsViewModel,
+  RecurringPatternViewModel,
+} from "@/lib/statistics-utils";
 
 function resolvePatternIcon(item: RecurringPatternViewModel) {
   switch (item.kind) {
@@ -25,9 +28,14 @@ interface CognitivePatternsProps {
   patterns: PatternsViewModel;
 }
 
-export default function CognitivePatterns({ patterns }: CognitivePatternsProps) {
+export default function CognitivePatterns({
+  patterns,
+}: CognitivePatternsProps) {
   return (
-    <VStack className="w-full bg-card border-b border-border/90 px-4 py-3.5" space="md">
+    <VStack
+      className="w-full bg-card border-b border-border/90 px-4 py-3.5"
+      space="md"
+    >
       <HStack className="items-center justify-between" space="sm">
         <Text variant="heading" size="base">
           Padrões recorrentes
@@ -59,7 +67,10 @@ export default function CognitivePatterns({ patterns }: CognitivePatternsProps) 
                       borderColor: item.badgeBorder,
                     }}
                   >
-                    <BadgeIcon as={resolvePatternIcon(item)} color={item.badgeTextColor} />
+                    <BadgeIcon
+                      as={resolvePatternIcon(item)}
+                      color={item.badgeTextColor}
+                    />
                     <BadgeText
                       numberOfLines={1}
                       style={{ color: item.badgeTextColor }}

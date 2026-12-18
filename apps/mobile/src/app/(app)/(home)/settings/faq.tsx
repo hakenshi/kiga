@@ -40,7 +40,10 @@ export default function FaqPage() {
         contentContainerStyle={{ paddingBottom: 36 }}
       >
         {categories.length === 0 ? (
-          <VStack className="bg-card border-b border-border/90 px-4 py-8 items-start" space="sm">
+          <VStack
+            className="bg-card border-b border-border/90 px-4 py-8 items-start"
+            space="sm"
+          >
             <Text variant="heading" size="base">
               {faqContent.emptyTitle}
             </Text>

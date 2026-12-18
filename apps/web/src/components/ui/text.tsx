@@ -28,6 +28,13 @@ type TextProps = HTMLAttributes<HTMLElement> &
     as?: "p" | "span" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
   };
 
-export function Text({ as: Element = "p", variant, className, ...props }: TextProps) {
-  return <Element className={cn(textVariants({ variant }), className)} {...props} />;
+export function Text({
+  as: Element = "p",
+  variant,
+  className,
+  ...props
+}: TextProps) {
+  return (
+    <Element className={cn(textVariants({ variant }), className)} {...props} />
+  );
 }

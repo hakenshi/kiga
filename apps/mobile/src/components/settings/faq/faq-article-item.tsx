@@ -12,7 +12,10 @@ interface FaqArticleItemProps {
   borderVisible: boolean;
 }
 
-export default function FaqArticleItem({ item, borderVisible }: FaqArticleItemProps) {
+export default function FaqArticleItem({
+  item,
+  borderVisible,
+}: FaqArticleItemProps) {
   const colors = useThemeColors();
   const isExpanded = useFaqStore((s) => s.expandedId === item.id);
   const toggleItem = useFaqStore((s) => s.toggleItem);
@@ -37,7 +40,10 @@ export default function FaqArticleItem({ item, borderVisible }: FaqArticleItemPr
         >
           {item.question}
         </Text>
-        <Chevron size={16} color={isExpanded ? colors.foreground : colors.mutedForeground} />
+        <Chevron
+          size={16}
+          color={isExpanded ? colors.foreground : colors.mutedForeground}
+        />
       </Pressable>
 
       {isExpanded && (

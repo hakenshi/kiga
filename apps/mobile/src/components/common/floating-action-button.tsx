@@ -17,5 +17,5 @@ export default function FloatingActionButton({ ...rest }: PressableProps) {
     >
       <PlusIcon size={24} color={colors.primaryForeground} strokeWidth={2.5} />
     </Pressable>
-  )
+  );
 }

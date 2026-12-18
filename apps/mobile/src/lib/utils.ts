@@ -1,12 +1,18 @@
 import { format, isThisYear, isToday, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-export function formatNoteDate(rawDate?: Date | string | number | null): string {
+export function formatNoteDate(
+  rawDate?: Date | string | number | null,
+): string {
   if (!rawDate) return "";
   const date = new Date(rawDate);
   if (!isValid(date)) return "";
 
-  const pattern = isToday(date) ? "'Hoje'" : isThisYear(date) ? "dd 'de' MMM" : "dd 'de' MMM yyyy";
+  const pattern = isToday(date)
+    ? "'Hoje'"
+    : isThisYear(date)
+      ? "dd 'de' MMM"
+      : "dd 'de' MMM yyyy";
   return format(date, `${pattern} '·' HH:mm`, { locale: ptBR });
 }
 
@@ -42,7 +48,7 @@ export function countWords(str: string): number {
 
 export function toggleSelectedId(selectedIds: number[], id: number): number[] {
   if (selectedIds.includes(id)) {
-    return selectedIds.filter(selectedId => selectedId !== id);
+    return selectedIds.filter((selectedId) => selectedId !== id);
   }
   return [...selectedIds, id];
 }

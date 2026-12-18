@@ -2,7 +2,11 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Link, usePathname } from "expo-router";
 import { View } from "react-native";
-import { Avatar, AvatarFallbackText, AvatarImage } from "@/components/ui/avatar";
+import {
+  Avatar,
+  AvatarFallbackText,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
@@ -26,9 +30,7 @@ export default function ProfileUser() {
         </Avatar>
         {!isEditing && (
           <Link asChild href="/profile/edit">
-            <ProfileActionButton>
-              Editar perfil
-            </ProfileActionButton>
+            <ProfileActionButton>Editar perfil</ProfileActionButton>
           </Link>
         )}
       </HStack>
@@ -37,7 +39,8 @@ export default function ProfileUser() {
           {user?.firstName} {user?.secondName}
         </Text>
         <Text variant="muted" size="sm">
-          @{user?.username} · Desde {user ? format(user.createdAt, "MMM yyyy", { locale: ptBR }) : ""}
+          @{user?.username} · Desde{" "}
+          {user ? format(user.createdAt, "MMM yyyy", { locale: ptBR }) : ""}
         </Text>
       </View>
     </VStack>

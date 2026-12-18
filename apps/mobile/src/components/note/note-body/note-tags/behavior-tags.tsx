@@ -45,13 +45,27 @@ function Expanded({ size, behaviors, onCollapse }: ExpandedProps) {
 }
 
 export default function BehaviorTags({ size = "sm" }: Props) {
-  const [expandedTags, setExpandedTags] = useState(false)
+  const [expandedTags, setExpandedTags] = useState(false);
 
-  const { note: { noteBehaviors: behaviors } } = useNote()
+  const {
+    note: { noteBehaviors: behaviors },
+  } = useNote();
 
   if (behaviors.length === 0) return null;
   if (!expandedTags) {
-    return <Summary size={size} count={behaviors.length} onExpand={() => setExpandedTags(true)} />;
+    return (
+      <Summary
+        size={size}
+        count={behaviors.length}
+        onExpand={() => setExpandedTags(true)}
+      />
+    );
   }
-  return <Expanded size={size} behaviors={behaviors} onCollapse={() => setExpandedTags(false)} />;
+  return (
+    <Expanded
+      size={size}
+      behaviors={behaviors}
+      onCollapse={() => setExpandedTags(false)}
+    />
+  );
 }

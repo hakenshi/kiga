@@ -12,14 +12,17 @@ migrate(testDb, { migrationsFolder: `${import.meta.dir}/../../drizzle` });
 sqlite.exec("PRAGMA foreign_keys = ON");
 
 export function resetDatabase() {
-  const tables = sqlite.query<{ name: string }, []>(
-    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != '__drizzle_migrations'",
-  ).all();
+  const tables = sqlite
+    .query<{ name: string }, []>(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != '__drizzle_migrations'",
+    )
+    .all();
 
   sqlite.exec("PRAGMA foreign_keys = OFF");
   try {
     sqlite.transaction(() => {
-      for (const { name } of tables) sqlite.exec(`DELETE FROM "${name.replaceAll('"', '""')}"`);
+      for (const { name } of tables)
+        sqlite.exec(`DELETE FROM "${name.replaceAll('"', '""')}"`);
       sqlite.exec("DELETE FROM sqlite_sequence");
     })();
   } finally {

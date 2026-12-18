@@ -1,8 +1,16 @@
-import { monochromeDark, monochromeLight, type ThemeColors } from "@/lib/data/themes";
+import {
+  monochromeDark,
+  monochromeLight,
+  type ThemeColors,
+} from "@/lib/data/themes";
 import type { ThemeVariant } from "@/lib/db/schema";
 import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
-import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+import {
+  createJSONStorage,
+  persist,
+  type StateStorage,
+} from "zustand/middleware";
 import { useAuthStore } from "./auth-store";
 
 export type ThemeColorField = keyof ThemeColors;
@@ -32,7 +40,11 @@ interface NewThemeCacheState {
   expiresAt: number;
   setName: (name: string) => void;
   setVariant: (variant: ThemeVariant) => void;
-  setColor: (variant: ThemeVariant, field: ThemeColorField, hex: string) => void;
+  setColor: (
+    variant: ThemeVariant,
+    field: ThemeColorField,
+    hex: string,
+  ) => void;
   clear: () => void;
   revalidate: () => boolean;
 }
@@ -75,11 +87,21 @@ export const useNewThemeCacheStore = create<NewThemeCacheState>()(
           expiresAt: Date.now() + TTL_MS,
         }));
       },
-      clear: () => set({ name: "", variant: "light", themes: initialThemes(), userId: null, expiresAt: 0 }),
+      clear: () =>
+        set({
+          name: "",
+          variant: "light",
+          themes: initialThemes(),
+          userId: null,
+          expiresAt: 0,
+        }),
       revalidate: () => {
         const { expiresAt, userId } = get();
         if (expiresAt === 0) return false;
-        if (expiresAt <= Date.now() || userId !== useAuthStore.getState().user?.id) {
+        if (
+          expiresAt <= Date.now() ||
+          userId !== useAuthStore.getState().user?.id
+        ) {
           get().clear();
           return false;
         }
@@ -89,7 +111,13 @@ export const useNewThemeCacheStore = create<NewThemeCacheState>()(
     {
       name: "newThemeDraft",
       storage: createJSONStorage(() => syncThemeStorage),
-      partialize: ({ name, variant, themes, userId, expiresAt }) => ({ name, variant, themes, userId, expiresAt }),
+      partialize: ({ name, variant, themes, userId, expiresAt }) => ({
+        name,
+        variant,
+        themes,
+        userId,
+        expiresAt,
+      }),
       merge: (persisted, current) => {
         if (!persisted || typeof persisted !== "object") return current;
         const data = persisted as Partial<NewThemeCacheState>;

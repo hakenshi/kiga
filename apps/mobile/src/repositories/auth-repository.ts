@@ -28,14 +28,16 @@ export class AuthRepository extends BaseRepository {
   }
 
   public static restoreSession(): User | null {
-    const session = db.query.sessions.findFirst({
-      with: {
-        user: {
-          columns: { password: false },
-          with: { profileImages: true },
+    const session = db.query.sessions
+      .findFirst({
+        with: {
+          user: {
+            columns: { password: false },
+            with: { profileImages: true },
+          },
         },
-      },
-    }).sync();
+      })
+      .sync();
 
     this.user = session?.user ?? null;
     return this.user;
@@ -45,7 +47,10 @@ export class AuthRepository extends BaseRepository {
     const sessionUser = userWithRelationsSchema.parse(user);
     db.insert(sessions)
       .values({ id: 1, userId: sessionUser.id })
-      .onConflictDoUpdate({ target: sessions.id, set: { userId: sessionUser.id } })
+      .onConflictDoUpdate({
+        target: sessions.id,
+        set: { userId: sessionUser.id },
+      })
       .run();
     this.user = sessionUser;
     return sessionUser;
@@ -61,7 +66,7 @@ export class AuthRepository extends BaseRepository {
     const user = await this.findByUsername(credentials.username);
     const hash = await Crypto.digestStringAsync(
       Crypto.CryptoDigestAlgorithm.MD5,
-      credentials.password
+      credentials.password,
     );
 
     if (!user || hash !== user.password) {
@@ -119,29 +124,36 @@ export class AuthRepository extends BaseRepository {
     const { avatarUrl, bannerUrl, ...userFields } = safeData.data;
 
     return db.transaction((tx) => {
-      const updated = Object.keys(userFields).length > 0
-        ? tx
-          .update(users)
-          .set(userFields)
-          .where(eq(users.id, user.id))
-          .returning()
-          .get()
-        : tx
-          .select()
-          .from(users)
-          .where(eq(users.id, user.id))
-          .get();
+      const updated =
+        Object.keys(userFields).length > 0
+          ? tx
+              .update(users)
+              .set(userFields)
+              .where(eq(users.id, user.id))
+              .returning()
+              .get()
+          : tx.select().from(users).where(eq(users.id, user.id)).get();
 
       if (!updated) {
-        throw new NotFoundException("Não foi possível atualizar o perfil: usuário não encontrado.");
+        throw new NotFoundException(
+          "Não foi possível atualizar o perfil: usuário não encontrado.",
+        );
       }
 
-      const syncMedia = (type: ProfileImageType, nextUrl: string | undefined) => {
+      const syncMedia = (
+        type: ProfileImageType,
+        nextUrl: string | undefined,
+      ) => {
         if (nextUrl === undefined) return;
 
         tx.update(profileImages)
           .set({ active: false })
-          .where(and(eq(profileImages.userId, user.id), eq(profileImages.type, type)))
+          .where(
+            and(
+              eq(profileImages.userId, user.id),
+              eq(profileImages.type, type),
+            ),
+          )
           .run();
 
         if (nextUrl.length === 0) return;
@@ -191,7 +203,11 @@ export class AuthRepository extends BaseRepository {
 
   public static async deleteAccount() {
     const user = this.getSession();
-    const deleted = db.delete(users).where(eq(users.id, user.id)).returning().all();
+    const deleted = db
+      .delete(users)
+      .where(eq(users.id, user.id))
+      .returning()
+      .all();
     this.user = null;
     return deleted;
   }

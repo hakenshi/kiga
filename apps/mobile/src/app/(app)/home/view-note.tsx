@@ -36,30 +36,30 @@ import { Text } from "@/components/ui/text";
 import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 function formatDifference(start: Date, end: Date): string {
-  const days = differenceInDays(end, start)
+  const days = differenceInDays(end, start);
 
   if (days > 1) {
-    return `${days} dia${days === 1 ? "" : "s"} depois`
+    return `${days} dia${days === 1 ? "" : "s"} depois`;
   }
   const { hours = 0, minutes = 0 } = intervalToDuration({
-    start, end
-  })
+    start,
+    end,
+  });
 
   if (hours > 0 && minutes > 0) {
-    return `+${hours}h ${minutes}m depois`
+    return `+${hours}h ${minutes}m depois`;
   }
 
   if (hours > 0) {
-    return `+${hours}h depois`
+    return `+${hours}h depois`;
   }
 
-  return `+${minutes}m depois`
+  return `+${minutes}m depois`;
 }
 export default function ViewNotePage() {
-
-  const insets = useSafeAreaInsets()
-  const router = useRouter()
-  const colors = useThemeColors()
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const colors = useThemeColors();
 
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
   const { note } = useViewedNote(noteId);
@@ -69,7 +69,9 @@ export default function ViewNotePage() {
     return (
       <View className="flex-1 items-center justify-center bg-background">
         <Text>Nota não encontrada</Text>
-        <Pressable onPress={() => router.back()}><Text>Voltar</Text></Pressable>
+        <Pressable onPress={() => router.back()}>
+          <Text>Voltar</Text>
+        </Pressable>
       </View>
     );
   }
@@ -120,13 +122,15 @@ export default function ViewNotePage() {
                   <ReactionTags size="xs" />
                   <BehaviorTags size="xs" />
                 </NoteTagsShell>
-                {note.behaviorReport.length > 0 && <BehaviorReportBlock text={note.behaviorReport} />}
+                {note.behaviorReport.length > 0 && (
+                  <BehaviorReportBlock text={note.behaviorReport} />
+                )}
               </NoteBodyShell>
               <NoteFooterShell>
                 <HStack space="sm">
                   <ContinueButton
                     onPress={() => {
-                      router.push(`/home/reply-note/${note.id}`)
+                      router.push(`/home/reply-note/${note.id}`);
                     }}
                   />
                   <RepostDrawer />
@@ -137,56 +141,66 @@ export default function ViewNotePage() {
           </>
         }
         renderItem={({ item: { reply }, index }) => {
-
-          const differnce = formatDifference(note.date, reply.date)
-          const isLast = index === note.thread.length - 1
-
+          const differnce = formatDifference(note.date, reply.date);
+          const isLast = index === note.thread.length - 1;
 
           return (
             <>
               {/* <Pressable onLongPress={() => setOpen(true)}> */}
-                <HStack space="md" className={`px-3 ${index === 0 ? "pt-4" : ""}`}>
-                  <VStack className="items-center">
-                    <View className="bg-primary size-7 items-center justify-center rounded-full">
-                      <Text variant="primary" className="text-primary-foreground">
-                        {index + 1}
-                      </Text>
-                    </View>
-                    {!isLast && (
-                      <View className="w-0.5 flex-1 bg-border my-1.5" />
-                    )}
+              <HStack
+                space="md"
+                className={`px-3 ${index === 0 ? "pt-4" : ""}`}
+              >
+                <VStack className="items-center">
+                  <View className="bg-primary size-7 items-center justify-center rounded-full">
+                    <Text variant="primary" className="text-primary-foreground">
+                      {index + 1}
+                    </Text>
+                  </View>
+                  {!isLast && (
+                    <View className="w-0.5 flex-1 bg-border my-1.5" />
+                  )}
+                </VStack>
+                <NoteContextProvider note={reply}>
+                  <VStack
+                    className="flex-1 mb-4 border-border/85 bg-card border rounded-xl p-2 "
+                    space="md"
+                  >
+                    <NoteHeader>
+                      <VStack className="flex-1 justify-center">
+                        <HStack className="items-center gap-1.5 justify-between flex-wrap">
+                          <View className="flex-row gap-2">
+                            <Text variant="primary" className="capitalize">
+                              {format(reply.date, "E - HH:mm", {
+                                locale: ptBR,
+                              })}
+                            </Text>
+                            <Text variant="muted" size="sm" weight="semibold">
+                              {differnce}
+                            </Text>
+                          </View>
+                          <MoodTags />
+                        </HStack>
+                      </VStack>
+                    </NoteHeader>
+                    <NoteBodyShell>
+                      {reply.content.length > 0 && <Content />}
+                      {reply.noteImages.length > 0 && (
+                        <ImageCarousel images={reply.noteImages} />
+                      )}
+                      <NoteTagsShell>
+                        <ThoughtTags />
+                        <EmotionTags />
+                        <ReactionTags />
+                        <BehaviorTags />
+                      </NoteTagsShell>
+                      {reply.behaviorReport.length > 0 && (
+                        <BehaviorReportBlock text={reply.behaviorReport} />
+                      )}
+                    </NoteBodyShell>
                   </VStack>
-                  <NoteContextProvider note={reply}>
-                    <VStack className="flex-1 mb-4 border-border/85 bg-card border rounded-xl p-2 " space="md">
-                      <NoteHeader>
-                        <VStack className="flex-1 justify-center">
-                          <HStack className="items-center gap-1.5 justify-between flex-wrap">
-                            <View className="flex-row gap-2">
-                              <Text variant="primary" className="capitalize">
-                                {format(reply.date, "E - HH:mm", { locale: ptBR })}
-                              </Text>
-                              <Text variant="muted" size="sm" weight="semibold">
-                                {differnce}
-                              </Text>
-                            </View>
-                            <MoodTags />
-                          </HStack>
-                        </VStack>
-                      </NoteHeader>
-                      <NoteBodyShell>
-                        {reply.content.length > 0 && <Content />}
-                        {reply.noteImages.length > 0 && <ImageCarousel images={reply.noteImages} />}
-                        <NoteTagsShell>
-                          <ThoughtTags />
-                          <EmotionTags />
-                          <ReactionTags />
-                          <BehaviorTags />
-                        </NoteTagsShell>
-                        {reply.behaviorReport.length > 0 && <BehaviorReportBlock text={reply.behaviorReport} />}
-                      </NoteBodyShell>
-                    </VStack>
-                  </NoteContextProvider>
-                </HStack >
+                </NoteContextProvider>
+              </HStack>
               {/* </Pressable>
               <Drawer
                 isOpen={open}
@@ -221,24 +235,21 @@ export default function ViewNotePage() {
                 </DrawerContent>
               </Drawer> */}
             </>
-          )
+          );
         }}
       />
 
-      < View
+      <View
         style={{ paddingBottom: insets.bottom + 8 }}
         className="absolute bottom-0 left-0 right-0 bg-card border-t border-border/90 px-4 pt-2.5"
       >
         <Link href={`/home/reply-note/${note.id}`} push asChild>
           <Pressable className="bg-secondary rounded-full px-4 py-2.5 flex-row items-center justify-between active:opacity-75">
-            <Text variant="muted">
-              Continuar esta nota...
-            </Text>
+            <Text variant="muted">Continuar esta nota...</Text>
             <CornerDownRight size={15} color={colors.foreground} />
           </Pressable>
         </Link>
-      </View >
-
-    </VStack >
+      </View>
+    </VStack>
   );
 }

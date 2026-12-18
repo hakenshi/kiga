@@ -1,6 +1,9 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useResolvedThemeVariant, useThemeColors } from "@/components/theme-provider";
+import {
+  useResolvedThemeVariant,
+  useThemeColors,
+} from "@/components/theme-provider";
 import { resolveMoodConfig } from "@/lib/mood-utils";
 import { buildStatisticsViewModel } from "@/lib/statistics-utils";
 import { formatNoteDate } from "@/lib/utils";
@@ -33,7 +36,7 @@ export function useProfile({ enabled = true }: { enabled?: boolean } = {}) {
       columns[index % 2]!.push({ ...item, index });
       return item.url;
     });
-    return { columns, images, noteIds: data.media.map(item => item.noteId) };
+    return { columns, images, noteIds: data.media.map((item) => item.noteId) };
   }, [data.media]);
 
   return {
@@ -42,7 +45,8 @@ export function useProfile({ enabled = true }: { enabled?: boolean } = {}) {
     liked: data.liked,
     gallery,
     loadMore: () => {
-      if (enabled && profile.hasNextPage && !profile.isFetching) void profile.fetchNextPage();
+      if (enabled && profile.hasNextPage && !profile.isFetching)
+        void profile.fetchNextPage();
     },
   };
 }
@@ -53,7 +57,8 @@ export function useNotes({ enabled = true }: { enabled?: boolean } = {}) {
   return {
     notes: feed.data ?? emptyNotes,
     loadMore: () => {
-      if (enabled && feed.hasNextPage && !feed.isFetching) void feed.fetchNextPage();
+      if (enabled && feed.hasNextPage && !feed.isFetching)
+        void feed.fetchNextPage();
     },
   };
 }
@@ -92,7 +97,14 @@ export function useNoteStatistics() {
         emptyBorder: colors.border,
         mutedColor: colors.mutedForeground,
       }),
-    [colors.border, colors.mutedForeground, colors.secondary, data, fallback, variant],
+    [
+      colors.border,
+      colors.mutedForeground,
+      colors.secondary,
+      data,
+      fallback,
+      variant,
+    ],
   );
 
   return {
@@ -110,10 +122,13 @@ export function useNoteSearch(query: string, dateRange?: NoteDateRange) {
     notes: search.data ?? emptyNotes,
     isSearching: search.isEnabled,
     emptyHint: dateRange
-      ? query.trim() ? "Tente outro texto ou selecione outro período." : "Selecione outro período ou toque em Ver todos."
+      ? query.trim()
+        ? "Tente outro texto ou selecione outro período."
+        : "Selecione outro período ou toque em Ver todos."
       : "Tente buscar por outro texto.",
     loadMore: () => {
-      if (search.isEnabled && search.hasNextPage && !search.isFetching) void search.fetchNextPage();
+      if (search.isEnabled && search.hasNextPage && !search.isFetching)
+        void search.fetchNextPage();
     },
   };
 }

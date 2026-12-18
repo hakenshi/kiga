@@ -22,5 +22,11 @@ type IconProps = Omit<LucideProps, "size"> &
   VariantProps<typeof iconVariants> & { as: LucideIcon };
 
 export function Icon({ as: Component, size, className, ...props }: IconProps) {
-  return <Component aria-hidden="true" className={cn(iconVariants({ size }), className)} {...props} />;
+  return (
+    <Component
+      aria-hidden="true"
+      className={cn(iconVariants({ size }), className)}
+      {...props}
+    />
+  );
 }

@@ -9,10 +9,11 @@ export const behaviorMutations = {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
       mutationFn: async (ids: number[]) => BehaviorRepository.delete(ids),
-      onSuccess: (_deleted, _ids, _result, { client }) => Promise.all([
-        client.invalidateQueries({ queryKey: behaviorKeys.all(userId) }),
-        client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
-      ]),
+      onSuccess: (_deleted, _ids, _result, { client }) =>
+        Promise.all([
+          client.invalidateQueries({ queryKey: behaviorKeys.all(userId) }),
+          client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
+        ]),
     });
   },
 };

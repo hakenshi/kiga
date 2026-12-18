@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "cn";
 
 const badgeVariants = cva(
   "group/badge inline-flex h-fit w-fit items-center justify-center border font-sans font-medium focus-visible:ring-2 focus-visible:ring-ring [&>svg]:pointer-events-none [&>svg]:shrink-0",
@@ -12,7 +12,8 @@ const badgeVariants = cva(
       variant: {
         default: "border-primary bg-primary text-primary-foreground",
         secondary: "border-border bg-secondary text-secondary-foreground",
-        destructive: "border-destructive bg-destructive text-destructive-foreground",
+        destructive:
+          "border-destructive bg-destructive text-destructive-foreground",
         outline: "border-border bg-background text-foreground",
         muted: "border-transparent bg-muted text-muted-foreground",
         thought: "border-violet-200 bg-violet-100 text-violet-900",
@@ -44,8 +45,8 @@ const badgeVariants = cva(
       size: "sm",
       rounding: "default",
     },
-  }
-)
+  },
+);
 
 function Badge({
   className,
@@ -61,14 +62,14 @@ function Badge({
       {
         className: cn(badgeVariants({ variant, size, rounding }), className),
       },
-      props
+      props,
     ),
     render,
     state: {
       slot: "badge",
       variant,
     },
-  })
+  });
 }
 
-export { Badge, badgeVariants }
+export { Badge, badgeVariants };

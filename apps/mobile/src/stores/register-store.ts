@@ -11,16 +11,19 @@ type RegisterActions = {
   reset: () => void;
 };
 
-export const useRegisterStore = create<RegisterActions & RegisterState>((set, get) => ({
-  register: {},
-  getFormValues: () => {
-    const { birthDate, ...register } = get().register;
+export const useRegisterStore = create<RegisterActions & RegisterState>(
+  (set, get) => ({
+    register: {},
+    getFormValues: () => {
+      const { birthDate, ...register } = get().register;
 
-    return {
-      ...register,
-      birthDate: birthDate ? format(birthDate, "dd/MM/yyyy") : "",
-    };
-  },
-  updateRegister: (user) => set(({ register }) => ({ register: { ...register, ...user } })),
-  reset: () => set({ register: {} }),
-}));
+      return {
+        ...register,
+        birthDate: birthDate ? format(birthDate, "dd/MM/yyyy") : "",
+      };
+    },
+    updateRegister: (user) =>
+      set(({ register }) => ({ register: { ...register, ...user } })),
+    reset: () => set({ register: {} }),
+  }),
+);

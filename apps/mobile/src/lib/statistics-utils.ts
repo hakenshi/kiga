@@ -15,19 +15,62 @@ const WEEKDAY_LABELS = ["Seg", "", "Qua", "", "Sex", "", "Dom"] as const;
 
 const PATTERN_STYLES: Record<
   ThemeVariant,
-  Record<CognitivePatternKind, { bg: string; border: string; text: string; bar: string }>
+  Record<
+    CognitivePatternKind,
+    { bg: string; border: string; text: string; bar: string }
+  >
 > = {
   light: {
-    thought: { bg: "#EDE9FE", border: "#DDD6FE", text: "#4C1D95", bar: "#6D28D9" },
-    emotion: { bg: "#EFF6FF", border: "#DBEAFE", text: "#1E3A8A", bar: "#2563EB" },
-    behavior: { bg: "#F0FDF4", border: "#BBF7D0", text: "#166534", bar: "#15803D" },
-    reaction: { bg: "#FFFBEB", border: "#FEF3C7", text: "#92400E", bar: "#B45309" },
+    thought: {
+      bg: "#EDE9FE",
+      border: "#DDD6FE",
+      text: "#4C1D95",
+      bar: "#6D28D9",
+    },
+    emotion: {
+      bg: "#EFF6FF",
+      border: "#DBEAFE",
+      text: "#1E3A8A",
+      bar: "#2563EB",
+    },
+    behavior: {
+      bg: "#F0FDF4",
+      border: "#BBF7D0",
+      text: "#166534",
+      bar: "#15803D",
+    },
+    reaction: {
+      bg: "#FFFBEB",
+      border: "#FEF3C7",
+      text: "#92400E",
+      bar: "#B45309",
+    },
   },
   dark: {
-    thought: { bg: "#2E1065", border: "#4C1D95", text: "#DDD6FE", bar: "#8B5CF6" },
-    emotion: { bg: "#172554", border: "#1E40AF", text: "#BFDBFE", bar: "#3B82F6" },
-    behavior: { bg: "#052E16", border: "#166534", text: "#BBF7D0", bar: "#22C55E" },
-    reaction: { bg: "#451A03", border: "#92400E", text: "#FDE68A", bar: "#F59E0B" },
+    thought: {
+      bg: "#2E1065",
+      border: "#4C1D95",
+      text: "#DDD6FE",
+      bar: "#8B5CF6",
+    },
+    emotion: {
+      bg: "#172554",
+      border: "#1E40AF",
+      text: "#BFDBFE",
+      bar: "#3B82F6",
+    },
+    behavior: {
+      bg: "#052E16",
+      border: "#166534",
+      text: "#BBF7D0",
+      bar: "#22C55E",
+    },
+    reaction: {
+      bg: "#451A03",
+      border: "#92400E",
+      text: "#FDE68A",
+      bar: "#F59E0B",
+    },
   },
 };
 
@@ -100,7 +143,10 @@ function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-function buildMonthLabels(days: NoteStatistics["heatmap"]["days"], weeksCount: number) {
+function buildMonthLabels(
+  days: NoteStatistics["heatmap"]["days"],
+  weeksCount: number,
+) {
   const labels: { key: string; label: string }[] = [];
   let lastMonth = "";
 
@@ -130,7 +176,10 @@ export function buildStatisticsViewModel(
   if (data.predominantMood) {
     const config = resolveMoodConfig({
       moodId: data.predominantMood.moodId,
-      mood: { id: data.predominantMood.moodId, name: data.predominantMood.name },
+      mood: {
+        id: data.predominantMood.moodId,
+        name: data.predominantMood.name,
+      },
     });
     const level = resolveMoodLevel({
       moodId: data.predominantMood.moodId,
@@ -138,7 +187,8 @@ export function buildStatisticsViewModel(
     });
     const darkBadge = level !== 0 ? MOOD_DARK_BADGE_STYLES[level] : null;
     const isDark = variant === "dark" && darkBadge !== null;
-    const registroWord = data.predominantMood.totalNotes === 1 ? "registro" : "registros";
+    const registroWord =
+      data.predominantMood.totalNotes === 1 ? "registro" : "registros";
 
     predominantMood = {
       hasData: true,
@@ -147,15 +197,22 @@ export function buildStatisticsViewModel(
       subtitle: `${data.predominantMood.count} de ${data.predominantMood.totalNotes} ${registroWord}`,
       Icon: config?.Icon ?? Meh,
       badgeBg: isDark ? darkBadge.bg : (config?.bg ?? surface.emptyFill),
-      badgeBorder: isDark ? darkBadge.border : (config?.border ?? surface.emptyBorder),
-      badgeColor: isDark ? darkBadge.color : (config?.color ?? surface.mutedColor),
+      badgeBorder: isDark
+        ? darkBadge.border
+        : (config?.border ?? surface.emptyBorder),
+      badgeColor: isDark
+        ? darkBadge.color
+        : (config?.color ?? surface.mutedColor),
     };
   } else {
     predominantMood = {
       hasData: false,
       label: "Sem humor",
       percentageLabel: "",
-      subtitle: data.totalNotes === 0 ? "Sem registros no período" : "Nenhum humor marcado",
+      subtitle:
+        data.totalNotes === 0
+          ? "Sem registros no período"
+          : "Nenhum humor marcado",
       Icon: Meh,
       badgeBg: surface.emptyFill,
       badgeBorder: surface.emptyBorder,
@@ -175,20 +232,22 @@ export function buildStatisticsViewModel(
   };
 
   const weeksCount = data.heatmap.weeksCount;
-  const rows: HeatmapCellViewModel[][] = Array.from({ length: 7 }, (_, dayOfWeek) =>
-    Array.from({ length: weeksCount }, (_, week) => {
-      const item = data.heatmap.days[week * 7 + dayOfWeek];
-      const level = item
-        ? resolveMoodLevel({ moodId: item.moodId, name: item.moodName })
-        : 0;
+  const rows: HeatmapCellViewModel[][] = Array.from(
+    { length: 7 },
+    (_, dayOfWeek) =>
+      Array.from({ length: weeksCount }, (_, week) => {
+        const item = data.heatmap.days[week * 7 + dayOfWeek];
+        const level = item
+          ? resolveMoodLevel({ moodId: item.moodId, name: item.moodName })
+          : 0;
 
-      return {
-        key: item ? item.date.toISOString() : `${week}-${dayOfWeek}`,
-        level,
-        fill: level === 0 ? surface.emptyFill : moodColors[level],
-        borderColor: level === 0 ? surface.emptyBorder : undefined,
-      };
-    }),
+        return {
+          key: item ? item.date.toISOString() : `${week}-${dayOfWeek}`,
+          level,
+          fill: level === 0 ? surface.emptyFill : moodColors[level],
+          borderColor: level === 0 ? surface.emptyBorder : undefined,
+        };
+      }),
   );
 
   const activeDayWord = data.heatmap.activeDays === 1 ? "dia" : "dias";
@@ -205,27 +264,34 @@ export function buildStatisticsViewModel(
     })),
   };
 
-  const patternItems: RecurringPatternViewModel[] = data.patterns.map((pattern) => {
-    const colors = patternPalette[pattern.kind];
-    return {
-      key: pattern.key,
-      kind: pattern.kind,
-      badgeText: pattern.kind === "thought" ? `“${pattern.label}”` : pattern.label,
-      icon: pattern.icon,
-      countLabel: `${pattern.count}×`,
-      percentageLabel: `(${pattern.percentage}%)`,
-      progress: pattern.percentage,
-      badgeBg: colors.bg,
-      badgeBorder: colors.border,
-      badgeTextColor: colors.text,
-      barColor: colors.bar,
-    };
-  });
+  const patternItems: RecurringPatternViewModel[] = data.patterns.map(
+    (pattern) => {
+      const colors = patternPalette[pattern.kind];
+      return {
+        key: pattern.key,
+        kind: pattern.kind,
+        badgeText:
+          pattern.kind === "thought" ? `“${pattern.label}”` : pattern.label,
+        icon: pattern.icon,
+        countLabel: `${pattern.count}×`,
+        percentageLabel: `(${pattern.percentage}%)`,
+        progress: pattern.percentage,
+        badgeBg: colors.bg,
+        badgeBorder: colors.border,
+        badgeTextColor: colors.text,
+        barColor: colors.bar,
+      };
+    },
+  );
 
   const patterns: PatternsViewModel = {
-    periodLabel: patternItems.length > 0 ? `Top ${patternItems.length} · ${data.period}` : data.period,
+    periodLabel:
+      patternItems.length > 0
+        ? `Top ${patternItems.length} · ${data.period}`
+        : data.period,
     items: patternItems,
-    emptyMessage: "Marque pensamentos, emoções, reações ou ações nas suas notas para acompanhar seus padrões.",
+    emptyMessage:
+      "Marque pensamentos, emoções, reações ou ações nas suas notas para acompanhar seus padrões.",
   };
 
   return {

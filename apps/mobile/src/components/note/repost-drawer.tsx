@@ -19,7 +19,15 @@ import { noteMutations } from "@/queries/notes/mutations";
 import { useThemeColors } from "@/components/theme-provider";
 import { useNote } from "./note-context";
 
-function RevisitAction({ note, preview, onClose }: { note: NoteReply; preview: boolean; onClose: () => void }) {
+function RevisitAction({
+  note,
+  preview,
+  onClose,
+}: {
+  note: NoteReply;
+  preview: boolean;
+  onClose: () => void;
+}) {
   const revisit = useMutation(noteMutations.revisit());
   const colors = useThemeColors();
 
@@ -38,18 +46,22 @@ function RevisitAction({ note, preview, onClose }: { note: NoteReply; preview: b
         <RefreshCcw size={18} color={colors.secondaryForeground} />
       </View>
       <VStack className="flex-1">
-        <Text variant="primary">
-          Revisitar
-        </Text>
-        <Text variant="muted">
-          Republica esta nota diretamente no feed
-        </Text>
+        <Text variant="primary">Revisitar</Text>
+        <Text variant="muted">Republica esta nota diretamente no feed</Text>
       </VStack>
     </Pressable>
   );
 }
 
-function QuoteAction({ noteId, preview, onClose }: { noteId: number; preview: boolean; onClose: () => void }) {
+function QuoteAction({
+  noteId,
+  preview,
+  onClose,
+}: {
+  noteId: number;
+  preview: boolean;
+  onClose: () => void;
+}) {
   const router = useRouter();
   const colors = useThemeColors();
 
@@ -68,12 +80,8 @@ function QuoteAction({ noteId, preview, onClose }: { noteId: number; preview: bo
         <Pencil size={18} color={colors.secondaryForeground} />
       </View>
       <VStack className="flex-1">
-        <Text variant="primary">
-          Citar nota
-        </Text>
-        <Text variant="muted">
-          Adicione uma reflexão sobre esta nota
-        </Text>
+        <Text variant="primary">Citar nota</Text>
+        <Text variant="muted">Adicione uma reflexão sobre esta nota</Text>
       </VStack>
     </Pressable>
   );
@@ -82,7 +90,7 @@ function QuoteAction({ noteId, preview, onClose }: { noteId: number; preview: bo
 export function RepostDrawer() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const { note, preview } = useNote()
+  const { note, preview } = useNote();
 
   return (
     <>

@@ -1,13 +1,28 @@
-import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  PropsWithChildren,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Appearance, AppState } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { VariableContextProvider } from "nativewind";
 import { resolveBannerGradient } from "@/lib/data/colors";
-import { monochromeDark, monochromeLight, type ThemeColors } from "@/lib/data/themes";
+import {
+  monochromeDark,
+  monochromeLight,
+  type ThemeColors,
+} from "@/lib/data/themes";
 import type { ThemeVariant } from "@/lib/db/schema";
 import { useThemes } from "@/queries/themes/hooks";
-import { useThemeSwitcher, type ThemeMode } from "@/stores/theme-switcher-store";
+import {
+  useThemeSwitcher,
+  type ThemeMode,
+} from "@/stores/theme-switcher-store";
 
 const ThemeColorsContext = createContext<ThemeColors>(monochromeLight);
 const ThemeVariantContext = createContext<ThemeVariant>("light");
@@ -16,8 +31,12 @@ function readSystemVariant(): ThemeVariant {
   return Appearance.getColorScheme() === "dark" ? "dark" : "light";
 }
 
-export function themeToCssVars(colors: ThemeColors): Record<`--${string}`, string> {
-  const [bannerFrom, bannerVia, bannerTo] = resolveBannerGradient(colors.primary);
+export function themeToCssVars(
+  colors: ThemeColors,
+): Record<`--${string}`, string> {
+  const [bannerFrom, bannerVia, bannerTo] = resolveBannerGradient(
+    colors.primary,
+  );
 
   return {
     "--background": colors.background,
@@ -72,7 +91,8 @@ export function useResolvedThemeVariant(): ThemeVariant {
 
 export function ThemeProvider({ children }: PropsWithChildren) {
   const mode = useThemeSwitcher((s) => s.mode);
-  const [systemVariant, setSystemVariant] = useState<ThemeVariant>(readSystemVariant);
+  const [systemVariant, setSystemVariant] =
+    useState<ThemeVariant>(readSystemVariant);
   const previousModeRef = useRef<ThemeMode>("system");
 
   useEffect(() => {
@@ -118,7 +138,8 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 
   const variant: ThemeVariant = mode === "system" ? systemVariant : mode;
   const [activeTheme] = useThemes(variant);
-  const colors: ThemeColors = activeTheme ?? (variant === "dark" ? monochromeDark : monochromeLight);
+  const colors: ThemeColors =
+    activeTheme ?? (variant === "dark" ? monochromeDark : monochromeLight);
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.background).catch(() => {});

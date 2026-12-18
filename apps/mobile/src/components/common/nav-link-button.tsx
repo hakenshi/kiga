@@ -12,7 +12,13 @@ interface Props extends PropsWithChildren {
   onPress?: VoidFunction;
 }
 
-export default function NavLinkButton({ Icon, onPress, path, className, children }: Props) {
+export default function NavLinkButton({
+  Icon,
+  onPress,
+  path,
+  className,
+  children,
+}: Props) {
   const currentPath = usePathname();
   const colors = useThemeColors();
   const isActive = currentPath.includes(path);
@@ -21,11 +27,15 @@ export default function NavLinkButton({ Icon, onPress, path, className, children
     <Link href={path as Href} replace={false} push={false} asChild>
       <Pressable
         onPress={onPress}
-        className={`flex-1 items-center justify-center py-2 px-2 rounded-2xl active:opacity-70 ${isActive ? "bg-secondary" : ""
-          } ${className ?? ""}`}
+        className={`flex-1 items-center justify-center py-2 px-2 rounded-2xl active:opacity-70 ${
+          isActive ? "bg-secondary" : ""
+        } ${className ?? ""}`}
       >
         <View className="w-6 h-6 items-center justify-center">
-          <Icon size={20} color={isActive ? colors.foreground : colors.mutedForeground} />
+          <Icon
+            size={20}
+            color={isActive ? colors.foreground : colors.mutedForeground}
+          />
         </View>
         <Text
           variant={isActive ? "primary" : "muted"}

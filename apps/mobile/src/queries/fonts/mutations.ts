@@ -24,9 +24,15 @@ export const fontMutations = {
   update: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
-      mutationFn: async ({ fontId, data }: { fontId: number; data: FontUpdate }) =>
-        FontRepository.update(data, fontId),
-      onSuccess: (_font, _variables, _result, { client }) => invalidateFonts(client, userId),
+      mutationFn: async ({
+        fontId,
+        data,
+      }: {
+        fontId: number;
+        data: FontUpdate;
+      }) => FontRepository.update(data, fontId),
+      onSuccess: (_font, _variables, _result, { client }) =>
+        invalidateFonts(client, userId),
     });
   },
   remove: () => {
@@ -34,10 +40,12 @@ export const fontMutations = {
     return mutationOptions({
       mutationFn: async (fontId: number) => {
         const [font] = FontRepository.delete(fontId);
-        if (!font) throw new NotFoundException("Não foi possível excluir a fonte.");
+        if (!font)
+          throw new NotFoundException("Não foi possível excluir a fonte.");
         return font;
       },
-      onSuccess: (_font, _id, _result, { client }) => invalidateFonts(client, userId),
+      onSuccess: (_font, _id, _result, { client }) =>
+        invalidateFonts(client, userId),
     });
   },
 };

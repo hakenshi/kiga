@@ -1,7 +1,10 @@
 import { emotions } from "@/lib/db/schema";
 import { createInsertSchema } from "drizzle-zod";
 import {
-  categoryRowSelectSchema, emotionRowSelectSchema, noteEmotionRowSelectSchema, userSelectBaseSchema,
+  categoryRowSelectSchema,
+  emotionRowSelectSchema,
+  noteEmotionRowSelectSchema,
+  userSelectBaseSchema,
 } from "../rows.schema";
 
 export const emotionSelectSchema = emotionRowSelectSchema.extend({

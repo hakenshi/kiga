@@ -1,40 +1,37 @@
-'use client';
+"use client";
 import {
   createAlertDialog,
   AlertDialogContext,
-} from '@gluestack-ui/core/alert-dialog/creator';
-import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+} from "@gluestack-ui/core/alert-dialog/creator";
+import React from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
-import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
+import type { VariantProps } from "@gluestack-ui/utils/nativewind-utils";
 import {
   tva,
   useStyleContext,
   withStyleContext,
-} from '@gluestack-ui/utils/nativewind-utils';
-import { styled } from 'nativewind';
+} from "@gluestack-ui/utils/nativewind-utils";
+import { styled } from "nativewind";
 import Animated, {
   FadeIn,
   FadeOut,
   ZoomIn,
   ZoomOut,
   Easing,
-} from 'react-native-reanimated';
+} from "react-native-reanimated";
 
-const SCOPE = 'ALERT_DIALOG';
+const SCOPE = "ALERT_DIALOG";
 
 const AnimatedPressable = styled(
   Animated.createAnimatedComponent(Pressable) as any,
   {
-    className: 'style',
-  }
+    className: "style",
+  },
 ) as any;
-const AnimatedView = styled(
-  Animated.createAnimatedComponent(View) as any,
-  {
-    className: 'style',
-  }
-) as any;
+const AnimatedView = styled(Animated.createAnimatedComponent(View) as any, {
+  className: "style",
+}) as any;
 
 const UIAlertDialog: any = createAlertDialog({
   Root: withStyleContext(View as any, SCOPE),
@@ -54,49 +51,49 @@ const UIAlertDialogFooter = UIAlertDialog.Footer as any;
 const UIAlertDialogCloseButton = UIAlertDialog.CloseButton as any;
 
 const alertDialogStyle = tva({
-  base: 'w-full h-full justify-center items-center p-4',
+  base: "w-full h-full justify-center items-center p-4",
   variants: {
     size: {
-      xs: '',
-      sm: '',
-      md: '',
-      lg: '',
-      full: '',
+      xs: "",
+      sm: "",
+      md: "",
+      lg: "",
+      full: "",
     },
   },
 });
 
 const alertDialogBackdropStyle = tva({
-  base: 'absolute left-0 top-0 right-0 bottom-0 bg-black/50',
+  base: "absolute left-0 top-0 right-0 bottom-0 bg-black/50",
 });
 
 const alertDialogContentStyle = tva({
-  base: 'bg-card rounded-2xl p-6 overflow-hidden border border-border/85',
+  base: "bg-card rounded-2xl p-6 overflow-hidden border border-border/85",
   parentVariants: {
     size: {
-      xs: 'w-3/5 max-w-90',
-      sm: 'w-7/10 max-w-105',
-      md: 'w-17/20 max-w-120',
-      lg: 'w-9/10 max-w-135',
-      full: 'w-full',
+      xs: "w-3/5 max-w-90",
+      sm: "w-7/10 max-w-105",
+      md: "w-17/20 max-w-120",
+      lg: "w-9/10 max-w-135",
+      full: "w-full",
     },
   },
 });
 
 const alertDialogCloseButtonStyle = tva({
-  base: 'group/alert-dialog-close-button z-10 rounded p-1',
+  base: "group/alert-dialog-close-button z-10 rounded p-1",
 });
 
 const alertDialogHeaderStyle = tva({
-  base: 'justify-between items-center flex-row pb-2',
+  base: "justify-between items-center flex-row pb-2",
 });
 
 const alertDialogFooterStyle = tva({
-  base: 'flex-row justify-end items-center gap-3 pt-4',
+  base: "flex-row justify-end items-center gap-3 pt-4",
 });
 
 const alertDialogBodyStyle = tva({
-  base: 'py-2',
+  base: "py-2",
 });
 
 type IAlertDialogProps = React.ComponentProps<typeof UIAlertDialogRoot> &
@@ -128,7 +125,7 @@ type IAlertDialogBodyProps = React.ComponentProps<typeof UIAlertDialogBody> &
 const AlertDialog = React.forwardRef<
   React.ComponentRef<typeof UIAlertDialogRoot>,
   IAlertDialogProps
->(({ className, size = 'md', ...props }, ref) => {
+>(({ className, size = "md", ...props }, ref) => {
   return (
     <UIAlertDialogRoot
       ref={ref}
@@ -235,10 +232,7 @@ const AlertDialogBackdrop = React.forwardRef<
       entering={FadeIn.duration(150)}
       exiting={FadeOut.duration(100)}
       className={alertDialogBackdropStyle({ class: className })}
-      style={[
-        StyleSheet.absoluteFill,
-        style as any,
-      ]}
+      style={[StyleSheet.absoluteFill, style as any]}
     >
       <Pressable
         ref={ref}
@@ -254,13 +248,13 @@ const AlertDialogBackdrop = React.forwardRef<
   );
 });
 
-AlertDialog.displayName = 'AlertDialog';
-AlertDialogContent.displayName = 'AlertDialogContent';
-AlertDialogCloseButton.displayName = 'AlertDialogCloseButton';
-AlertDialogHeader.displayName = 'AlertDialogHeader';
-AlertDialogFooter.displayName = 'AlertDialogFooter';
-AlertDialogBody.displayName = 'AlertDialogBody';
-AlertDialogBackdrop.displayName = 'AlertDialogBackdrop';
+AlertDialog.displayName = "AlertDialog";
+AlertDialogContent.displayName = "AlertDialogContent";
+AlertDialogCloseButton.displayName = "AlertDialogCloseButton";
+AlertDialogHeader.displayName = "AlertDialogHeader";
+AlertDialogFooter.displayName = "AlertDialogFooter";
+AlertDialogBody.displayName = "AlertDialogBody";
+AlertDialogBackdrop.displayName = "AlertDialogBackdrop";
 
 export {
   AlertDialog,

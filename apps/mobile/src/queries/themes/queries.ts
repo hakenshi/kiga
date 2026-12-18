@@ -18,7 +18,7 @@ export const themeQueries = {
     const { id: userId } = AuthRepository.getSession();
     const id = Number(themeId);
     const valid = Number.isInteger(id) && id > 0;
-    const read = () => (valid ? ThemeRepository.findOne(id) ?? null : null);
+    const read = () => (valid ? (ThemeRepository.findOne(id) ?? null) : null);
     return queryOptions({
       queryKey: themeKeys.findOne(userId, id),
       enabled: valid,

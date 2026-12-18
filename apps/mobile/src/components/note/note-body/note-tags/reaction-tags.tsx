@@ -46,11 +46,25 @@ function Expanded({ size, reactions, onCollapse }: ExpandedProps) {
 export default function ReactionTags({ size = "sm" }: Props) {
   const [expandedTags, setExpandedTags] = useState(false);
 
-  const { note: { noteReactions: reactions } } = useNote()
+  const {
+    note: { noteReactions: reactions },
+  } = useNote();
 
   if (reactions.length === 0) return null;
   if (!expandedTags) {
-    return <Summary size={size} count={reactions.length} onExpand={() => setExpandedTags(true)} />;
+    return (
+      <Summary
+        size={size}
+        count={reactions.length}
+        onExpand={() => setExpandedTags(true)}
+      />
+    );
   }
-  return <Expanded size={size} reactions={reactions} onCollapse={() => setExpandedTags(false)} />;
+  return (
+    <Expanded
+      size={size}
+      reactions={reactions}
+      onCollapse={() => setExpandedTags(false)}
+    />
+  );
 }

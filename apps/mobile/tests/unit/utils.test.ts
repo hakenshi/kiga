@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { countWords, formatDateMask, formatNoteDate, toggleSelectedId, toMaskedDate } from "../../src/lib/utils";
+import {
+  countWords,
+  formatDateMask,
+  formatNoteDate,
+  toggleSelectedId,
+  toMaskedDate,
+} from "../../src/lib/utils";
 import { MOOD_BY_ID, resolveMoodConfig } from "../../src/lib/mood-utils";
 
 afterEach(() => setSystemTime());
@@ -48,8 +54,12 @@ describe("conteúdo do diário", () => {
   test("formata notas de hoje e de outros dias em português", () => {
     setSystemTime(new Date(2026, 10, 19, 18));
     expect(formatNoteDate(new Date(2026, 10, 19, 9, 5))).toBe("Hoje · 09:05");
-    expect(formatNoteDate(new Date(2026, 0, 10, 12, 30))).toBe("10 de jan · 12:30");
-    expect(formatNoteDate(new Date(2025, 0, 10, 12, 30))).toBe("10 de jan 2025 · 12:30");
+    expect(formatNoteDate(new Date(2026, 0, 10, 12, 30))).toBe(
+      "10 de jan · 12:30",
+    );
+    expect(formatNoteDate(new Date(2025, 0, 10, 12, 30))).toBe(
+      "10 de jan 2025 · 12:30",
+    );
   });
 
   test("datas ausentes ou inválidas não aparecem como Invalid Date", () => {
@@ -65,8 +75,9 @@ describe("apresentação do humor", () => {
   });
 
   test("usa o ID da relação quando não há moodId e preserva o nome personalizado", () => {
-    expect(resolveMoodConfig({ mood: { id: 4, name: "  Tranquilo  " } }))
-      .toEqual({ ...MOOD_BY_ID[4], label: "Tranquilo" });
+    expect(
+      resolveMoodConfig({ mood: { id: 4, name: "  Tranquilo  " } }),
+    ).toEqual({ ...MOOD_BY_ID[4], label: "Tranquilo" });
     expect(MOOD_BY_ID[4].label).toBe("Bem");
   });
 
@@ -77,7 +88,10 @@ describe("apresentação do humor", () => {
     ["Bem", 4],
     ["Sereno", 3],
   ])("resolve o humor personalizado %s", (name, id) => {
-    expect(resolveMoodConfig({ moodId: 100, mood: { name } })).toEqual({ ...MOOD_BY_ID[id], label: name });
+    expect(resolveMoodConfig({ moodId: 100, mood: { name } })).toEqual({
+      ...MOOD_BY_ID[id],
+      label: name,
+    });
   });
 
   test("não inventa humor para uma nota sem seleção", () => {

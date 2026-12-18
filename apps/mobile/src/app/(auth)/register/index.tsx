@@ -1,5 +1,13 @@
-import { AuthButtonBack, AuthButtonNext, AuthButtonsContainer } from "@/components/auth/auth-pages-buttons";
-import { AuthHeader, AuthSubtitle, AuthTitle } from "@/components/auth/auth-pages-header";
+import {
+  AuthButtonBack,
+  AuthButtonNext,
+  AuthButtonsContainer,
+} from "@/components/auth/auth-pages-buttons";
+import {
+  AuthHeader,
+  AuthSubtitle,
+  AuthTitle,
+} from "@/components/auth/auth-pages-header";
 import AuthPagesShell from "@/components/auth/auth-pages-shell";
 import {
   FormControl,
@@ -21,14 +29,20 @@ import { registerProfileStepSchema } from "@/lib/db/zod/schemas/auth.schema";
 
 export default function NamePage() {
   const router = useRouter();
-  const { firstName, secondName, username, birthDate } = useRegisterStore.getState().getFormValues();
+  const { firstName, secondName, username, birthDate } = useRegisterStore
+    .getState()
+    .getFormValues();
   const reset = useRegisterStore((s) => s.reset);
 
   const {
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterProfileStepSchema["input"], unknown, RegisterProfileStepSchema["output"]>({
+  } = useForm<
+    RegisterProfileStepSchema["input"],
+    unknown,
+    RegisterProfileStepSchema["output"]
+  >({
     resolver: firstErrorResolver(registerProfileStepSchema),
     defaultValues: {
       firstName: firstName ?? "",
@@ -184,7 +198,6 @@ export default function NamePage() {
             </FormControl>
           )}
         />
-
       </VStack>
 
       <AuthButtonsContainer>

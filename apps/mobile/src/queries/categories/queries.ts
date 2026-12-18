@@ -11,7 +11,8 @@ export const categoryQueries = {
     return queryOptions({
       queryKey: categoryKeys.list(userId, query, type),
       queryFn: () => CategoryRepository.search(query, type),
-      initialData: () => readInitialData(() => CategoryRepository.search(query, type)),
+      initialData: () =>
+        readInitialData(() => CategoryRepository.search(query, type)),
     });
   },
 };

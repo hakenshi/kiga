@@ -3,9 +3,7 @@ import NoteList from "@/components/note/note-list";
 import FloatingActionButton from "@/components/common/floating-action-button";
 import { View } from "react-native";
 
-
 export default function HomePage() {
-
   return (
     <View className="flex-1 bg-background">
       <NoteList />

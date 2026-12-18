@@ -31,17 +31,24 @@ export const authMutations = {
       },
       onSuccess: (createdUser) => {
         useRegisterStore.getState().reset();
-        useAuthStore.getState().setUser({ user: createdUser, isAuthenticated: true });
+        useAuthStore
+          .getState()
+          .setUser({ user: createdUser, isAuthenticated: true });
       },
     }),
   updateProfile: () =>
     mutationOptions({
-      mutationFn: async (data: UserUpdateInput) => AuthRepository.updateProfile(data),
+      mutationFn: async (data: UserUpdateInput) =>
+        AuthRepository.updateProfile(data),
       onSuccess: (updatedUser, _data, _result, { client }) => {
         useAuthStore.getState().updateUser(updatedUser);
         return Promise.all([
-          client.invalidateQueries({ queryKey: noteKeys.stats(updatedUser.id) }),
-          client.invalidateQueries({ queryKey: noteKeys.profileData(updatedUser.id) }),
+          client.invalidateQueries({
+            queryKey: noteKeys.stats(updatedUser.id),
+          }),
+          client.invalidateQueries({
+            queryKey: noteKeys.profileData(updatedUser.id),
+          }),
         ]);
       },
     }),

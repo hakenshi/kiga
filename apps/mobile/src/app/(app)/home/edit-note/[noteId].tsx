@@ -1,5 +1,8 @@
 import ComposerTextArea from "@/components/composer/author-row";
-import { useEditNoteCacheStore, useEditNoteDraft } from "@/stores/edit-note-cache-store";
+import {
+  useEditNoteCacheStore,
+  useEditNoteDraft,
+} from "@/stores/edit-note-cache-store";
 import ComposerShell from "@/components/composer/composer-shell";
 import EditNoteHeader from "@/components/composer/edit-note-header";
 import { noteQueries } from "@/queries/notes/queries";
@@ -19,9 +22,15 @@ export default function EditNotePage() {
     return (
       <View className="flex-1 bg-background gap-4 items-center justify-center">
         <Text variant="muted" size="sm">
-          {note === null ? "Nota não encontrada." : "Não foi possível carregar a nota."}
+          {note === null
+            ? "Nota não encontrada."
+            : "Não foi possível carregar a nota."}
         </Text>
-        <Button onPress={() => router.canGoBack() ? router.back() : router.replace("/home")}>
+        <Button
+          onPress={() =>
+            router.canGoBack() ? router.back() : router.replace("/home")
+          }
+        >
           <ButtonText>Voltar</ButtonText>
         </Button>
       </View>
@@ -38,7 +47,13 @@ function EditNoteForm({ source }: { source: Note }) {
     <ComposerShell
       draftStore={useEditNoteCacheStore}
       draft={draft}
-      header={<EditNoteHeader moodId={draft.note.moodId} toggleMood={draft.toggleMood} prepare={draft.prepare} />}
+      header={
+        <EditNoteHeader
+          moodId={draft.note.moodId}
+          toggleMood={draft.toggleMood}
+          prepare={draft.prepare}
+        />
+      }
     >
       <ComposerTextArea
         content={draft.note.content ?? ""}

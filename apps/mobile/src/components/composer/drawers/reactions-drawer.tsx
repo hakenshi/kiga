@@ -1,9 +1,28 @@
-import { Activity, Check, FolderPlus, Search, Trash2, X } from "lucide-react-native";
+import {
+  Activity,
+  Check,
+  FolderPlus,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react-native";
 import NavButton from "@/components/common/nav-button";
 import { useThemeColors } from "@/components/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
-import { Drawer, DrawerBackdrop, DrawerBody, DrawerCloseButton, DrawerContent, DrawerFooter, DrawerHeader } from "@/components/ui/drawer";
-import { FormControl, FormControlError, FormControlErrorText } from "@/components/ui/form-control";
+import {
+  Drawer,
+  DrawerBackdrop,
+  DrawerBody,
+  DrawerCloseButton,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+} from "@/components/ui/drawer";
+import {
+  FormControl,
+  FormControlError,
+  FormControlErrorText,
+} from "@/components/ui/form-control";
 import { HStack } from "@/components/ui/hstack";
 import { Input, InputField } from "@/components/ui/input";
 import { Text, type ITextProps } from "@/components/ui/text";
@@ -20,7 +39,10 @@ import { Controller, useForm } from "react-hook-form";
 import { Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-function getReactionItemClasses(isSelected: boolean, isMarkedForDelete: boolean): {
+function getReactionItemClasses(
+  isSelected: boolean,
+  isMarkedForDelete: boolean,
+): {
   button: string;
   text: ITextProps;
 } {
@@ -48,14 +70,21 @@ interface Props {
   onRemove: (ids: number[]) => void;
 }
 
-export default function ReactionsDrawer({ selectedIds: selectedReactions, onToggle: toggleReaction, onRemove }: Props) {
+export default function ReactionsDrawer({
+  selectedIds: selectedReactions,
+  onToggle: toggleReaction,
+  onRemove,
+}: Props) {
   const { top, bottom } = useSafeAreaInsets();
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
-  const { data: reactions = [] } = useQuery({ ...reactionQueries.list(searchQuery), enabled: open });
+  const { data: reactions = [] } = useQuery({
+    ...reactionQueries.list(searchQuery),
+    enabled: open,
+  });
   const createCategory = useMutation(categoryMutations.create());
   const deleteCategory = useMutation(categoryMutations.remove());
   const deleteReactions = useMutation(reactionMutations.remove());
@@ -66,12 +95,15 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
   });
 
   const onSubmitCategory = (data: { name: string }) => {
-    createCategory.mutate({ ...data, type: "reaction" }, {
-      onSuccess: () => {
-        categoryForm.reset({ name: "" });
-        setShowCategoryForm(false);
+    createCategory.mutate(
+      { ...data, type: "reaction" },
+      {
+        onSuccess: () => {
+          categoryForm.reset({ name: "" });
+          setShowCategoryForm(false);
+        },
       },
-    });
+    );
   };
 
   const handleDeleteCategory = (categoryId: number, reactionIds: number[]) => {
@@ -79,14 +111,16 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
       onSuccess: () => {
         if (reactionIds.length > 0) {
           onRemove(reactionIds);
-          setDeletingIds(ids => ids.filter(id => !reactionIds.includes(id)));
+          setDeletingIds((ids) =>
+            ids.filter((id) => !reactionIds.includes(id)),
+          );
         }
       },
     });
   };
 
   const toggleDeleteId = (reactionId: number) => {
-    setDeletingIds(ids => toggleSelectedId(ids, reactionId));
+    setDeletingIds((ids) => toggleSelectedId(ids, reactionId));
   };
 
   const handleReactionPress = (reactionId: number) => {
@@ -116,10 +150,19 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
 
   return (
     <>
-      <NavButton Icon={Activity} badge={selectedReactions.length} onPress={handleOpen}>
+      <NavButton
+        Icon={Activity}
+        badge={selectedReactions.length}
+        onPress={handleOpen}
+      >
         Reações
       </NavButton>
-      <Drawer isOpen={open} onClose={() => setOpen(false)} size="full" anchor="bottom">
+      <Drawer
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        size="full"
+        anchor="bottom"
+      >
         <DrawerBackdrop />
         <DrawerContent
           className="h-full rounded-none px-6 bg-background"
@@ -130,9 +173,7 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
               <X size={18} color={colors.foreground} />
             </DrawerCloseButton>
             <VStack space="xs" className="flex-1">
-              <Text variant="heading">
-                Reações e sensações
-              </Text>
+              <Text variant="heading">Reações e sensações</Text>
               <Text variant="secondary" size="xs">
                 Registre sensações físicas ou reações do momento
               </Text>
@@ -156,13 +197,16 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
             variant="outline"
             rounding="xl"
             className="h-10 mb-2"
-            onPress={() => setShowCategoryForm(show => !show)}
+            onPress={() => setShowCategoryForm((show) => !show)}
           >
             <FolderPlus size={15} color={colors.foreground} />
             <ButtonText>Nova categoria</ButtonText>
           </Button>
           {showCategoryForm && (
-            <VStack space="sm" className="mb-3 p-3.5 rounded-xl bg-secondary border border-border/85">
+            <VStack
+              space="sm"
+              className="mb-3 p-3.5 rounded-xl bg-secondary border border-border/85"
+            >
               <Controller
                 control={categoryForm.control}
                 name="name"
@@ -178,7 +222,9 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
                           maxLength={30}
                           autoFocus
                           returnKeyType="done"
-                          onSubmitEditing={categoryForm.handleSubmit(onSubmitCategory)}
+                          onSubmitEditing={categoryForm.handleSubmit(
+                            onSubmitCategory,
+                          )}
                         />
                       </Input>
                       <Button
@@ -192,50 +238,75 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
                       </Button>
                     </HStack>
                     <FormControlError>
-                      <FormControlErrorText>{fieldState.error?.message}</FormControlErrorText>
+                      <FormControlErrorText>
+                        {fieldState.error?.message}
+                      </FormControlErrorText>
                     </FormControlError>
                   </FormControl>
                 )}
               />
             </VStack>
           )}
-          <DrawerBody className="flex-1 mt-2 mb-2" showsVerticalScrollIndicator={false}>
+          <DrawerBody
+            className="flex-1 mt-2 mb-2"
+            showsVerticalScrollIndicator={false}
+          >
             <VStack space="lg" className="pb-4">
-              {reactions.map(category => (
+              {reactions.map((category) => (
                 <VStack key={category.id} space="sm">
                   <HStack className="justify-between items-center">
                     <Text variant="secondary" weight="medium">
                       {category.name}
                     </Text>
                     {category.userId !== null && (
-                      <Pressable onPress={() => handleDeleteCategory(category.id, category.reactions.map(r => r.id))} hitSlop={8}>
+                      <Pressable
+                        onPress={() =>
+                          handleDeleteCategory(
+                            category.id,
+                            category.reactions.map((r) => r.id),
+                          )
+                        }
+                        hitSlop={8}
+                      >
                         <Trash2 size={14} color={colors.destructive} />
                       </Pressable>
                     )}
                   </HStack>
                   <HStack className="flex-wrap gap-2">
-                    {category.reactions.map(item => {
+                    {category.reactions.map((item) => {
                       const isSelected = selectedReactions.includes(item.id);
                       const isMarkedForDelete = deletingIds.includes(item.id);
-                      const isDisabled = isSelectionMode && item.userId === null;
-                      const itemClasses = getReactionItemClasses(isSelected, isMarkedForDelete);
+                      const isDisabled =
+                        isSelectionMode && item.userId === null;
+                      const itemClasses = getReactionItemClasses(
+                        isSelected,
+                        isMarkedForDelete,
+                      );
                       return (
                         <Pressable
                           key={item.id}
                           disabled={isDisabled}
                           onPress={() => handleReactionPress(item.id)}
-                          onLongPress={item.userId !== null ? () => toggleDeleteId(item.id) : undefined}
+                          onLongPress={
+                            item.userId !== null
+                              ? () => toggleDeleteId(item.id)
+                              : undefined
+                          }
                           className={`flex-row items-center h-8.5 rounded-lg px-3 gap-1.5 border ${itemClasses.button} ${isDisabled ? "opacity-40" : ""}`}
                         >
-                          {isSelected && !isMarkedForDelete && <Check size={14} color="#8A5A12" />}
-                          <Text {...itemClasses.text}>
-                            {item.name}
-                          </Text>
+                          {isSelected && !isMarkedForDelete && (
+                            <Check size={14} color="#8A5A12" />
+                          )}
+                          <Text {...itemClasses.text}>{item.name}</Text>
                         </Pressable>
                       );
                     })}
                     {category.reactions.length === 0 && (
-                      <Text variant="caption" weight="normal" className="italic">
+                      <Text
+                        variant="caption"
+                        weight="normal"
+                        className="italic"
+                      >
                         Nenhuma reação nesta categoria ainda.
                       </Text>
                     )}
@@ -243,26 +314,38 @@ export default function ReactionsDrawer({ selectedIds: selectedReactions, onTogg
                 </VStack>
               ))}
               {reactions.length === 0 && (
-                <Text variant="secondary">
-                  Nenhuma reação encontrada.
-                </Text>
+                <Text variant="secondary">Nenhuma reação encontrada.</Text>
               )}
             </VStack>
           </DrawerBody>
           <DrawerFooter className="pt-2">
             {isSelectionMode && (
               <HStack space="sm" className="w-full">
-                <Button variant="outline" rounding="2xl" className="flex-1 h-13" onPress={() => setDeletingIds([])}>
+                <Button
+                  variant="outline"
+                  rounding="2xl"
+                  className="flex-1 h-13"
+                  onPress={() => setDeletingIds([])}
+                >
                   <ButtonText>Cancelar</ButtonText>
                 </Button>
-                <Button variant="destructive" rounding="2xl" className="flex-1 h-13" onPress={handleDeleteSelected}>
+                <Button
+                  variant="destructive"
+                  rounding="2xl"
+                  className="flex-1 h-13"
+                  onPress={handleDeleteSelected}
+                >
                   <Trash2 size={16} color={colors.destructiveForeground} />
                   <ButtonText>Excluir ({deletingIds.length})</ButtonText>
                 </Button>
               </HStack>
             )}
             {!isSelectionMode && (
-              <Button rounding="2xl" className="w-full h-13" onPress={() => setOpen(false)}>
+              <Button
+                rounding="2xl"
+                className="w-full h-13"
+                onPress={() => setOpen(false)}
+              >
                 <ButtonText className="text-base font-semibold">
                   {selectedReactions.length === 0 && "Concluir"}
                   {selectedReactions.length > 0 &&

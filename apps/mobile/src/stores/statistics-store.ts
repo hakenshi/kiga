@@ -22,8 +22,10 @@ interface StatisticsActions {
   setPeriod: (period: StatisticsPeriod) => void;
 }
 
-export const useStatisticsStore = create<StatisticsState & StatisticsActions>()((set) => ({
-  period: "30d",
-  periods: STATISTICS_PERIOD_OPTIONS,
-  setPeriod: (period) => set({ period }),
-}));
+export const useStatisticsStore = create<StatisticsState & StatisticsActions>()(
+  (set) => ({
+    period: "30d",
+    periods: STATISTICS_PERIOD_OPTIONS,
+    setPeriod: (period) => set({ period }),
+  }),
+);

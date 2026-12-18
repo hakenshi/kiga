@@ -37,9 +37,7 @@ export default function Index() {
         <Link href="/(auth)/register" push asChild>
           <Button>
             <ButtonIcon as={UserIcon} size="md" />
-            <ButtonText>
-              Começar agora - Criar Conta
-            </ButtonText>
+            <ButtonText>Começar agora - Criar Conta</ButtonText>
           </Button>
         </Link>
         <HStack className="items-center justify-center flex-wrap pt-6 gap-1">
@@ -48,14 +46,12 @@ export default function Index() {
           </Text>
           <Link href="/(auth)/login" push asChild>
             <Button variant="ghost" className="shadow-none">
-              <ButtonText className="font-bold">
-                Fazer Login
-              </ButtonText>
+              <ButtonText className="font-bold">Fazer Login</ButtonText>
               <ButtonIcon as={ArrowRightIcon} size="sm" />
             </Button>
           </Link>
         </HStack>
       </VStack>
-    </VStack >
+    </VStack>
   );
 }

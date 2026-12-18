@@ -5,9 +5,10 @@ import { ValidationExceptionFilter } from "@/lib/exceptions/validation/filter.ex
 import { useToastStore } from "@/stores/toast-store";
 
 function showError(error: unknown) {
-  const exception = error instanceof z.ZodError
-    ? ValidationExceptionFilter.from(error)
-    : DatabaseExceptionFilter.from(error);
+  const exception =
+    error instanceof z.ZodError
+      ? ValidationExceptionFilter.from(error)
+      : DatabaseExceptionFilter.from(error);
   useToastStore.getState().showError(exception.message, exception);
 }
 

@@ -23,7 +23,11 @@ type StackProps = ComponentProps<"div"> &
 export function HStack({ className, space, reversed, ...props }: StackProps) {
   return (
     <div
-      className={cn(stackVariants({ space }), reversed ? "flex-row-reverse" : "flex-row", className)}
+      className={cn(
+        stackVariants({ space }),
+        reversed ? "flex-row-reverse" : "flex-row",
+        className,
+      )}
       {...props}
     />
   );
@@ -32,7 +36,11 @@ export function HStack({ className, space, reversed, ...props }: StackProps) {
 export function VStack({ className, space, reversed, ...props }: StackProps) {
   return (
     <div
-      className={cn(stackVariants({ space }), reversed ? "flex-col-reverse" : "flex-col", className)}
+      className={cn(
+        stackVariants({ space }),
+        reversed ? "flex-col-reverse" : "flex-col",
+        className,
+      )}
       {...props}
     />
   );

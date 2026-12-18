@@ -13,7 +13,12 @@ export class ReactionRepository extends BaseRepository {
   public static create(data: ReactionInsert) {
     const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newReaction] = this.insert(tx, { ...data, userId: user.id }, reactionInsertSchema, reactions);
+      const [newReaction] = this.insert(
+        tx,
+        { ...data, userId: user.id },
+        reactionInsertSchema,
+        reactions,
+      );
 
       if (!newReaction) {
         throw new DatabaseException("Falha ao criar reação");
@@ -31,56 +36,66 @@ export class ReactionRepository extends BaseRepository {
     query = query.trim();
     const user = AuthRepository.getSession();
     const nameFilter = query ? like(reactions.name, `%${query}%`) : undefined;
-    const categoryFilter = categoryId === undefined ? undefined : eq(categories.id, categoryId);
-    const userReactions = db.query.categories.findMany({
-      where: and(
-        eq(categories.type, "reaction"),
-        eq(categories.userId, user.id),
-        isNull(categories.deletedAt),
-        categoryFilter,
-      ),
-      with: {
-        reactions: {
-          where: and(
-            isNull(reactions.deletedAt),
-            eq(reactions.userId, user.id),
-            nameFilter,
-          ),
-          orderBy: [asc(reactions.orderIndex), asc(reactions.id)],
+    const categoryFilter =
+      categoryId === undefined ? undefined : eq(categories.id, categoryId);
+    const userReactions = db.query.categories
+      .findMany({
+        where: and(
+          eq(categories.type, "reaction"),
+          eq(categories.userId, user.id),
+          isNull(categories.deletedAt),
+          categoryFilter,
+        ),
+        with: {
+          reactions: {
+            where: and(
+              isNull(reactions.deletedAt),
+              eq(reactions.userId, user.id),
+              nameFilter,
+            ),
+            orderBy: [asc(reactions.orderIndex), asc(reactions.id)],
+          },
         },
-      },
-    }).sync();
+      })
+      .sync();
 
-    const defaults = db.query.categories.findMany({
-      where: and(
-        eq(categories.type, "reaction"),
-        isNull(categories.userId),
-        isNull(categories.deletedAt),
-        categoryFilter,
-      ),
-      with: {
-        reactions: {
-          where: and(
-            isNull(reactions.deletedAt),
-            or(isNull(reactions.userId), eq(reactions.userId, user.id)),
-            nameFilter,
-          ),
-          orderBy: [asc(reactions.orderIndex), asc(reactions.id)],
+    const defaults = db.query.categories
+      .findMany({
+        where: and(
+          eq(categories.type, "reaction"),
+          isNull(categories.userId),
+          isNull(categories.deletedAt),
+          categoryFilter,
+        ),
+        with: {
+          reactions: {
+            where: and(
+              isNull(reactions.deletedAt),
+              or(isNull(reactions.userId), eq(reactions.userId, user.id)),
+              nameFilter,
+            ),
+            orderBy: [asc(reactions.orderIndex), asc(reactions.id)],
+          },
         },
-      },
-
-    }).sync()
+      })
+      .sync();
     const results = [...userReactions, ...defaults];
     if (query === "") return results;
-    return results.filter(category => category.reactions.length > 0);
+    return results.filter((category) => category.reactions.length > 0);
   }
 
   public static findUncategorized() {
     const user = AuthRepository.getSession();
-    return db.query.reactions.findMany({
-      where: and(eq(reactions.userId, user.id), isNull(reactions.categoryId), isNull(reactions.deletedAt)),
-      orderBy: [asc(reactions.orderIndex), asc(reactions.id)],
-    }).sync();
+    return db.query.reactions
+      .findMany({
+        where: and(
+          eq(reactions.userId, user.id),
+          isNull(reactions.categoryId),
+          isNull(reactions.deletedAt),
+        ),
+        orderBy: [asc(reactions.orderIndex), asc(reactions.id)],
+      })
+      .sync();
   }
 
   public static async findById(id: number) {
@@ -89,7 +104,7 @@ export class ReactionRepository extends BaseRepository {
       where: and(
         eq(reactions.id, id),
         isNull(reactions.deletedAt),
-        or(isNull(reactions.userId), eq(reactions.userId, user.id))
+        or(isNull(reactions.userId), eq(reactions.userId, user.id)),
       ),
       with: {
         category: true,
@@ -113,7 +128,9 @@ export class ReactionRepository extends BaseRepository {
         .all();
 
       if (!updated) {
-        throw new DatabaseException("A reação não foi encontrada ou não pode ser alterada.");
+        throw new DatabaseException(
+          "A reação não foi encontrada ou não pode ser alterada.",
+        );
       }
 
       return updated;
@@ -125,10 +142,8 @@ export class ReactionRepository extends BaseRepository {
     return db
       .update(reactions)
       .set({ deletedAt: new Date() })
-      .where(and(
-        inArray(reactions.id, ids),
-        eq(reactions.userId, user.id),
-      ))
-      .returning().all();
+      .where(and(inArray(reactions.id, ids), eq(reactions.userId, user.id)))
+      .returning()
+      .all();
   }
 }

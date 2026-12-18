@@ -12,7 +12,7 @@ export async function validateExists(
   value: number | string | null | undefined,
   ctx: z.RefinementCtx,
   path?: (string | number)[],
-  message = "Registro não encontrado"
+  message = "Registro não encontrado",
 ): Promise<void> {
   if (value === null || value === undefined) return;
 
@@ -41,7 +41,7 @@ export async function validateAllExist(
   values: (number | string)[] | null | undefined,
   ctx: z.RefinementCtx,
   path?: (string | number)[],
-  message = "Um ou mais registros não foram encontrados"
+  message = "Um ou mais registros não foram encontrados",
 ): Promise<void> {
   if (!values || values.length === 0) return;
 

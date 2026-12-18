@@ -10,7 +10,8 @@ export const behaviorQueries = {
     return queryOptions({
       queryKey: behaviorKeys.list(userId, query, categoryId),
       queryFn: () => BehaviorRepository.search(query, categoryId),
-      initialData: () => readInitialData(() => BehaviorRepository.search(query, categoryId)),
+      initialData: () =>
+        readInitialData(() => BehaviorRepository.search(query, categoryId)),
     });
   },
 };

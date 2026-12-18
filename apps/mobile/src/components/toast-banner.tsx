@@ -41,7 +41,11 @@ export const ToastBanner = memo(function ToastBanner() {
           )}
         </View>
 
-        <Text className="text-primary-foreground leading-tight flex-1" size="sm" weight="bold">
+        <Text
+          className="text-primary-foreground leading-tight flex-1"
+          size="sm"
+          weight="bold"
+        >
           {currentToast.message}
         </Text>
 

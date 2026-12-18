@@ -1,13 +1,15 @@
-'use client';
-import { tva } from '@gluestack-ui/utils';
-import { LinearGradient as ExpoLinearGradient } from 'expo-linear-gradient';
-import { styled } from 'nativewind';
-import React from 'react';
+"use client";
+import { tva } from "@gluestack-ui/utils";
+import { LinearGradient as ExpoLinearGradient } from "expo-linear-gradient";
+import { styled } from "nativewind";
+import React from "react";
 
-const StyledExpoLinearGradient = styled(ExpoLinearGradient, { className: 'style' });
+const StyledExpoLinearGradient = styled(ExpoLinearGradient, {
+  className: "style",
+});
 
 const linearGradientStyle = tva({
-  base: '',
+  base: "",
 });
 
 const LinearGradient = React.forwardRef(
@@ -19,7 +21,7 @@ const LinearGradient = React.forwardRef(
         ref={ref}
       />
     );
-  }
+  },
 );
 
 export default () => <LinearGradient />;

@@ -8,12 +8,18 @@ export const emotionMutations = {
   update: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
-      mutationFn: async ({ id, data }: { id: number; data: Pick<EmotionUpdate, "name" | "categoryId"> }) =>
-        EmotionRepository.update(id, data),
-      onSuccess: (_emotion, _data, _result, { client }) => Promise.all([
-        client.invalidateQueries({ queryKey: emotionKeys.all(userId) }),
-        client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
-      ]),
+      mutationFn: async ({
+        id,
+        data,
+      }: {
+        id: number;
+        data: Pick<EmotionUpdate, "name" | "categoryId">;
+      }) => EmotionRepository.update(id, data),
+      onSuccess: (_emotion, _data, _result, { client }) =>
+        Promise.all([
+          client.invalidateQueries({ queryKey: emotionKeys.all(userId) }),
+          client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
+        ]),
     });
   },
   create: () => {
@@ -28,10 +34,11 @@ export const emotionMutations = {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
       mutationFn: async (ids: number[]) => EmotionRepository.delete(ids),
-      onSuccess: (_deleted, _ids, _result, { client }) => Promise.all([
-        client.invalidateQueries({ queryKey: emotionKeys.all(userId) }),
-        client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
-      ]),
+      onSuccess: (_deleted, _ids, _result, { client }) =>
+        Promise.all([
+          client.invalidateQueries({ queryKey: emotionKeys.all(userId) }),
+          client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
+        ]),
     });
   },
 };

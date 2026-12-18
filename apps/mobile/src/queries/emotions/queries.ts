@@ -12,8 +12,10 @@ export function hasEmotion(
   const value = name.trim().toLowerCase();
   if (!value) return false;
   return (
-    uncategorized.some(emotion => emotion.name.toLowerCase() === value) ||
-    emotions.some(category => category.emotions.some(emotion => emotion.name.toLowerCase() === value))
+    uncategorized.some((emotion) => emotion.name.toLowerCase() === value) ||
+    emotions.some((category) =>
+      category.emotions.some((emotion) => emotion.name.toLowerCase() === value),
+    )
   );
 }
 export const emotionQueries = {
@@ -22,7 +24,8 @@ export const emotionQueries = {
     return queryOptions({
       queryKey: emotionKeys.list(userId, query, categoryId),
       queryFn: () => EmotionRepository.search(query, categoryId),
-      initialData: () => readInitialData(() => EmotionRepository.search(query, categoryId)),
+      initialData: () =>
+        readInitialData(() => EmotionRepository.search(query, categoryId)),
     });
   },
   uncategorized: (query = "") => {
@@ -30,7 +33,8 @@ export const emotionQueries = {
     return queryOptions({
       queryKey: emotionKeys.uncategorized(userId, query),
       queryFn: () => EmotionRepository.findUncategorized(query),
-      initialData: () => readInitialData(() => EmotionRepository.findUncategorized(query)),
+      initialData: () =>
+        readInitialData(() => EmotionRepository.findUncategorized(query)),
     });
   },
 };

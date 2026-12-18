@@ -5,12 +5,8 @@
   ],
   "compilerOptions": {
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@/assets/*": [
-        "./assets/*"
-      ]
+      "@/*": ["./src/*"],
+      "@/assets/*": ["./assets/*"]
     },
     "types": ["bun"],
     "strict": true
@@ -23,8 +19,5 @@
     "expo-env.d.ts",
     "nativewind-env.d.ts"
   ],
-  "exclude": [
-    "example",
-    "node_modules"
-  ]
+  "exclude": ["example", "node_modules"]
 }

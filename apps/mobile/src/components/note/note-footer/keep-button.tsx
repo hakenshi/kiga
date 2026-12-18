@@ -7,7 +7,11 @@ import { Pressable, type PressableProps } from "react-native";
 import { useNote } from "../note-context";
 
 export default function KeepButton(rest: PressableProps) {
-  const { note: { id: noteId, liked }, preview, onPreviewUpdate } = useNote();
+  const {
+    note: { id: noteId, liked },
+    preview,
+    onPreviewUpdate,
+  } = useNote();
   const colors = useThemeColors();
   const update = useMutation(noteMutations.update());
   const likeNote = () => {

@@ -31,7 +31,13 @@ import { VStack } from "@/components/ui/vstack";
 import { Sparkles } from "lucide-react-native";
 import { useRouter } from "expo-router";
 
-function EmptyList({ isSearching, emptyHint }: { isSearching: boolean; emptyHint: string }) {
+function EmptyList({
+  isSearching,
+  emptyHint,
+}: {
+  isSearching: boolean;
+  emptyHint: string;
+}) {
   const colors = useThemeColors();
 
   return (
@@ -51,24 +57,29 @@ function EmptyList({ isSearching, emptyHint }: { isSearching: boolean; emptyHint
   );
 }
 export default function NoteList() {
-  const user = useAuthStore(state => state.user!);
-  const query = useFeedFilterStore(state => state.query);
-  const dateRange = useFeedFilterStore(state => state.dateRange);
-  const syncFilters = useFeedFilterStore(state => state.sync);
+  const user = useAuthStore((state) => state.user!);
+  const query = useFeedFilterStore((state) => state.query);
+  const dateRange = useFeedFilterStore((state) => state.dateRange);
+  const syncFilters = useFeedFilterStore((state) => state.sync);
   const search = useNoteSearch(query, dateRange);
   const feed = useNotes({ enabled: !search.isSearching });
   const { notes, loadMore } = search.isSearching ? search : feed;
-  const { bottom } = useSafeAreaInsets()
+  const { bottom } = useSafeAreaInsets();
 
   useEffect(() => {
     syncFilters(user.id, user.createdAt);
   }, [notes.length, syncFilters, user.createdAt, user.id]);
 
-  const router = useRouter()
+  const router = useRouter();
 
   return (
     <FlatList
-      ListEmptyComponent={<EmptyList isSearching={search.isSearching} emptyHint={search.emptyHint} />}
+      ListEmptyComponent={
+        <EmptyList
+          isSearching={search.isSearching}
+          emptyHint={search.emptyHint}
+        />
+      }
       data={notes}
       keyExtractor={(n) => String(n.id)}
       contentContainerStyle={{ paddingBottom: bottom + 88 }}
@@ -81,7 +92,7 @@ export default function NoteList() {
       onEndReachedThreshold={0.4}
       renderItem={({ item }) => {
         return (
-          <NoteLinkShell note={item} >
+          <NoteLinkShell note={item}>
             {item.fixed && <Fixed />}
             {item.noteType === "repost" && <Repost />}
             <NoteHeader>
@@ -98,13 +109,15 @@ export default function NoteList() {
                 <ReactionTags />
                 <BehaviorTags />
               </NoteTagsShell>
-              {item.behaviorReport.length > 0 && <BehaviorReportBlock text={item.behaviorReport} />}
+              {item.behaviorReport.length > 0 && (
+                <BehaviorReportBlock text={item.behaviorReport} />
+              )}
             </NoteBodyShell>
             <NoteFooterShell>
               <HStack space="sm">
                 <ContinueButton
                   onPress={() => {
-                    router.push(`/home/reply-note/${item.id}`)
+                    router.push(`/home/reply-note/${item.id}`);
                   }}
                 />
                 <RepostDrawer />

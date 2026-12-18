@@ -1,6 +1,9 @@
 import { db } from "@/lib/db";
 import { themes, ThemeVariant } from "@/lib/db/schema";
-import { themeBaseInsertSchema, themesUpdateSchema } from "@/lib/db/zod/schemas/theme/index.schema";
+import {
+  themeBaseInsertSchema,
+  themesUpdateSchema,
+} from "@/lib/db/zod/schemas/theme/index.schema";
 import { DatabaseException } from "@/lib/exceptions/database/index.exception";
 import { ValidationException } from "@/lib/exceptions/validation/index.exception";
 import { and, asc, desc, eq, isNull, like, or, type SQL } from "drizzle-orm";
@@ -53,22 +56,27 @@ export class ThemeRepository extends BaseRepository {
 
     if (trimmed) conditions.push(like(themes.name, `%${trimmed}%`));
     if (options.variant) conditions.push(eq(themes.variant, options.variant));
-    if (typeof options.active === "boolean") conditions.push(eq(themes.active, options.active));
+    if (typeof options.active === "boolean")
+      conditions.push(eq(themes.active, options.active));
 
-    return db.query.themes.findMany({
-      ...(conditions.length > 0 && { where: and(...conditions) }),
-      orderBy: [desc(themes.active), asc(themes.id)],
-    }).sync();
+    return db.query.themes
+      .findMany({
+        ...(conditions.length > 0 && { where: and(...conditions) }),
+        orderBy: [desc(themes.active), asc(themes.id)],
+      })
+      .sync();
   }
 
   public static findOne(themeId: number) {
     const userId = AuthRepository.getSession().id;
-    return db.query.themes.findFirst({
-      where: and(
-        eq(themes.id, themeId),
-        or(isNull(themes.userId), eq(themes.userId, userId)),
-      ),
-    }).sync();
+    return db.query.themes
+      .findFirst({
+        where: and(
+          eq(themes.id, themeId),
+          or(isNull(themes.userId), eq(themes.userId, userId)),
+        ),
+      })
+      .sync();
   }
 
   public static update(data: ThemeUpdate, themeId: number) {
@@ -80,15 +88,19 @@ export class ThemeRepository extends BaseRepository {
     }
 
     return db.transaction((tx) => {
-      const target = tx.query.themes.findFirst({
-        where: and(
-          eq(themes.id, themeId),
-          or(isNull(themes.userId), eq(themes.userId, userId)),
-        ),
-      }).sync();
+      const target = tx.query.themes
+        .findFirst({
+          where: and(
+            eq(themes.id, themeId),
+            or(isNull(themes.userId), eq(themes.userId, userId)),
+          ),
+        })
+        .sync();
 
       if (!target) {
-        throw new DatabaseException("O tema não foi encontrado ou não pode ser alterado.");
+        throw new DatabaseException(
+          "O tema não foi encontrado ou não pode ser alterado.",
+        );
       }
 
       if (values.active) {
@@ -106,7 +118,9 @@ export class ThemeRepository extends BaseRepository {
         .all();
 
       if (!updated) {
-        throw new DatabaseException("O tema não foi encontrado ou não pode ser alterado.");
+        throw new DatabaseException(
+          "O tema não foi encontrado ou não pode ser alterado.",
+        );
       }
 
       return updated;

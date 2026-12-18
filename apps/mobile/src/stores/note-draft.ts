@@ -4,7 +4,8 @@ import Storage from "expo-sqlite/kv-store";
 import { createJSONStorage, type StateStorage } from "zustand/middleware";
 import { z } from "zod";
 
-export type NoteResource = "noteThoughts" | "noteEmotions" | "noteReactions" | "noteBehaviors";
+export type NoteResource =
+  "noteThoughts" | "noteEmotions" | "noteReactions" | "noteBehaviors";
 
 export interface NoteDraftState {
   note: NoteUpdate;
@@ -38,23 +39,31 @@ const syncDraftStorage: StateStorage = {
 };
 
 export const noteDraftStorage = createJSONStorage(() => syncDraftStorage, {
-  reviver: (key, value) => key === "date" && typeof value === "string" ? new Date(value) : value,
+  reviver: (key, value) =>
+    key === "date" && typeof value === "string" ? new Date(value) : value,
 });
 
-export function mergeNoteDraft<T extends NoteDraftState>(persisted: unknown, current: T): T {
+export function mergeNoteDraft<T extends NoteDraftState>(
+  persisted: unknown,
+  current: T,
+): T {
   const result = persistedDraftSchema.safeParse(persisted);
   if (!result.success || result.data.expiresAt <= Date.now()) return current;
   return { ...current, ...result.data };
 }
 
-export function selectDraftWordCount(state: Pick<NoteDraftState, "note">): number {
+export function selectDraftWordCount(
+  state: Pick<NoteDraftState, "note">,
+): number {
   return countWords(state.note.content ?? "");
 }
 
-export function selectDraftImageCount(state: Pick<NoteDraftState, "note">): number {
+export function selectDraftImageCount(
+  state: Pick<NoteDraftState, "note">,
+): number {
   return state.note.noteImages?.length ?? 0;
 }
 
 export function getDraftImages(uris: string[]): Pick<NoteImage, "imageUrl">[] {
-  return uris.map(imageUrl => ({ imageUrl }));
+  return uris.map((imageUrl) => ({ imageUrl }));
 }

@@ -13,7 +13,12 @@ export class CategoryRepository extends BaseRepository {
   public static create(data: CategoryInsert) {
     const user = AuthRepository.getSession();
     return db.transaction((tx) => {
-      const [newCategory] = this.insert(tx, { ...data, userId: user.id }, categoryInsertSchema, categories);
+      const [newCategory] = this.insert(
+        tx,
+        { ...data, userId: user.id },
+        categoryInsertSchema,
+        categories,
+      );
 
       if (!newCategory) {
         throw new DatabaseException("Falha ao criar categoria");
@@ -31,25 +36,29 @@ export class CategoryRepository extends BaseRepository {
     query = query.trim();
     const user = AuthRepository.getSession();
     const nameFilter = query ? like(categories.name, `%${query}%`) : undefined;
-    const userCategories = db.query.categories.findMany({
-      where: and(
-        eq(categories.userId, user.id),
-        type ? eq(categories.type, type) : undefined,
-        isNull(categories.deletedAt),
-        nameFilter,
-      ),
-      orderBy: [asc(categories.orderIndex), asc(categories.id)],
-    }).sync();
+    const userCategories = db.query.categories
+      .findMany({
+        where: and(
+          eq(categories.userId, user.id),
+          type ? eq(categories.type, type) : undefined,
+          isNull(categories.deletedAt),
+          nameFilter,
+        ),
+        orderBy: [asc(categories.orderIndex), asc(categories.id)],
+      })
+      .sync();
 
-    const defaults = db.query.categories.findMany({
-      where: and(
-        isNull(categories.userId),
-        type ? eq(categories.type, type) : undefined,
-        isNull(categories.deletedAt),
-        nameFilter,
-      ),
-      orderBy: [asc(categories.orderIndex), asc(categories.id)],
-    }).sync()
+    const defaults = db.query.categories
+      .findMany({
+        where: and(
+          isNull(categories.userId),
+          type ? eq(categories.type, type) : undefined,
+          isNull(categories.deletedAt),
+          nameFilter,
+        ),
+        orderBy: [asc(categories.orderIndex), asc(categories.id)],
+      })
+      .sync();
 
     return [...userCategories, ...defaults];
   }
@@ -60,7 +69,7 @@ export class CategoryRepository extends BaseRepository {
       where: and(
         eq(categories.id, id),
         isNull(categories.deletedAt),
-        or(isNull(categories.userId), eq(categories.userId, user.id))
+        or(isNull(categories.userId), eq(categories.userId, user.id)),
       ),
     });
   }
@@ -81,7 +90,9 @@ export class CategoryRepository extends BaseRepository {
         .all();
 
       if (!updated) {
-        throw new DatabaseException("A categoria não foi encontrada ou não pode ser alterada.");
+        throw new DatabaseException(
+          "A categoria não foi encontrada ou não pode ser alterada.",
+        );
       }
 
       return updated;

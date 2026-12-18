@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, jest, mock, test } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  mock,
+  test,
+} from "bun:test";
 import { useToastStore } from "../../src/stores/toast-store";
 
 beforeEach(() => {
@@ -14,7 +22,11 @@ afterEach(() => {
 describe("avisos ao usuário", () => {
   test("informação desaparece no prazo padrão", () => {
     useToastStore.getState().showInfo("Salvo");
-    expect(useToastStore.getState().currentToast).toMatchObject({ type: "info", message: "Salvo", duration: 3000 });
+    expect(useToastStore.getState().currentToast).toMatchObject({
+      type: "info",
+      message: "Salvo",
+      duration: 3000,
+    });
     jest.advanceTimersByTime(2999);
     expect(useToastStore.getState().currentToast).not.toBeNull();
     jest.advanceTimersByTime(1);
@@ -22,10 +34,15 @@ describe("avisos ao usuário", () => {
   });
 
   test("erro inclui mensagem legível, detalhes técnicos e prazo próprio", () => {
-    useToastStore.getState().showError("Falha ao salvar", new Error("SQLITE_BUSY"));
+    useToastStore
+      .getState()
+      .showError("Falha ao salvar", new Error("SQLITE_BUSY"));
     expect(useToastStore.getState().currentToast).toMatchObject({
-      type: "error", message: "Banco de dados ocupado em segundo plano. Tente novamente em instantes.",
-      technicalDetails: "SQLITE_BUSY", duration: 5000,
+      type: "error",
+      message:
+        "Banco de dados ocupado em segundo plano. Tente novamente em instantes.",
+      technicalDetails: "SQLITE_BUSY",
+      duration: 5000,
     });
     jest.advanceTimersByTime(5000);
     expect(useToastStore.getState().currentToast).toBeNull();
@@ -45,7 +62,10 @@ describe("avisos ao usuário", () => {
     const action = mock(() => {});
     useToastStore.getState().showAction("Nota excluída", "Desfazer", action);
     expect(useToastStore.getState().currentToast).toMatchObject({
-      type: "action", actionLabel: "Desfazer", duration: 4500, onAction: action,
+      type: "action",
+      actionLabel: "Desfazer",
+      duration: 4500,
+      onAction: action,
     });
     jest.advanceTimersByTime(4500);
     expect(action).not.toHaveBeenCalled();

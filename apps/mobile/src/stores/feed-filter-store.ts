@@ -114,7 +114,11 @@ function countInRange(dates: Date[], start: Date, end: Date) {
   return count;
 }
 
-function resolveMinDate(accountCreatedAt: Date, noteDates: Date[], today: Date) {
+function resolveMinDate(
+  accountCreatedAt: Date,
+  noteDates: Date[],
+  today: Date,
+) {
   let minTime = Math.min(accountCreatedAt.getTime(), today.getTime());
   for (const d of noteDates) {
     const t = d.getTime();
@@ -133,7 +137,8 @@ function buildDerivedView(params: {
   noteDates: Date[];
 }) {
   const today = new Date();
-  const { month, start, end, current, period, accountCreatedAt, noteDates } = params;
+  const { month, start, end, current, period, accountCreatedAt, noteDates } =
+    params;
   const minDate = resolveMinDate(accountCreatedAt, noteDates, today);
 
   const yearDates = eachYearOfInterval({
@@ -173,7 +178,8 @@ function buildDerivedView(params: {
     const isBeforeMin = mEnd.getTime() < startOfMonth(minDate).getTime();
     const isCurrentMonth = isSameMonth(m, today);
     const count = countInRange(noteDates, mStart, mEnd);
-    const disabled = isFuture || isBeforeMin || (!isCurrentMonth && count === 0);
+    const disabled =
+      isFuture || isBeforeMin || (!isCurrentMonth && count === 0);
 
     let subtitle = formatCount(count);
     if (isFuture) {
@@ -196,7 +202,7 @@ function buildDerivedView(params: {
 
   const rawWeeks = eachWeekOfInterval(
     { start: startOfMonth(month), end: endOfMonth(month) },
-    { weekStartsOn: 0 }
+    { weekStartsOn: 0 },
   );
 
   const weeks: WeekOption[] = [];
@@ -208,7 +214,10 @@ function buildDerivedView(params: {
     if (wEnd.getTime() < startOfDay(minDate).getTime()) continue;
 
     const count = countInRange(noteDates, startOfDay(wStart), endOfDay(wEnd));
-    const isCurrentWeek = isSameWeek(today, wStart, { weekStartsOn: 0, locale: ptBR });
+    const isCurrentWeek = isSameWeek(today, wStart, {
+      weekStartsOn: 0,
+      locale: ptBR,
+    });
     const isSelected = period === "week" && isSameDay(wStart, start);
     const sameMonth = isSameMonth(wStart, wEnd);
 
@@ -253,13 +262,17 @@ function buildDerivedView(params: {
 
   const yearLabel = format(month, "yyyy", { locale: ptBR });
   const monthLabel = capitalize(format(month, "MMMM", { locale: ptBR }));
-  const weekLabel = isThisWeek(start, { weekStartsOn: 0 }) ? "Esta semana" : `${getDate(start)} – ${getDate(end)}`;
+  const weekLabel = isThisWeek(start, { weekStartsOn: 0 })
+    ? "Esta semana"
+    : `${getDate(start)} – ${getDate(end)}`;
 
   let dateRange: NoteDateRange | undefined;
   let label = "";
   if (current !== null) {
     dateRange = { start: startOfDay(current), end: endOfDay(current) };
-    label = capitalize(format(current, "EEE, d 'de' MMM yyyy", { locale: ptBR }));
+    label = capitalize(
+      format(current, "EEE, d 'de' MMM yyyy", { locale: ptBR }),
+    );
   } else if (period === "week") {
     dateRange = { start, end };
     label = isSameMonth(start, end)
@@ -290,7 +303,12 @@ function buildDerivedView(params: {
   };
 }
 
-function createInitialState(baseDate = new Date(), userId?: number, accountCreatedAt = baseDate, noteDates: Date[] = []) {
+function createInitialState(
+  baseDate = new Date(),
+  userId?: number,
+  accountCreatedAt = baseDate,
+  noteDates: Date[] = [],
+) {
   const month = startOfMonth(baseDate);
   const start = startOfWeek(baseDate, { weekStartsOn: 0 });
   const end = endOfWeek(baseDate, { weekStartsOn: 0 });
@@ -324,7 +342,9 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
   sync: (userId, rawCreatedAt) =>
     set((state) => {
       const targetUserId = userId ?? state.userId;
-      const accountCreatedAt = rawCreatedAt ? new Date(rawCreatedAt) : state.accountCreatedAt;
+      const accountCreatedAt = rawCreatedAt
+        ? new Date(rawCreatedAt)
+        : state.accountCreatedAt;
       let noteDates = state.noteDates;
       if (targetUserId) {
         try {
@@ -334,7 +354,12 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
         }
       }
       if (targetUserId !== state.userId) {
-        return createInitialState(new Date(), targetUserId, accountCreatedAt, noteDates);
+        return createInitialState(
+          new Date(),
+          targetUserId,
+          accountCreatedAt,
+          noteDates,
+        );
       }
       return {
         userId: targetUserId,
@@ -354,7 +379,9 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
   selectYear: (year) =>
     set((state) => {
       const today = new Date();
-      const anchor = isSameYear(year, today) ? today : state.noteDates.find(date => isSameYear(date, year)) ?? year;
+      const anchor = isSameYear(year, today)
+        ? today
+        : (state.noteDates.find((date) => isSameYear(date, year)) ?? year);
       const candidateMonth = startOfMonth(anchor);
       const start = startOfWeek(anchor, { weekStartsOn: 0 });
       const end = endOfWeek(anchor, { weekStartsOn: 0 });
@@ -382,7 +409,10 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
     set((state) => {
       const today = new Date();
       const normalizedMonth = startOfMonth(month);
-      const anchor = isSameMonth(month, today) ? today : state.noteDates.find(date => isSameMonth(date, month)) ?? normalizedMonth;
+      const anchor = isSameMonth(month, today)
+        ? today
+        : (state.noteDates.find((date) => isSameMonth(date, month)) ??
+          normalizedMonth);
       const start = startOfWeek(anchor, { weekStartsOn: 0 });
       const end = endOfWeek(anchor, { weekStartsOn: 0 });
       const current = null;
@@ -427,7 +457,9 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
     }),
   updateCurrent: (day) =>
     set((state) => {
-      const unselecting = day === null || (state.current !== null && isSameDay(state.current, day));
+      const unselecting =
+        day === null ||
+        (state.current !== null && isSameDay(state.current, day));
       const current = unselecting ? null : day;
       return {
         current,
@@ -444,5 +476,12 @@ export const useFeedFilterStore = create<State & Actions>()((set) => ({
     }),
   updateQuery: (query) => set({ query }),
   reset: () =>
-    set((state) => createInitialState(new Date(), state.userId, state.accountCreatedAt, state.noteDates)),
+    set((state) =>
+      createInitialState(
+        new Date(),
+        state.userId,
+        state.accountCreatedAt,
+        state.noteDates,
+      ),
+    ),
 }));

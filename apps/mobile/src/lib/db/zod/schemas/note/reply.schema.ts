@@ -6,4 +6,6 @@ export const noteRepliesSelectSchema = noteReplyRowSelectSchema.extend({
   note: noteRowSelectSchema.optional(),
   reply: noteRowSelectSchema.optional(),
 });
-export const noteRepliesInsertSchema = createInsertSchema(noteReplies).omit({ id: true });
+export const noteRepliesInsertSchema = createInsertSchema(noteReplies).omit({
+  id: true,
+});

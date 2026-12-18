@@ -13,26 +13,12 @@ import {
   X,
 } from "lucide-react-native";
 import React, { useRef, useState } from "react";
-import {
-  GestureResponderEvent,
-  Modal,
-  Pressable,
-  View,
-} from "react-native";
+import { GestureResponderEvent, Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type AspectPreset = "free" | "original" | "1:1" | "4:5" | "16:9";
 type DragMode =
-  | "NONE"
-  | "CENTER"
-  | "TL"
-  | "TR"
-  | "BL"
-  | "BR"
-  | "T"
-  | "B"
-  | "L"
-  | "R";
+  "NONE" | "CENTER" | "TL" | "TR" | "BL" | "BR" | "T" | "B" | "L" | "R";
 
 interface CropBox {
   x: number;
@@ -84,7 +70,7 @@ function computeDisplaySize(
   stageW: number,
   stageH: number,
   natW: number,
-  natH: number
+  natH: number,
 ): { dispW: number; dispH: number } {
   const availW = Math.max(0, stageW - 40);
   const availH = Math.max(0, stageH - 40);
@@ -150,13 +136,13 @@ export default function ImageCropperModal({
     stageSize.width,
     stageSize.height,
     naturalSize.width,
-    naturalSize.height
+    naturalSize.height,
   );
 
   const applyAspectPreset = (
     targetPreset: AspectPreset,
     w = dispW,
-    h = dispH
+    h = dispH,
   ) => {
     if (w <= 0 || h <= 0) return;
 
@@ -345,7 +331,7 @@ export default function ImageCropperModal({
       const rotated = await ImageManipulator.manipulateAsync(
         activeUri,
         [{ rotate: 90 }],
-        { compress: 1, format: ImageManipulator.SaveFormat.PNG }
+        { compress: 1, format: ImageManipulator.SaveFormat.PNG },
       );
       setWorkingUri(rotated.uri);
       setNaturalSize({ width: rotated.width, height: rotated.height });
@@ -379,28 +365,28 @@ export default function ImageCropperModal({
       const originX = clamp(
         Math.round(crop.x * scaleX),
         0,
-        Math.max(0, naturalSize.width - 1)
+        Math.max(0, naturalSize.width - 1),
       );
       const originY = clamp(
         Math.round(crop.y * scaleY),
         0,
-        Math.max(0, naturalSize.height - 1)
+        Math.max(0, naturalSize.height - 1),
       );
       const width = clamp(
         Math.round(crop.w * scaleX),
         1,
-        naturalSize.width - originX
+        naturalSize.width - originX,
       );
       const height = clamp(
         Math.round(crop.h * scaleY),
         1,
-        naturalSize.height - originY
+        naturalSize.height - originY,
       );
 
       const cropped = await ImageManipulator.manipulateAsync(
         activeUri,
         [{ crop: { originX, originY, width, height } }],
-        { compress: 1, format: ImageManipulator.SaveFormat.PNG }
+        { compress: 1, format: ImageManipulator.SaveFormat.PNG },
       );
       onComplete(cropped.uri);
     } finally {
@@ -446,7 +432,9 @@ export default function ImageCropperModal({
             className="h-10 px-4 rounded-full bg-primary flex-row items-center justify-center gap-1.5 active:opacity-85 disabled:opacity-50"
           >
             <Check size={16} color={colors.primaryForeground} />
-            <Text className="text-primary-foreground" size="sm" weight="bold">Aplicar</Text>
+            <Text className="text-primary-foreground" size="sm" weight="bold">
+              Aplicar
+            </Text>
           </Pressable>
         </HStack>
 
@@ -487,13 +475,13 @@ export default function ImageCropperModal({
                     stageSize.width,
                     stageSize.height,
                     nw,
-                    nh
+                    nh,
                   );
                   if (w > 0 && h > 0) {
                     setCrop(
                       aspectRatio && aspectRatio > 0
                         ? computeAspectCropBox(w, h, aspectRatio)
-                        : { x: 0, y: 0, w, h }
+                        : { x: 0, y: 0, w, h },
                     );
                   }
                 }}
@@ -701,19 +689,31 @@ export default function ImageCropperModal({
                     {item.id === "free" ? (
                       <SlidersHorizontal
                         size={12}
-                        color={isSelected ? colors.primaryForeground : colors.mutedForeground}
+                        color={
+                          isSelected
+                            ? colors.primaryForeground
+                            : colors.mutedForeground
+                        }
                       />
                     ) : item.id === "1:1" ? (
                       <Square
                         size={12}
-                        color={isSelected ? colors.primaryForeground : colors.mutedForeground}
+                        color={
+                          isSelected
+                            ? colors.primaryForeground
+                            : colors.mutedForeground
+                        }
                       />
                     ) : null}
                     <Text
                       variant="secondary"
                       size="xs"
                       weight={isSelected ? "bold" : "medium"}
-                      className={isSelected ? "text-primary-foreground" : "text-muted-foreground"}
+                      className={
+                        isSelected
+                          ? "text-primary-foreground"
+                          : "text-muted-foreground"
+                      }
                     >
                       {item.label}
                     </Text>

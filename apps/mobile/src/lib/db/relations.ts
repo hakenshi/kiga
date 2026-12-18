@@ -51,12 +51,15 @@ export const categoriesRelation = relations(categories, ({ one, many }) => ({
   behaviors: many(behaviors),
 }));
 
-export const userProfileImagesRelation = relations(profileImages, ({ one }) => ({
-  user: one(users, {
-    fields: [profileImages.userId],
-    references: [users.id],
+export const userProfileImagesRelation = relations(
+  profileImages,
+  ({ one }) => ({
+    user: one(users, {
+      fields: [profileImages.userId],
+      references: [users.id],
+    }),
   }),
-}));
+);
 
 export const emotionsRelation = relations(emotions, ({ one, many }) => ({
   user: one(users, {
@@ -220,7 +223,7 @@ export const themesRelations = relations(themes, ({ one }) => ({
     references: [fonts.id],
     relationName: "noteFont",
   }),
-}))
+}));
 
 export const fontsRelations = relations(fonts, ({ one, many }) => ({
   user: one(users, {
@@ -233,5 +236,4 @@ export const fontsRelations = relations(fonts, ({ one, many }) => ({
   themeNoteFont: many(themes, {
     relationName: "noteFont",
   }),
-}))
-
+}));

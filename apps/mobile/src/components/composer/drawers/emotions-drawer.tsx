@@ -11,8 +11,20 @@ import {
 import { useThemeColors } from "@/components/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import NavButton from "@/components/common/nav-button";
-import { Drawer, DrawerBackdrop, DrawerContent, DrawerHeader, DrawerCloseButton, DrawerBody, DrawerFooter } from "@/components/ui/drawer";
-import { FormControl, FormControlError, FormControlErrorText } from "@/components/ui/form-control";
+import {
+  Drawer,
+  DrawerBackdrop,
+  DrawerContent,
+  DrawerHeader,
+  DrawerCloseButton,
+  DrawerBody,
+  DrawerFooter,
+} from "@/components/ui/drawer";
+import {
+  FormControl,
+  FormControlError,
+  FormControlErrorText,
+} from "@/components/ui/form-control";
 import { HStack } from "@/components/ui/hstack";
 import { Input, InputField } from "@/components/ui/input";
 import { Text, type ITextProps } from "@/components/ui/text";
@@ -33,7 +45,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type ActiveForm = "none" | "item" | "category";
 
-function getEmotionItemClasses(isSelected: boolean, isMarkedForDelete: boolean): {
+function getEmotionItemClasses(
+  isSelected: boolean,
+  isMarkedForDelete: boolean,
+): {
   button: string;
   text: ITextProps;
 } {
@@ -61,7 +76,11 @@ interface Props {
   onRemove: (ids: number[]) => void;
 }
 
-export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle: toggleEmotion, onRemove }: Props) {
+export default function EmotionsDrawer({
+  selectedIds: selectedEmotions,
+  onToggle: toggleEmotion,
+  onRemove,
+}: Props) {
   const { top, bottom } = useSafeAreaInsets();
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
@@ -69,9 +88,18 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data: emotions = [] } = useQuery({ ...emotionQueries.list(searchQuery), enabled: open });
-  const { data: uncategorizedCustom = [] } = useQuery({ ...emotionQueries.uncategorized(searchQuery), enabled: open });
-  const { data: categories = [] } = useQuery({ ...categoryQueries.list("", "emotion"), enabled: open });
+  const { data: emotions = [] } = useQuery({
+    ...emotionQueries.list(searchQuery),
+    enabled: open,
+  });
+  const { data: uncategorizedCustom = [] } = useQuery({
+    ...emotionQueries.uncategorized(searchQuery),
+    enabled: open,
+  });
+  const { data: categories = [] } = useQuery({
+    ...categoryQueries.list("", "emotion"),
+    enabled: open,
+  });
   const createCategory = useMutation(categoryMutations.create());
   const deleteCategory = useMutation(categoryMutations.remove());
   const createEmotion = useMutation(emotionMutations.create());
@@ -88,12 +116,14 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
   const isSelectionMode = deletingIds.length > 0;
 
   const toggleForm = (form: ActiveForm) => {
-    setActiveForm(current => current === form ? "none" : form);
+    setActiveForm((current) => (current === form ? "none" : form));
   };
 
-  const onSubmitEmotion = (data: Pick<EmotionInsert, "name" | "categoryId">) => {
+  const onSubmitEmotion = (
+    data: Pick<EmotionInsert, "name" | "categoryId">,
+  ) => {
     createEmotion.mutate(data, {
-      onSuccess: emotion => {
+      onSuccess: (emotion) => {
         toggleEmotion(emotion.id);
         itemForm.reset({ name: "", categoryId: data.categoryId ?? null });
         setActiveForm("none");
@@ -104,22 +134,28 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
   const handleInstantCreate = () => {
     const name = searchQuery.trim();
     if (!name) return;
-    createEmotion.mutate({ name, categoryId: null }, {
-      onSuccess: emotion => {
-        toggleEmotion(emotion.id);
-        setSearchQuery("");
+    createEmotion.mutate(
+      { name, categoryId: null },
+      {
+        onSuccess: (emotion) => {
+          toggleEmotion(emotion.id);
+          setSearchQuery("");
+        },
       },
-    });
+    );
   };
 
   const onSubmitCategory = (data: { name: string }) => {
-    createCategory.mutate({ ...data, type: "emotion" }, {
-      onSuccess: category => {
-        itemForm.setValue("categoryId", category.id);
-        categoryForm.reset({ name: "" });
-        setActiveForm("none");
+    createCategory.mutate(
+      { ...data, type: "emotion" },
+      {
+        onSuccess: (category) => {
+          itemForm.setValue("categoryId", category.id);
+          categoryForm.reset({ name: "" });
+          setActiveForm("none");
+        },
       },
-    });
+    );
   };
 
   const handleDeleteCategory = (categoryId: number, emotionIds: number[]) => {
@@ -127,14 +163,14 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
       onSuccess: () => {
         if (emotionIds.length > 0) {
           onRemove(emotionIds);
-          setDeletingIds(ids => ids.filter(id => !emotionIds.includes(id)));
+          setDeletingIds((ids) => ids.filter((id) => !emotionIds.includes(id)));
         }
       },
     });
   };
 
   const toggleDeleteId = (emotionId: number) => {
-    setDeletingIds(ids => toggleSelectedId(ids, emotionId));
+    setDeletingIds((ids) => toggleSelectedId(ids, emotionId));
   };
 
   const handleEmotionPress = (emotionId: number) => {
@@ -156,14 +192,18 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
 
   return (
     <>
-      <NavButton Icon={Drama} badge={selectedEmotions.length} onPress={() => {
-        setSearchQuery("");
-        setActiveForm("none");
-        setDeletingIds([]);
-        itemForm.reset({ name: "", categoryId: null });
-        categoryForm.reset({ name: "" });
-        setOpen(true);
-      }}>
+      <NavButton
+        Icon={Drama}
+        badge={selectedEmotions.length}
+        onPress={() => {
+          setSearchQuery("");
+          setActiveForm("none");
+          setDeletingIds([]);
+          itemForm.reset({ name: "", categoryId: null });
+          categoryForm.reset({ name: "" });
+          setOpen(true);
+        }}
+      >
         Emoções
       </NavButton>
       <Drawer
@@ -182,9 +222,7 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
               <X size={18} color={colors.foreground} />
             </DrawerCloseButton>
             <VStack space="xs" className="flex-1">
-              <Text variant="heading">
-                O que você está sentindo?
-              </Text>
+              <Text variant="heading">O que você está sentindo?</Text>
               <Text variant="secondary" size="xs">
                 Selecione ou crie emoções para esta nota
               </Text>
@@ -209,20 +247,29 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
           <HStack space="sm" className="mb-2">
             <Pressable
               onPress={() => toggleForm("item")}
-              className={`flex-1 h-10 rounded-xl flex-row items-center justify-center gap-1.5 border ${activeForm === "item"
-                ? "bg-primary border-primary"
-                : "bg-card border-border/85"
-                }`}
+              className={`flex-1 h-10 rounded-xl flex-row items-center justify-center gap-1.5 border ${
+                activeForm === "item"
+                  ? "bg-primary border-primary"
+                  : "bg-card border-border/85"
+              }`}
             >
               <Plus
                 size={15}
-                color={activeForm === "item" ? colors.primaryForeground : colors.foreground}
+                color={
+                  activeForm === "item"
+                    ? colors.primaryForeground
+                    : colors.foreground
+                }
               />
               <Text
                 variant="body"
                 size="xs"
                 weight="semibold"
-                className={activeForm === "item" ? "text-primary-foreground" : "text-foreground"}
+                className={
+                  activeForm === "item"
+                    ? "text-primary-foreground"
+                    : "text-foreground"
+                }
               >
                 Nova emoção
               </Text>
@@ -230,20 +277,29 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
 
             <Pressable
               onPress={() => toggleForm("category")}
-              className={`flex-1 h-10 rounded-xl flex-row items-center justify-center gap-1.5 border ${activeForm === "category"
-                ? "bg-primary border-primary"
-                : "bg-card border-border/85"
-                }`}
+              className={`flex-1 h-10 rounded-xl flex-row items-center justify-center gap-1.5 border ${
+                activeForm === "category"
+                  ? "bg-primary border-primary"
+                  : "bg-card border-border/85"
+              }`}
             >
               <FolderPlus
                 size={15}
-                color={activeForm === "category" ? colors.primaryForeground : colors.foreground}
+                color={
+                  activeForm === "category"
+                    ? colors.primaryForeground
+                    : colors.foreground
+                }
               />
               <Text
                 variant="body"
                 size="xs"
                 weight="semibold"
-                className={activeForm === "category" ? "text-primary-foreground" : "text-foreground"}
+                className={
+                  activeForm === "category"
+                    ? "text-primary-foreground"
+                    : "text-foreground"
+                }
               >
                 Nova categoria
               </Text>
@@ -270,7 +326,9 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                           maxLength={40}
                           autoFocus
                           returnKeyType="done"
-                          onSubmitEditing={itemForm.handleSubmit(onSubmitEmotion)}
+                          onSubmitEditing={itemForm.handleSubmit(
+                            onSubmitEmotion,
+                          )}
                         />
                       </Input>
                       <Button
@@ -306,11 +364,14 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                         return (
                           <Pressable
                             key={id}
-                            onPress={() => field.onChange(isSelected ? null : id)}
-                            className={`flex-row items-center h-7 rounded-lg px-2.5 gap-1 border ${isSelected
-                              ? "bg-blue-50 border-blue-900"
-                              : "bg-card border-border/85"
-                              }`}
+                            onPress={() =>
+                              field.onChange(isSelected ? null : id)
+                            }
+                            className={`flex-row items-center h-7 rounded-lg px-2.5 gap-1 border ${
+                              isSelected
+                                ? "bg-blue-50 border-blue-900"
+                                : "bg-card border-border/85"
+                            }`}
                           >
                             {isSelected && <Check size={12} color="#1E4E8C" />}
                             <Text
@@ -351,7 +412,9 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                           maxLength={30}
                           autoFocus
                           returnKeyType="done"
-                          onSubmitEditing={categoryForm.handleSubmit(onSubmitCategory)}
+                          onSubmitEditing={categoryForm.handleSubmit(
+                            onSubmitCategory,
+                          )}
                         />
                       </Input>
                       <Button
@@ -379,33 +442,35 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
             className="flex-1 mt-2 mb-2"
             showsVerticalScrollIndicator={false}
           >
-            {searchQuery.trim().length > 0 && !hasEmotion(emotions, searchQuery, uncategorizedCustom) && (
-              <VStack space="sm" className="mb-5">
-                {emotions.length === 0 && uncategorizedCustom.length === 0 && (
-                  <Text variant="secondary">
-                    Nenhuma emoção com esse nome ainda.
-                  </Text>
-                )}
-                <Pressable
-                  disabled={createEmotion.isPending}
-                  onPress={handleInstantCreate}
-                  className="flex-row items-center h-14 rounded-xl border-2 border-primary px-3.5 gap-3 active:opacity-80"
-                >
-                  <View className="w-8 h-8 rounded-full bg-primary items-center justify-center">
-                    <Plus size={16} color={colors.primaryForeground} />
-                  </View>
-                  <VStack className="flex-1">
-                    <Text variant="heading" size="base">
-                      Criar “{searchQuery.trim()}”
-                    </Text>
-                    <Text variant="secondary" size="xs">
-                      Adicionar às suas emoções
-                    </Text>
-                  </VStack>
-                  <CornerDownLeft size={18} color={colors.mutedForeground} />
-                </Pressable>
-              </VStack>
-            )}
+            {searchQuery.trim().length > 0 &&
+              !hasEmotion(emotions, searchQuery, uncategorizedCustom) && (
+                <VStack space="sm" className="mb-5">
+                  {emotions.length === 0 &&
+                    uncategorizedCustom.length === 0 && (
+                      <Text variant="secondary">
+                        Nenhuma emoção com esse nome ainda.
+                      </Text>
+                    )}
+                  <Pressable
+                    disabled={createEmotion.isPending}
+                    onPress={handleInstantCreate}
+                    className="flex-row items-center h-14 rounded-xl border-2 border-primary px-3.5 gap-3 active:opacity-80"
+                  >
+                    <View className="w-8 h-8 rounded-full bg-primary items-center justify-center">
+                      <Plus size={16} color={colors.primaryForeground} />
+                    </View>
+                    <VStack className="flex-1">
+                      <Text variant="heading" size="base">
+                        Criar “{searchQuery.trim()}”
+                      </Text>
+                      <Text variant="secondary" size="xs">
+                        Adicionar às suas emoções
+                      </Text>
+                    </VStack>
+                    <CornerDownLeft size={18} color={colors.mutedForeground} />
+                  </Pressable>
+                </VStack>
+              )}
 
             {uncategorizedCustom.length > 0 && (
               <VStack className="mb-5" space="sm">
@@ -427,7 +492,10 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                   {uncategorizedCustom.map((item) => {
                     const isSelected = selectedEmotions.includes(item.id);
                     const isMarkedForDelete = deletingIds.includes(item.id);
-                    const itemClasses = getEmotionItemClasses(isSelected, isMarkedForDelete);
+                    const itemClasses = getEmotionItemClasses(
+                      isSelected,
+                      isMarkedForDelete,
+                    );
 
                     return (
                       <Pressable
@@ -439,9 +507,7 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                         {isSelected && !isMarkedForDelete && (
                           <Check size={14} color="#1E4E8C" />
                         )}
-                        <Text {...itemClasses.text}>
-                          {item.name}
-                        </Text>
+                        <Text {...itemClasses.text}>{item.name}</Text>
                       </Pressable>
                     );
                   })}
@@ -462,7 +528,12 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                           Criada por você
                         </Text>
                         <Pressable
-                          onPress={() => handleDeleteCategory(cat.id, cat.emotions.map(e => e.id))}
+                          onPress={() =>
+                            handleDeleteCategory(
+                              cat.id,
+                              cat.emotions.map((e) => e.id),
+                            )
+                          }
                           hitSlop={8}
                         >
                           <Trash2 size={14} color="#ef4444" />
@@ -474,8 +545,12 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                     {cat.emotions.map((item) => {
                       const isSelected = selectedEmotions.includes(item.id);
                       const isMarkedForDelete = deletingIds.includes(item.id);
-                      const isDisabled = isSelectionMode && item.userId === null;
-                      const itemClasses = getEmotionItemClasses(isSelected, isMarkedForDelete);
+                      const isDisabled =
+                        isSelectionMode && item.userId === null;
+                      const itemClasses = getEmotionItemClasses(
+                        isSelected,
+                        isMarkedForDelete,
+                      );
 
                       return (
                         <Pressable
@@ -492,14 +567,16 @@ export default function EmotionsDrawer({ selectedIds: selectedEmotions, onToggle
                           {isSelected && !isMarkedForDelete && (
                             <Check size={14} color="#1E4E8C" />
                           )}
-                          <Text {...itemClasses.text}>
-                            {item.name}
-                          </Text>
+                          <Text {...itemClasses.text}>{item.name}</Text>
                         </Pressable>
                       );
                     })}
                     {cat.emotions.length === 0 && (
-                      <Text variant="caption" weight="normal" className="italic">
+                      <Text
+                        variant="caption"
+                        weight="normal"
+                        className="italic"
+                      >
                         Nenhuma emoção nesta categoria ainda.
                       </Text>
                     )}

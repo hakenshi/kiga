@@ -31,7 +31,10 @@ export function firstErrorResolver<TInput extends FieldValues, TOutput>(
   };
 }
 
-export async function validate<T extends { input: unknown; output: unknown }, R = unknown>(
+export async function validate<
+  T extends { input: unknown; output: unknown },
+  R = unknown,
+>(
   schema: z.ZodType<T["output"], T["input"]>,
   formData: T["input"],
   callback: (data: T["output"]) => R | Promise<R>,
@@ -45,7 +48,8 @@ export async function validate<T extends { input: unknown; output: unknown }, R 
 
     return await callback(result.data);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Falha ao validar os dados.";
+    const message =
+      error instanceof Error ? error.message : "Falha ao validar os dados.";
     useToastStore.getState().showError(message, error);
     throw error;
   }
