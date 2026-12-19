@@ -9,6 +9,7 @@ export type NoteType = (
 )
 export type NotesDocument = {
   _id: ObjectId
+  externalNoteId: number
   patientId: ObjectId
   userId: ObjectId
   mood: {
