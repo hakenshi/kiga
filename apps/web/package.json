@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@abacatepay/sdk": "^3.1.1",
     "@base-ui/react": "^1.9.0",
     "@better-auth/mongo-adapter": "^1.7.30",
     "@hookform/resolvers": "catalog:",
