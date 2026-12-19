@@ -1,16 +1,22 @@
 # Kiga
 
-> Aplicativo de Terapia Cognitivo-Comportamental (TCC) focado em simplicidade, flexibilidade e privacidade absoluta.
+> Diário de Terapia Cognitivo-Comportamental (TCC) que funciona offline por padrão.
 
 O **Kiga** é um software de registro e acompanhamento de pensamentos, emoções, atividades e humor. Inspirado no Cogni, porém desenhado com interface moderna, flexibilidade para gerenciar registros e uma arquitetura _local-first_ orientada à privacidade.
+
+## Licença
+
+Você pode ler o código para entender como o Kiga funciona e como trata seus dados. A [licença de consulta](LICENSE) exige autorização prévia por escrito para modificar, executar ou redistribuir o código do Kiga. As instruções de desenvolvimento abaixo se destinam a pessoas autorizadas.
+
+O código de terceiros mantém suas próprias licenças. Consulte o [aviso MIT da Expo](THIRD_PARTY_NOTICES).
 
 ---
 
 ## 🔒 Princípios de Privacidade
 
-1. **Local-First por Padrão**: Todos os dados (pensamentos, registros, humor) vivem no banco SQLite local do próprio dispositivo móvel.
-2. **Zero-Knowledge**: O servidor não tem acesso aos pensamentos dos usuários.
-3. **Backup Criptografado Opcional**: O usuário pode optar por criar uma conta para sincronizar backups em nuvem. O banco de dados do celular é criptografado antes de ser enviado ao servidor.
+O Kiga salva seu diário em um banco SQLite no seu celular. Você pode escrever e reler seus registros sem internet. Por padrão, a gente não recebe uma cópia do que você escreve.
+
+Estamos planejando duas opções independentes: compartilhar registros que você escolher com seu terapeuta e guardar uma cópia do diário na nuvem do Kiga para recuperação. Nenhuma delas está disponível no aplicativo hoje.
 
 ---
 

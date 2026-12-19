@@ -1,5 +1,6 @@
 {
   "name": "kiga",
+  "license": "SEE LICENSE IN LICENSE",
   "devDependencies": {
     "@kiga/oxlint-config": "workspace:*",
     "@kiga/typescript-config": "workspace:*",

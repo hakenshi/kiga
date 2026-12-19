@@ -1,21 +1,25 @@
-The MIT License (MIT)
+Kiga — Licença de consulta do código-fonte
 
-Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)
+Copyright © 2026 hakenshi
+Todos os direitos não concedidos expressamente ficam reservados.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Esta licença se aplica ao código-fonte e aos demais materiais originais do
+Kiga neste repositório.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Você pode ler e examinar o código-fonte, inclusive para entender como o
+Kiga trata os dados do diário. Essa permissão inclui as cópias técnicas
+necessárias para a leitura.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Qualquer outro uso desses materiais, incluindo modificar, compilar, executar,
+reutilizar, publicar ou redistribuir o código, no todo ou em parte, exige
+autorização prévia e por escrito do titular dos direitos. Esta licença não
+concede permissão para usar ou alterar o nome, o logotipo ou outros elementos
+da identidade visual do Kiga em produtos ou serviços.
+
+Essas condições não limitam direitos assegurados pela legislação aplicável,
+permissões já concedidas para versões anteriores nem permissões concedidas
+pelos termos da plataforma de hospedagem, como a criação de forks de um
+repositório público dentro do GitHub.
+
+Materiais de terceiros continuam sujeitos às respectivas licenças. O aviso
+de licença MIT da Expo está em THIRD_PARTY_NOTICES.
