@@ -91,6 +91,7 @@
       "name": "web",
       "version": "0.1.0",
       "dependencies": {
+        "@abacatepay/sdk": "^3.1.1",
         "@base-ui/react": "^1.9.0",
         "@better-auth/mongo-adapter": "^1.7.30",
         "@hookform/resolvers": "catalog:",
@@ -152,6 +153,12 @@
     "zod": "^4.6.5",
   },
   "packages": {
+    "@abacatepay/rest": ["@abacatepay/rest@1.1.0", "", {}, "sha512-RS6iKZ4ZVMmNbbihix460r2ljty4U9yx7PZMb/fuhFKnb2/zh7+cSHHiKjczvwwowmbzDQyqLCV8ej6t7PEc4g=="],
+
+    "@abacatepay/sdk": ["@abacatepay/sdk@3.1.1", "", { "dependencies": { "@abacatepay/rest": "^1.1.0", "@abacatepay/types": "^4.1.0" } }, "sha512-qJuOUQPNzxymQ6VYSCq3taxiftax6GG2uZmKvw1mkchfV9epN6FfmFedOGMvwwXdFrX4lkHGUdw0IdVzUwcyAA=="],
+
+    "@abacatepay/types": ["@abacatepay/types@4.1.1", "", {}, "sha512-5f6ItMbP2dwAs791I9T88w+gjGwNr0fLjkVv9tX2UuR9XLA8jRTxm3xo5Y5ryUwHyyo+VAVo+GfALgkJwx3zWg=="],
+
     "@adobe/react-spectrum": ["@adobe/react-spectrum@3.47.7", "", { "dependencies": { "@internationalized/date": "^3.12.4", "@react-types/shared": "^3.37.0", "@spectrum-icons/ui": "^3.7.2", "@spectrum-icons/workflow": "^4.3.2", "@swc/helpers": "^0.5.0", "client-only": "^0.0.1", "clsx": "^2.0.0", "react-aria": "3.53.1", "react-aria-components": "1.22.1", "react-stately": "3.51.0", "react-transition-group": "^4.4.5", "use-sync-external-store": "^1.6.0" }, "peerDependencies": { "react": "^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1", "react-dom": "^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1" } }, "sha512-INOX8DJ4npYlgdfBEROB9CcQsbKW0Ux4k54U4jw60ecSEmOAvepRYC80vFdXN+cd2UH3z5obam2efIj1nwGNEg=="],
 
     "@adobe/react-spectrum-ui": ["@adobe/react-spectrum-ui@1.2.1", "", { "peerDependencies": { "react": "^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0", "react-dom": "^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0" } }, "sha512-wcrbEE2O/9WnEn6avBnaVRRx88S5PLFsPLr4wffzlbMfXeQsy+RMQwaJd3cbzrn18/j04Isit7f7Emfn0dhrJA=="],

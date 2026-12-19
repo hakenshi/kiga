@@ -1,8 +1,16 @@
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { databaseName } from "./setup";
 import { Mongo } from "@/lib/mongo";
-import { test, expect } from "bun:test";
 
-test("test connection mongo connection", async () => {
-  const db = new Mongo();
-  const connect = await db.testConnection();
-  expect(connect).toBe(true);
+beforeAll(async () => {
+  expect(Mongo.db.databaseName).toBe(databaseName);
+  await Mongo.db.client.connect();
+});
+
+afterAll(async () => {
+  await Mongo.db.client.close();
+});
+
+test("a conexão responde ao ping no banco de testes", async () => {
+  expect(await new Mongo().testConnection()).toBe(true);
 });
