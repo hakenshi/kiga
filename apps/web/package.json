@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "db:indexes": "bun --conditions=react-server src/lib/mongo/create-indexes.ts"
   },
   "dependencies": {
     "@abacatepay/sdk": "^3.1.1",
