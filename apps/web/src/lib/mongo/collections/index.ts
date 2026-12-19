@@ -9,7 +9,6 @@ export const usersCollection = Mongo.db.collection<UserDocument>("user");
 export const notesCollection = Mongo.db.collection<NotesDocument>("notes")
 export const patientsCollection = Mongo.db.collection<PatitentsDocument>("patients")
 export const billingWebhooksCollection = Mongo.db.collection<BillingWebhookEventsDocument>("billing_webhook_events")
-
 export const billingCheckout = Mongo.db.collection<BillingCheckoutsDocument>("billing_checkouts")
-
 export const billingSubscriptions = Mongo.db.collection<BillingSubscritionsDocument>("billing_subscriptions")
+
