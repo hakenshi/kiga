@@ -1,0 +1,1 @@
+ALTER TABLE `behaviors` RENAME COLUMN "content" TO "name";

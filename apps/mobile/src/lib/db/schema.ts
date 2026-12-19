@@ -97,7 +97,6 @@ export const themes = sqliteTable("themes", {
     .references(() => fonts.id),
   noteFontSize: integer().notNull().default(16),
 });
-
 export const fonts = sqliteTable("fonts", {
   id: integer().primaryKey({ autoIncrement: true }),
   userId: integer().references(() => users.id, { onDelete: "cascade" }),
@@ -124,7 +123,6 @@ export const profileImages = sqliteTable("profile_images", {
   active: integer({ mode: "boolean" }).notNull().default(true),
   url: text().notNull(),
 });
-
 export const categories = sqliteTable("categories", {
   id: integer().primaryKey({ autoIncrement: true }),
   userId: integer().references(() => users.id, { onDelete: "cascade" }),
@@ -136,7 +134,6 @@ export const categories = sqliteTable("categories", {
     .$defaultFn(() => new Date()),
   deletedAt: integer({ mode: "timestamp" }),
 });
-
 export const moods = sqliteTable("moods", {
   id: integer().primaryKey({ autoIncrement: true }),
   userId: integer().references(() => users.id, { onDelete: "cascade" }),
@@ -255,7 +252,7 @@ export const behaviors = sqliteTable("behaviors", {
   categoryId: integer().references(() => categories.id, {
     onDelete: "set null",
   }),
-  content: text(),
+  name: text(),
   icon: text(),
   orderIndex: integer().notNull().default(0),
   deletedAt: integer({ mode: "timestamp" }),

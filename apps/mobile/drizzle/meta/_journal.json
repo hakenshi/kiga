@@ -288,6 +288,13 @@
       "when": 1797441705218,
       "tag": "0040_worried_sheva_callister",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1797682408790,
+      "tag": "0041_numerous_night_thrasher",
+      "breakpoints": true
     }
   ]
 }
