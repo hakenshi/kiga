@@ -20,7 +20,6 @@ const profile = z
       .optional(),
   })
   .refine((data) => data.name !== undefined || data.image !== undefined);
-
 export async function createAccount(input: z.input<typeof registration>) {
   await auth.api.signUpEmail({
     headers: await headers(),
