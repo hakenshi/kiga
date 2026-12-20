@@ -1,0 +1,82 @@
+"use client"
+
+import { Controller, useForm } from "react-hook-form";
+import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "../ui/input-group";
+import { LockIcon, MailIcon } from "lucide-react"
+import { Button } from "../ui/button";
+import Link from "next/link";
+const loginSchema = z.strictObject({
+  email: z.email(),
+  password: z.string(),
+});
+
+type LoginSchema = z.infer<typeof loginSchema>;
+export default function LoginForm() {
+  const form = useForm<LoginSchema>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  return (
+    <form className="max-w-md w-full" onSubmit={() => console.log("boop")} id="login-form">
+      <FieldGroup>
+        <Controller
+          control={form.control}
+          name="email"
+          render={({ field, fieldState }) => (
+            <Field>
+              <FieldLabel className="font-bold text-base">Email</FieldLabel>
+              <InputGroup className="mih-h-12 gap-3 px-4">
+                <InputGroupAddon>
+                  <MailIcon className="size-5" />
+                </InputGroupAddon>
+                <InputGroupInput className="text-base h-14" placeholder="seuemail@exemplo.com" {...field} />
+              </InputGroup>
+            </Field>
+          )}
+        />
+        <Controller
+          control={form.control}
+          name="password"
+          render={({ field, fieldState }) => (
+            <Field className="space-y-2">
+              <FieldLabel className="font-bold text-base">Senha</FieldLabel>
+              <InputGroup className="mih-h-12 gap-3 px-4">
+                <InputGroupAddon>
+                  <LockIcon className="size-5" />
+                </InputGroupAddon>
+                <InputGroupInput placeholder="••••••••••••" className="text-base h-14" {...field} />
+              </InputGroup>
+              <div className="flex justify-end mt-4">
+                <Link href="/recover-password" className="text-sm font-semibold">Esqueci minha senha</Link>
+              </div>
+            </Field>
+          )}
+        />
+        <Field>
+          <Button type="submit" className="w-full" rounding="full">
+            Entrar
+          </Button>
+          <div className="flex justify-center mt-4">
+            <span className="inline-flex gap-2 text-sm">
+              <p>Ainda não tem conta?</p>
+              <Link href="/signup" className="font-bold hover:cursor-pointer">
+                Clique aqui
+              </Link>
+            </span>
+          </div>
+        </Field>
+      </FieldGroup>
+    </form>
+  );
+}
