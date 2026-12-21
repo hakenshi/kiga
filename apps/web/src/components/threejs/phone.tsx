@@ -30,6 +30,10 @@ interface PhoneSettings {
   /** Inclinação em graus. */
   tilt?: number;
   typing?: boolean;
+  /** Incrementar para disparar o efeito de clique no botão Salvar. */
+  saveSignal?: number;
+  onPhraseChange?: (text: string) => void;
+  onPhraseComplete?: (text: string) => void;
 }
 
 export interface PhoneProps extends AnimationProps {
@@ -39,6 +43,10 @@ export interface PhoneProps extends AnimationProps {
   /** Inclinação em graus. */
   tilt?: number;
   typing?: boolean;
+  /** Incrementar para disparar o efeito de clique no botão Salvar. */
+  saveSignal?: number;
+  onPhraseChange?: (text: string) => void;
+  onPhraseComplete?: (text: string) => void;
 }
 
 function buildSegments(phrases: string[], typing: boolean) {
@@ -68,13 +76,28 @@ function setup({ model, canvas, timeline, camera, render }: ModelScene) {
   const display = bindScreen(model, canvas, render);
   let segments: PhraseSegment[] = [];
   let layoutKey = "";
+  let lastNotified = "";
+  let lastCompletedIndex = -1;
+  let lastSaveSignal = 0;
+  let lastSettings: PhoneSettings | undefined;
+  const saveState = { value: 0 };
+  let saveTween: gsap.core.Tween | undefined;
 
-  camera.position.set(0.01, 0.0438, 1);
+  camera.position.set(0, 0, 1);
 
-  return ({ screen, phrases, typing = true, tilt = -14 }: PhoneSettings) => {
+  const applyFrame = (settings: PhoneSettings) => {
+    const {
+      screen,
+      phrases,
+      typing = true,
+      tilt = -14,
+      onPhraseChange,
+      onPhraseComplete,
+    } = settings;
     const nextKey = `${typing ? 1 : 0}:${phrases.map((text) => Array.from(text).length).join(",")}`;
     if (nextKey !== layoutKey) {
       layoutKey = nextKey;
+      lastCompletedIndex = -1;
       const built = buildSegments(phrases, typing);
       segments = built.segments;
       timeline.clear().to({}, { duration: built.totalDuration }).totalTime(0, true);
@@ -92,11 +115,23 @@ function setup({ model, canvas, timeline, camera, render }: ModelScene) {
     const segment = segments[activeIndex];
     const local = Math.max(0, time - segment.start);
 
+    if (segment.text !== lastNotified) {
+      lastNotified = segment.text;
+      onPhraseChange?.(segment.text);
+    }
+
     const enter = easeEnter(Math.min(1, local / ENTER_DURATION));
     const typingProgress =
       typing && segment.typingDuration > 0
         ? Math.min(1, local / segment.typingDuration)
         : 1;
+
+    if (typingProgress < 0.5 && lastCompletedIndex === activeIndex) {
+      lastCompletedIndex = -1;
+    } else if (typingProgress >= 1 && lastCompletedIndex !== activeIndex) {
+      lastCompletedIndex = activeIndex;
+      onPhraseComplete?.(segment.text);
+    }
     const exit = easeExit(
       Math.max(0, Math.min(1, (local - segment.exitOffset) / EXIT_DURATION)),
     );
@@ -114,7 +149,39 @@ function setup({ model, canvas, timeline, camera, render }: ModelScene) {
       progress: typingProgress,
       opacity,
       offsetY,
+      saving: saveState.value,
     });
+  };
+
+  return (settings: PhoneSettings) => {
+    lastSettings = settings;
+    const signal = settings.saveSignal ?? 0;
+    if (signal !== lastSaveSignal) {
+      lastSaveSignal = signal;
+      if (signal > 0) {
+        saveTween?.kill();
+        saveState.value = 0.01;
+        saveTween = gsap.to(saveState, {
+          value: 1,
+          duration: 0.65,
+          ease: "none",
+          onUpdate: () => {
+            if (lastSettings) {
+              applyFrame(lastSettings);
+              render();
+            }
+          },
+          onComplete: () => {
+            saveState.value = 0;
+            if (lastSettings) {
+              applyFrame(lastSettings);
+              render();
+            }
+          },
+        });
+      }
+    }
+    applyFrame(settings);
   };
 }
 
@@ -124,6 +191,9 @@ export default function Phone({
   texts,
   tilt,
   typing = true,
+  saveSignal,
+  onPhraseChange,
+  onPhraseComplete,
   ...props
 }: PhoneProps) {
   const fallback =
@@ -142,10 +212,18 @@ export default function Phone({
     <ModelCanvas
       label="Editor do Kiga"
       src="/threejs/celular.glb"
-      view={[0.099, 0.09034]}
+      view={[0.118, 0.174]}
       setup={setup}
       duration={duration ?? totalDuration}
-      settings={{ screen, phrases, tilt, typing }}
+      settings={{
+        screen,
+        phrases,
+        tilt,
+        typing,
+        saveSignal,
+        onPhraseChange,
+        onPhraseComplete,
+      }}
       still={still}
       lightIntensity={0.8}
       {...props}
