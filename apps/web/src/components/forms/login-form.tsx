@@ -12,6 +12,7 @@ import {
 import { LockIcon, MailIcon } from "lucide-react"
 import { Button } from "../ui/button";
 import Link from "next/link";
+
 const loginSchema = z.strictObject({
   email: z.email(),
   password: z.string(),
