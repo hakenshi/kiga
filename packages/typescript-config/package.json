@@ -5,6 +5,7 @@
   "files": [
     "base.json",
     "bun.json",
+    "react.json",
     "react-native.json"
   ]
 }
