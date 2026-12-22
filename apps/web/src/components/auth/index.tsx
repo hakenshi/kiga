@@ -6,7 +6,7 @@ export default function AuthPageShell({children}: PropsWithChildren) {
     <main className="relative flex min-h-screen items-center justify-center p-5">
       <div className="pointer-events-none fixed inset-0 -z-10">
         <Image
-          src="/login-bg-poster.png"
+          src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeIHkk0fpsKf7lW1LvUSie84zdmaCJrAEbyDMXo"
           alt=""
           unoptimized
           fill
