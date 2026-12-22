@@ -1,7 +1,7 @@
 import FaqSection from "@/sections/faq-section";
 import HeroFeedShowcase, { type DiaryNote } from "@/sections/hero-feed-showcase";
 import LandingFooter from "@/sections/landing-footer";
-import LandingTheme, { useLandingTheme } from "@/sections/landing-theme";
+import { useLandingTheme } from "@/sections/landing-theme";
 import PrivacySection from "@/sections/privacy-section";
 import ThemesSection from "@/sections/themes-section";
 import { Button } from "@kiga/ui/components/button";

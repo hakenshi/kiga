@@ -1,7 +1,7 @@
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Check, Moon, Play, Shuffle, SlidersHorizontal, Sun } from "lucide-react";
+import { Check, SlidersHorizontal } from "lucide-react";
 import { useRef, useState } from "react";
 import { useLandingTheme } from "@/sections/landing-theme";
 import PhoneFan from "@kiga/ui/threejs/phone-fan";
