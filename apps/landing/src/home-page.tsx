@@ -58,7 +58,7 @@ export default function HomePage() {
   const theme = useLandingTheme()
   return (
     <>
-      <header className="px-20 py-5 my-5 flex justify-between items-center">
+      <header className="px-5 lg:px-20 py-5 my-5 flex justify-between items-center">
         <div>
           <a href="/">
             <span
@@ -69,7 +69,7 @@ export default function HomePage() {
             />
           </a>
         </div>
-        <div className="space-x-4 flex item">
+        <div className="hidden space-x-4 lg:flex">
           <a href="/" className="font-bold">
             O aplicativo
           </a>

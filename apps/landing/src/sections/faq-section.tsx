@@ -54,9 +54,9 @@ export default function FaqSection() {
     <section
       ref={sectionRef}
       id="duvidas"
-      className="mx-auto grid w-full max-w-7xl grid-cols-[2fr_3fr] gap-16 px-14 py-40"
+      className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-24 sm:px-14 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:py-40"
     >
-      <h2 data-reveal="" className="text-6xl leading-tight font-semibold">
+      <h2 data-reveal="" className="text-4xl leading-tight sm:text-5xl xl:text-6xl font-semibold">
         Dúvidas
         <br />
         frequentes

@@ -192,7 +192,7 @@ export default function PrivacySection() {
       id="privacidade"
       className="relative h-[280vh] bg-background text-foreground"
     >
-      <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden px-6">
+      <div className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden px-6">
         {/* Palavras ocupando a seção inteira, atrás do cadeado e do texto */}
         <div
           ref={wordsRef}
@@ -216,11 +216,12 @@ export default function PrivacySection() {
         </div>
 
         <div ref={stageRef} className="relative z-10 flex w-full flex-col items-center will-change-transform">
-          <div className="flex justify-center py-8">
+          <div className="flex justify-center py-4 md:py-8">
             <div ref={padlockWrapRef} className="relative z-10 will-change-transform">
               <div ref={padlockFloatRef} className="will-change-transform">
                 <Padlock
                   size="lg"
+                  className="w-64 md:w-96"
                   angle={180}
                   color={colors.primary}
                   autoplay={false}
@@ -233,11 +234,11 @@ export default function PrivacySection() {
           {/* Conteúdo revelado quando o cadeado abre */}
           <div
             ref={contentRef}
-            className="relative z-10 mt-2 flex w-full max-w-xl flex-col items-center px-6 text-center"
+            className="relative z-10 mt-2 flex w-full max-w-xl flex-col items-center md:px-6 text-center"
           >
             <h2
               data-reveal=""
-              className="text-4xl font-medium tracking-tight leading-[1.08] md:text-6xl will-change-transform"
+              className="text-3xl font-medium sm:text-4xl tracking-tight leading-[1.08] md:text-6xl will-change-transform"
             >
               O que você escreve
               <br />

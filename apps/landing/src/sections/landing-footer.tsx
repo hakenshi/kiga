@@ -37,10 +37,10 @@ export default function LandingFooter() {
   return (
     <footer
       ref={footerRef}
-      className="flex h-svh min-h-[720px] flex-col overflow-hidden border-t border-border px-14"
+      className="flex h-svh min-h-[720px] flex-col overflow-hidden border-t border-border px-5 sm:px-14"
     >
       <div className="flex flex-col items-center pt-[12vh] text-center">
-        <h2 data-reveal="" className="text-8xl font-semibold tracking-tight">
+        <h2 data-reveal="" className="text-5xl font-semibold text-balance sm:text-6xl lg:text-7xl xl:text-8xl tracking-tight">
           A primeira página é sua.
         </h2>
         <div data-reveal="" className="mt-10 flex items-center gap-3">
@@ -59,14 +59,14 @@ export default function LandingFooter() {
         <Diary className="h-full w-auto max-w-full" color={colors.primary} />
       </div>
 
-      <div className="grid grid-cols-3 items-center border-t border-border py-7 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-y-6 border-t border-border py-7 text-sm lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <span
           role="img"
           aria-label="Kiga"
           className="block size-8 bg-primary"
           style={{ mask: `url("${logo}") left center / contain no-repeat` }}
         />
-        <nav aria-label="Rodapé" className="flex justify-center gap-8 font-medium">
+        <nav aria-label="Rodapé" className="order-last flex w-full flex-wrap justify-between gap-x-4 gap-y-2 font-medium lg:order-none lg:justify-center lg:gap-8">
           <a href="#aplicativo">O aplicativo</a>
           <a href="#privacidade">Privacidade</a>
           <a href="#temas">Temas</a>

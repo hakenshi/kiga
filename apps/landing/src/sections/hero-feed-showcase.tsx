@@ -85,9 +85,6 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
         }
       };
 
-      // Celular do Feed começa fisicamente acima da borda superior da seção (sem fade)
-      gsap.set(feedPhone, { yPercent: -100 });
-
       // 1. Clique em Salvar: acontece uma vez, ao sair do topo
       ScrollTrigger.create({
         start: 60,
@@ -103,38 +100,58 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
         },
       });
 
-      // 2. Hero: sobe um pouco (antecipação) e desce para fora da seção, atrelado ao scroll
-      gsap
-        .timeline({
-          scrollTrigger: {
-            start: 60,
-            endTrigger: feedSection,
-            end: "top 65%",
-            scrub: 0.6,
-            invalidateOnRefresh: true,
-          },
-        })
-        .to(heroPhone, { y: -56, duration: 0.2, ease: "sine.out" })
-        .to(heroPhone, {
-          y: () => heroSection.offsetHeight,
-          duration: 0.8,
-          ease: "sine.inOut",
-        });
+      const media = gsap.matchMedia();
 
-      // 3. Feed: entra enquanto o da Hero termina de sair e chega antes de a seção prender
-      gsap
-        .timeline({
-          onComplete: () => setFeedReady(true),
-          scrollTrigger: {
-            trigger: feedSection,
-            start: "top 80%",
-            end: "top 15%",
-            scrub: 0.6,
-            onEnter: publishPendingPost,
-            onLeaveBack: () => setFeedReady(false),
+      // No celular as seções ficam empilhadas: a nota é publicada quando o feed aparece
+      media.add("(width < 64rem)", () => {
+        ScrollTrigger.create({
+          trigger: feedPhone,
+          start: "top 70%",
+          onEnter: () => {
+            publishPendingPost();
+            setFeedReady(true);
           },
-        })
-        .to(feedPhone, { yPercent: 0, duration: 1, ease: "sine.out" });
+          onLeaveBack: () => setFeedReady(false),
+        });
+      });
+
+      media.add("(width >= 64rem)", () => {
+        // Celular do Feed começa fisicamente acima da borda superior da seção (sem fade)
+        gsap.set(feedPhone, { yPercent: -100 });
+
+        // 2. Hero: sobe um pouco (antecipação) e desce para fora da seção, atrelado ao scroll
+        gsap
+          .timeline({
+            scrollTrigger: {
+              start: 60,
+              endTrigger: feedSection,
+              end: "top 65%",
+              scrub: 0.6,
+              invalidateOnRefresh: true,
+            },
+          })
+          .to(heroPhone, { y: -56, duration: 0.2, ease: "sine.out" })
+          .to(heroPhone, {
+            y: () => heroSection.offsetHeight,
+            duration: 0.8,
+            ease: "sine.inOut",
+          });
+
+        // 3. Feed: entra enquanto o da Hero termina de sair e chega antes de a seção prender
+        gsap
+          .timeline({
+            onComplete: () => setFeedReady(true),
+            scrollTrigger: {
+              trigger: feedSection,
+              start: "top 80%",
+              end: "top 15%",
+              scrub: 0.6,
+              onEnter: publishPendingPost,
+              onLeaveBack: () => setFeedReady(false),
+            },
+          })
+          .to(feedPhone, { yPercent: 0, duration: 1, ease: "sine.out" });
+      });
 
       ScrollTrigger.refresh();
     },
@@ -150,11 +167,11 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
     <div ref={rootRef}>
       <section
         ref={heroSectionRef}
-        className="relative overflow-hidden grid grid-cols-2 h-[calc(100svh-140px)] min-h-[700px]"
+        className="relative overflow-hidden grid lg:grid-cols-2 lg:h-[calc(100svh-140px)] lg:min-h-[700px]"
       >
         <HeroBackground className="absolute inset-0" />
-        <div className="relative z-10 px-14 mt-5 justify-center h-7/12 space-y-10">
-          <h2 className="text-8xl font-semibold">
+        <div className="relative z-10 px-5 sm:px-14 mt-5 justify-center lg:h-7/12 space-y-10">
+          <h2 className="text-[clamp(2.5rem,11.5vw,5rem)] leading-none lg:text-6xl xl:text-8xl font-semibold">
             O diário offline
             <br />
             que respeita
@@ -162,7 +179,7 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
             sua privacidade
             <br />
           </h2>
-          <ButtonGroup className="flex items-start gap-6">
+          <ButtonGroup className="flex flex-wrap items-start gap-x-6 gap-y-3">
             <Button variant="secondary">
               <SmartphoneIcon />
               <p>Baixar aplicativo</p>
@@ -173,9 +190,10 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
             </a>
           </ButtonGroup>
         </div>
-        <div ref={heroPhoneRef} className="relative z-10 pt-16 will-change-transform">
+        <div ref={heroPhoneRef} className="relative z-10 min-w-0 pt-12 lg:pt-16 will-change-transform">
           <Phone
             size="3xl"
+            className="mx-auto w-full max-w-lg lg:mx-0 lg:w-192 lg:max-w-none"
             screen={screen}
             notes={notes}
             saveSignal={saveSignal}
@@ -190,21 +208,21 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
         />
       </section>
 
-      <div aria-hidden="true" className="h-44 bg-background" />
+      <div aria-hidden="true" className="h-20 bg-background lg:h-44" />
 
       <section ref={feedSectionRef} id="aplicativo">
-        <div className="sticky top-0 overflow-hidden grid grid-cols-2 items-center min-h-screen px-14">
+        <div className="relative top-0 overflow-hidden grid grid-cols-1 gap-12 items-center px-5 sm:px-14 lg:sticky lg:min-h-screen lg:grid-cols-2 lg:gap-0">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-32 bg-linear-to-b from-background via-background/70 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 hidden h-32 lg:block bg-linear-to-b from-background via-background/70 to-transparent"
           />
           <div
             ref={feedPhoneRef}
-            className="relative z-10 self-start justify-self-center pt-16 will-change-transform"
+            className="relative z-10 order-last self-start justify-self-center lg:order-none lg:pt-16 will-change-transform"
           >
             <PhoneFeed
               size="xl"
-              className="h-[min(956px,calc(100svh-6rem))] w-auto"
+              className="h-[min(956px,calc(100svh-6rem))] w-auto max-w-full"
               screen={{ ...colors, time: notes[savedNotes[0]]?.time }}
               posts={feedPosts}
               animateTop={savedNotes.length > 0}
@@ -212,7 +230,7 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
             />
           </div>
           <div className="relative z-10 space-y-6 max-w-xl justify-self-center">
-            <h2 className="text-6xl font-semibold leading-tight">
+            <h2 className="text-4xl font-semibold leading-tight sm:text-5xl xl:text-6xl">
               Um feed que você já conhece. Só seu.
             </h2>
             <p className="text-lg text-foreground/70">
@@ -229,7 +247,7 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
           />
         </div>
         {/* Scroll em que a seção fica presa, com o celular já no lugar */}
-        <div aria-hidden="true" className="h-[70svh]" />
+        <div aria-hidden="true" className="hidden h-[70svh] lg:block" />
       </section>
     </div>
   );
