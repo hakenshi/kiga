@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test": "bun test",
     "db:indexes": "bun --conditions=react-server src/lib/mongo/create-indexes.ts"
   },
   "dependencies": {

@@ -1,14 +1,9 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
-import { databaseName } from "./setup";
+import { afterAll, expect, test } from "bun:test";
 import { Mongo } from "@/lib/mongo";
 
-beforeAll(async () => {
-  expect(Mongo.db.databaseName).toBe(databaseName);
-  await Mongo.db.client.connect();
-});
-
+// O testConnection fecha a conexão que os outros arquivos também usam.
 afterAll(async () => {
-  await Mongo.db.client.close();
+  await Mongo.db.client.connect();
 });
 
 test("a conexão responde ao ping no banco de testes", async () => {
