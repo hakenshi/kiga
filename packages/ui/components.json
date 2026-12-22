@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/globals.css",
+    "baseColor": "zinc",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "aliases": {
+    "components": "@kiga/ui/components",
+    "utils": "@kiga/ui/lib/utils",
+    "ui": "@kiga/ui/components",
+    "lib": "@kiga/ui/lib",
+    "hooks": "@kiga/ui/hooks"
+  },
+  "iconLibrary": "lucide"
+}

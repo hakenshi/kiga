@@ -1,0 +1,3 @@
+.hero-background {
+  mask: url("../assets/hero-bg.svg") center / cover no-repeat;
+}
