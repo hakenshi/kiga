@@ -9,7 +9,7 @@ interface Props extends PropsWithChildren {
 }
 export default function AuthPageFormShell({ children, title, googleButton = true }: Props) {
   return (
-    <div className="bg-white rounded-4xl w-full max-w-lg px-10 py-12 items-center justify-center flex flex-col gap-4">
+    <div className="light bg-card text-foreground rounded-4xl w-full max-w-lg px-10 py-12 items-center justify-center flex flex-col gap-4">
       <div className="items-center flex-col flex gap-2">
         <h1 className="font-bold text-4xl my-4">
           {title}
