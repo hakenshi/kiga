@@ -25,6 +25,7 @@ import { Text } from "@/components/ui/text";
 import { Pressable } from "react-native";
 import { useThemeColors } from "@/components/theme-provider";
 import { useNote } from "../note-context";
+import MoodTags from "../note-body/note-tags/mood-tags";
 export default function Actions() {
   const { note, preview, onPreviewUpdate } = useNote();
   const colors = useThemeColors();
@@ -41,6 +42,7 @@ export default function Actions() {
   return (
     <>
       <HStack className="items-center gap-1.5">
+        <MoodTags />
         <Pressable
           hitSlop={8}
           className="justify-center items-center w-8 h-8 rounded-full active:bg-secondary"
