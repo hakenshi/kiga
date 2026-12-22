@@ -1,9 +1,19 @@
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import type { EditorProps } from "@kiga/ui/threejs/phone-screen";
 import { THEMES, type Theme, type ThemeColors, type ThemeVariant } from "@kiga/ui/lib/themes";
 
 function toScreen({ background, foreground, primary, primaryForeground }: ThemeColors): EditorProps {
   return { background, foreground, primary, primaryForeground };
+}
+
+/** Troca o tema num fade da página inteira, para o CSS e os modelos 3D mudarem juntos. */
+function withFade(update: () => void) {
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    update();
+    return;
+  }
+  document.startViewTransition(() => flushSync(update));
 }
 
 function useThemeState() {
@@ -14,10 +24,11 @@ function useThemeState() {
   const colors: ThemeColors = { ...THEMES[index][variant], ...edited };
   const opposite: ThemeVariant = variant === "dark" ? "light" : "dark";
 
-  const select = (next: number) => {
-    setIndex(next);
-    setEdited({});
-  };
+  const select = (next: number) =>
+    withFade(() => {
+      setIndex(next);
+      setEdited({});
+    });
 
   return {
     name: THEMES[index].name,
@@ -35,10 +46,11 @@ function useThemeState() {
     selectTheme: (name: Theme["name"]) => select(THEMES.findIndex((theme) => theme.name === name)),
     shuffleTheme: () =>
       select((index + 1 + Math.floor(Math.random() * (THEMES.length - 1))) % THEMES.length),
-    toggleVariant: () => {
-      setVariant(opposite);
-      setEdited({});
-    },
+    toggleVariant: () =>
+      withFade(() => {
+        setVariant(opposite);
+        setEdited({});
+      }),
     editColor: (key: keyof ThemeColors, color: string) =>
       setEdited((current) => ({ ...current, [key]: color })),
   };
@@ -60,7 +72,7 @@ export default function LandingTheme({ children }: { children: ReactNode }) {
   return (
     <LandingThemeContext value={theme}>
       <div
-        className="theme-transition flex min-h-screen flex-col bg-background text-foreground"
+        className="flex min-h-screen flex-col bg-background text-foreground"
         style={
           {
             colorScheme: variant,
