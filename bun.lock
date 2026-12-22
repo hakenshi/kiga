@@ -119,11 +119,13 @@
       "dependencies": {
         "@abacatepay/sdk": "^3.1.1",
         "@better-auth/mongo-adapter": "^1.7.30",
+        "@gsap/react": "^2.1.2",
         "@hookform/resolvers": "catalog:",
         "@kiga/ui": "workspace:*",
         "@tanstack/react-table": "^9.3.1",
         "better-auth": "^1.7.30",
         "drizzle-orm": "catalog:",
+        "gsap": "^3.15.1",
         "lucide-react": "^1.94.0",
         "mongodb": "^7.10.1",
         "next": "16.5.3",

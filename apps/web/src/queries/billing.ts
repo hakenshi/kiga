@@ -10,10 +10,11 @@ export async function getPendingCheckout() {
   if (checkout.status === "creating") return { status: checkout.status };
   return { status: checkout.status, url: checkout.checkout.url };
 }
-
 export async function getSubscription() {
   const subscription = await findCurrentSubscription(await getCurrentUserId());
   if (!subscription) return null;
   const { providerStatus, accessUntil } = subscription;
   return { status: providerStatus, accessUntil };
 }
+
+

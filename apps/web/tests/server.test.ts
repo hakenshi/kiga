@@ -30,6 +30,7 @@ async function registerTherapist(email: string) {
     name: "Terapeuta",
     email,
     password: crypto.randomUUID(),
+    confirmPassword: crypto.randomUUID(),
   });
   const user = await session.getCurrentUser();
   return { id: new ObjectId(user.id), cookie: sessionCookie() };
@@ -126,6 +127,7 @@ describe("Conta", () => {
       name: "Carla",
       email: "carla@example.org",
       password: crypto.randomUUID(),
+      confirmPassword: crypto.randomUUID(),
     });
     expect(result).toBeUndefined();
     const user = await session.getCurrentUser();
@@ -304,16 +306,21 @@ describe("Pacientes e diário", () => {
 
 describe("Cobrança", () => {
   test("há apenas um checkout pendente por conta e outro usuário não vê o link", async () => {
-    const { insertedId } = await checkouts.createCheckout(owner.id, "produto");
     const checkout = { id: "bill_1", url: "https://example.org/checkout" };
-    expect(await billing.getPendingCheckout()).toEqual({ status: "creating" });
-    await checkouts.updateCheckout(owner.id, insertedId, "open", checkout);
+    const { insertedId } = await checkouts.createCheckout(
+      owner.id,
+      "produto",
+      checkout,
+    );
     expect(await billing.getPendingCheckout()).toEqual({
       status: "open",
       url: checkout.url,
     });
     await expect(
-      checkouts.createCheckout(owner.id, "outro"),
+      checkouts.createCheckout(owner.id, "outro", {
+        ...checkout,
+        id: "bill_outro",
+      }),
     ).rejects.toMatchObject({ code: 11000 });
     useSession(other.cookie);
     expect(await billing.getPendingCheckout()).toBeNull();
