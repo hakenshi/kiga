@@ -5,7 +5,8 @@
 @source ".";
 
 /* Paleta Padrão de apps/mobile/src/lib/data/themes.ts. */
-:root {
+:root,
+.light {
   color-scheme: light;
   --background: #fafafa;
   --foreground: #09090b;
@@ -50,7 +51,7 @@
   --font-mono: "Geist Mono Variable", monospace;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --background: #09090b;
