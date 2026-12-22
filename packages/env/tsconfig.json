@@ -1,0 +1,4 @@
+{
+  "extends": "@kiga/typescript-config/base.json",
+  "include": ["src"]
+}

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "@kiga/env": "workspace:*",
     "@kiga/ui": "workspace:*",
     "gsap": "^3.15.1",
     "lucide-react": "^1.94.0",

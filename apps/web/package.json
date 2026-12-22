@@ -13,6 +13,7 @@
     "@better-auth/mongo-adapter": "^1.7.30",
     "@gsap/react": "^2.1.2",
     "@hookform/resolvers": "catalog:",
+    "@kiga/env": "workspace:*",
     "@kiga/ui": "workspace:*",
     "@kiga/validation": "workspace:*",
     "@tanstack/react-table": "^9.3.1",

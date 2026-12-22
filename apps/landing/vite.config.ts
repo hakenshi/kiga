@@ -5,6 +5,8 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Só o que está aqui chega ao navegador
+  envPrefix: ["VITE_", "PRO_PAGE_URL"],
   lint: {
     plugins: ["react", "typescript", "oxc"],
     rules: {

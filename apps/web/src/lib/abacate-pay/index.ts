@@ -1,5 +1,6 @@
 import { AbacatePay } from "@abacatepay/sdk/v2";
+import { env } from "@/lib/env";
 
 export const abacatePay = AbacatePay({
-  secret: process.env.ABACATEPAY_API_KEY!,
+  secret: env.ABACATEPAY_API_KEY,
 });

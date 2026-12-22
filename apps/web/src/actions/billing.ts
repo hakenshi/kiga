@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { planSchema } from "@kiga/validation/web/schemas/billing.schema";
 import type { Plan } from "@kiga/validation/web/types/billing.types";
+import { env } from "@/lib/env";
 import { abacatePay } from "@/lib/abacate-pay";
 import { getCurrentUserId } from "@/lib/better-auth/current-user";
 import {
@@ -13,9 +14,9 @@ import {
 import { findCurrentSubscription } from "@/repositories/billing/subscriptions";
 
 const PRODUCTS = {
-  monthly: process.env.ABACATEPAY_PRODUCT_MONTHLY!,
-  quarterly: process.env.ABACATEPAY_PRODUCT_QUARTERLY!,
-  annually: process.env.ABACATEPAY_PRODUCT_ANNUALLY!,
+  monthly: env.ABACATEPAY_PRODUCT_MONTHLY,
+  quarterly: env.ABACATEPAY_PRODUCT_QUARTERLY,
+  annually: env.ABACATEPAY_PRODUCT_ANNUALLY,
 };
 
 export async function subscribe(plan: Plan) {
@@ -40,7 +41,7 @@ export async function subscribe(plan: Plan) {
 
   const { data, error } = await abacatePay.subscriptions.create({
     items: [{ id: productId, quantity: 1 }],
-    completionUrl: `${process.env.BETTER_AUTH_URL}/dashboard`,
+    completionUrl: `${env.BETTER_AUTH_URL}/dashboard`,
   });
   if (!data) throw new Error(`Checkout não criado: ${error}`);
 

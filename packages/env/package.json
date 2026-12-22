@@ -1,0 +1,21 @@
+{
+  "name": "@kiga/env",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./web/types/*": "./src/web/types/*.d.ts",
+    "./landing/types/*": "./src/landing/types/*.d.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@kiga/typescript-config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

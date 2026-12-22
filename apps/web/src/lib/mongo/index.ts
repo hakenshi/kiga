@@ -1,10 +1,10 @@
 import "server-only";
 
 import { MongoClient } from "mongodb";
-export class Mongo {
-  private static readonly url = process.env.DB_URL!;
+import { env } from "@/lib/env";
 
-  private static readonly client: MongoClient = new MongoClient(this.url!);
+export class Mongo {
+  private static readonly client: MongoClient = new MongoClient(env.DB_URL);
 
   public static readonly db = this.client.db();
 

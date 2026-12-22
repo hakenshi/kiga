@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Lock, MoveUpRight, SmartphoneIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { env } from "@/env";
 import HeroBackground from "@kiga/ui/components/hero-background";
 import { useLandingTheme } from "@/sections/landing-theme";
 import Phone, { type PhoneNote } from "@kiga/ui/threejs/phone";
@@ -166,7 +167,7 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
               <SmartphoneIcon />
               <p>Baixar aplicativo</p>
             </Button>
-            <a className={buttonVariants({ variant: "outline" })} target="_blank" href="http://localhost:3000">
+            <a className={buttonVariants({ variant: "outline" })} target="_blank" href={env.PRO_PAGE_URL}>
               <p>Sou profissional de saúde</p>
               <MoveUpRight size="20" />
             </a>
