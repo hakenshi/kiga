@@ -55,7 +55,7 @@ export default function Padlock({
       <ModelCanvas
         className="relative"
         label="Cadeado de vidro"
-        src={new URL("../assets/cadeado.glb", import.meta.url).href}
+        src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeIQvOvp9NZEomdqLFwgtIDQUkRK7zYileMGAju"
         view={[0.226, 0.154]}
         setup={setup}
         duration={duration}

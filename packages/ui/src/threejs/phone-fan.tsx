@@ -87,7 +87,7 @@ export default function PhoneFan({
   return (
     <ModelCanvas
       label="Três celulares com os temas do Kiga"
-      src={new URL("../assets/celular.glb", import.meta.url).href}
+      src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeI8rJlLcsQaWXslRfiHhx2v3qz8IbFcOUe5Amw"
       view={[0.151, 0.128]}
       setup={setup}
       duration={duration}

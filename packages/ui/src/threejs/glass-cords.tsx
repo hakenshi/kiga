@@ -67,7 +67,7 @@ export default function GlassCords({
   return (
     <ModelCanvas
       label="Cordas de vidro"
-      src={new URL("../assets/cordas.glb", import.meta.url).href}
+      src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeIoFqxU80G0ThePSjNZ3FKUkvH2RqYtAcI5nQC"
       view={[0.342, 0.1197]}
       setup={setup}
       duration={duration}

@@ -70,7 +70,7 @@ export default function PhoneFeed({
   return (
     <ModelCanvas
       label="Feed do Kiga"
-      src={new URL("../assets/celular.glb", import.meta.url).href}
+      src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeI8rJlLcsQaWXslRfiHhx2v3qz8IbFcOUe5Amw"
       view={[0.09, 0.168]}
       setup={setup}
       duration={duration}

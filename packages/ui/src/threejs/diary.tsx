@@ -106,7 +106,7 @@ export default function Diary({
   return (
     <ModelCanvas
       label="Diário de vidro aberto"
-      src={new URL("../assets/diario-animado.glb", import.meta.url).href}
+      src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeIlEuBtyARUC2zJmMXrfsvcupNLTY3oKW5hgDq"
       view={[0.4, 0.26]}
       setup={setup}
       duration={duration}
