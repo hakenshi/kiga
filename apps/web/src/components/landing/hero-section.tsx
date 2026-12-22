@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import LandingHeader from "@/components/landing/header";
 import WeekTimeline from "@/components/landing/week-timeline";
@@ -5,9 +6,9 @@ import { buttonVariants } from "@kiga/ui/components/button";
 
 export default function HeroSection() {
   return (
-    <>
+    <div className="relative isolate">
       <LandingHeader />
-      <section className="grid gap-x-16 gap-y-16 px-5 pt-5 pb-20 sm:px-14 lg:pb-40 lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_460px]">
+      <section className="grid gap-x-16 gap-y-16 px-5 pt-5 pb-52 sm:px-14 lg:pb-[13vw] lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_460px]">
         <div>
         <h1 className="text-[clamp(2.5rem,5.22vw,6rem)] leading-none font-semibold text-balance">
           Saiba como seu paciente está entre uma sessão e outra
@@ -27,6 +28,9 @@ export default function HeroSection() {
         </div>
         <WeekTimeline />
       </section>
-    </>
+      <div className="pointer-events-none absolute inset-x-0 -z-10 bottom-0 h-56 lg:h-[20vw]">
+        <Image src="/hero-wave.webp" alt="" fill preload unoptimized className="object-cover" />
+      </div>
+    </div>
   );
 }
