@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { useThemeColors } from "@/components/theme-provider";
 
 interface Props {
   size?: "sm" | "md" | "lg" | "xl";
@@ -12,15 +13,17 @@ const sizes = {
   "2xl": 200,
 };
 export default function Logo({ size }: Props) {
+  const colors = useThemeColors();
+
   return (
     <Image
-      source={require("../../../assets/images/kiga-logo.jpg")}
+      source={require("../../../assets/images/kiga-logo.svg")}
       style={{
         width: size ? sizes[size] : 160,
         height: size ? sizes[size] : 160,
-        borderRadius: 20,
       }}
       contentFit="contain"
+      tintColor={colors.primary}
     />
   );
 }
