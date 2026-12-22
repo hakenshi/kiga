@@ -6,13 +6,16 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import HomePage from "@/home-page";
+import LandingTheme from "./sections/landing-theme";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const root = document.getElementById("root")!;
 const page = (
   <StrictMode>
-    <HomePage />
+    <LandingTheme>
+      <HomePage />
+    </LandingTheme>
   </StrictMode>
 );
 

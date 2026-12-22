@@ -1,7 +1,7 @@
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ArrowUpRight, Download } from "lucide-react";
-import logo from "@kiga/ui/assets/kiga-logo.jpg";
+import logo from "@kiga/ui/assets/kiga-logo.svg";
 import { useRef } from "react";
 import { useLandingTheme } from "@/sections/landing-theme";
 import Diary from "@kiga/ui/threejs/diary";
@@ -60,7 +60,12 @@ export default function LandingFooter() {
       </div>
 
       <div className="grid grid-cols-3 items-center border-t border-border py-7 text-sm">
-        <img src={logo} alt="Kiga" width={48} height={48} />
+        <span
+          role="img"
+          aria-label="Kiga"
+          className="block size-8 bg-primary"
+          style={{ mask: `url("${logo}") left center / contain no-repeat` }}
+        />
         <nav aria-label="Rodapé" className="flex justify-center gap-8 font-medium">
           <a href="#aplicativo">O aplicativo</a>
           <a href="#privacidade">Privacidade</a>

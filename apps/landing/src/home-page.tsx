@@ -1,11 +1,12 @@
 import FaqSection from "@/sections/faq-section";
 import HeroFeedShowcase, { type DiaryNote } from "@/sections/hero-feed-showcase";
 import LandingFooter from "@/sections/landing-footer";
-import LandingTheme from "@/sections/landing-theme";
+import LandingTheme, { useLandingTheme } from "@/sections/landing-theme";
 import PrivacySection from "@/sections/privacy-section";
 import ThemesSection from "@/sections/themes-section";
 import { Button } from "@kiga/ui/components/button";
-import logo from "@kiga/ui/assets/kiga-logo.jpg";
+import logo from "@kiga/ui/assets/kiga-logo.svg";
+import { Moon, Sun } from "lucide-react";
 
 /** Em ordem cronológica: o feed empilha as notas nesta sequência. */
 const DIARY_NOTES: DiaryNote[] = [
@@ -54,12 +55,18 @@ const DIARY_NOTES: DiaryNote[] = [
 ];
 
 export default function HomePage() {
+  const theme = useLandingTheme()
   return (
-    <LandingTheme>
+    <>
       <header className="px-20 py-5 my-5 flex justify-between items-center">
         <div>
           <a href="/">
-            <img src={logo} alt="kiga logo" width={60} height={60} />
+            <span
+              role="img"
+              aria-label="kiga logo"
+              className="block size-10 bg-primary"
+              style={{ mask: `url("${logo}") left center / contain no-repeat` }}
+            />
           </a>
         </div>
         <div className="space-x-4 flex item">
@@ -76,7 +83,18 @@ export default function HomePage() {
             Dúvidas
           </a>
         </div>
-        <Button variant="secondary">Baixar o Kiga</Button>
+        <div className="space-x-4 items-center justify-center">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={theme.variant === "dark" ? "Usar modo claro" : "Usar modo escuro"}
+            onClick={theme.toggleVariant}
+          >
+            {theme.variant === "dark" ? <Moon /> : <Sun />}
+          </Button>
+          <Button variant="secondary">Baixar o Kiga</Button>
+
+        </div>
       </header>
       <main>
         <HeroFeedShowcase notes={DIARY_NOTES} />
@@ -85,6 +103,6 @@ export default function HomePage() {
         <FaqSection />
       </main>
       <LandingFooter />
-    </LandingTheme>
+    </>
   );
 }

@@ -94,32 +94,12 @@ export default function ThemesSection() {
           <div data-reveal="" className="mt-6 flex items-center gap-2.5">
             <Button
               variant="outline"
-              size="icon"
-              aria-label={theme.variant === "dark" ? "Usar modo claro" : "Usar modo escuro"}
-              onClick={theme.toggleVariant}
-            >
-              {theme.variant === "dark" ? <Moon /> : <Sun />}
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label="Sortear um tema"
-              onClick={theme.shuffleTheme}
-            >
-              <Shuffle />
-            </Button>
-            <Button
-              variant="outline"
               size="md"
               aria-expanded={editing}
               onClick={() => setEditing((open) => !open)}
             >
               <SlidersHorizontal />
               Editar cores
-            </Button>
-            <Button variant="ghost" size="md">
-              <Play />
-              Ver demonstração
             </Button>
           </div>
 

@@ -166,7 +166,7 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
               <SmartphoneIcon />
               <p>Baixar aplicativo</p>
             </Button>
-            <a className={buttonVariants({ variant: "outline" })} href="http://localhost:3000">
+            <a className={buttonVariants({ variant: "outline" })} target="_blank" href="http://localhost:3000">
               <p>Sou profissional de saúde</p>
               <MoveUpRight size="20" />
             </a>
