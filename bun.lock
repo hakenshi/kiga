@@ -53,6 +53,7 @@
         "@gluestack-ui/core": "^5.0.0-alpha.0",
         "@gluestack-ui/utils": "^5.0.1-alpha.0",
         "@hookform/resolvers": "catalog:",
+        "@kiga/validation": "workspace:*",
         "@legendapp/motion": "^2.4.0",
         "@noble/hashes": "^2.4.0",
         "@tanstack/react-query": "^5.104.1",
@@ -122,6 +123,7 @@
         "@gsap/react": "^2.1.2",
         "@hookform/resolvers": "catalog:",
         "@kiga/ui": "workspace:*",
+        "@kiga/validation": "workspace:*",
         "@tanstack/react-table": "^9.3.1",
         "better-auth": "^1.7.30",
         "drizzle-orm": "catalog:",
@@ -182,6 +184,18 @@
       "peerDependencies": {
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
+      },
+    },
+    "packages/validation": {
+      "name": "@kiga/validation",
+      "version": "1.0.0",
+      "dependencies": {
+        "date-fns": "^4.4.0",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@kiga/typescript-config": "workspace:*",
+        "typescript": "catalog:",
       },
     },
   },
@@ -639,6 +653,8 @@
     "@kiga/typescript-config": ["@kiga/typescript-config@workspace:packages/typescript-config"],
 
     "@kiga/ui": ["@kiga/ui@workspace:packages/ui"],
+
+    "@kiga/validation": ["@kiga/validation@workspace:packages/validation"],
 
     "@legendapp/motion": ["@legendapp/motion@2.5.3", "", { "dependencies": { "@legendapp/tools": "2.0.1" }, "peerDependencies": { "nativewind": ">=4.0.0", "react": ">=16", "react-native": "*" } }, "sha512-IcNiStiK3qG5LaIPLC8fVV0BHIrkf7EY5HfOv3xbuMH0z4D945yaaEDafP5bboHf/uj9XRjTQHVTtZgwpMNlHw=="],
 

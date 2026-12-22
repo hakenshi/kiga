@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/form-control";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { VStack } from "@/components/ui/vstack";
-import { registerSecurityStepSchema } from "@/lib/db/zod/schemas/auth.schema";
+import { registerSecurityStepSchema } from "@kiga/validation/mobile/schemas/auth.schema";
 import { firstErrorResolver } from "@/lib/validate";
 import { useRegisterStore } from "@/stores/register-store";
 import { useRouter } from "expo-router";

@@ -14,6 +14,7 @@
     "@gsap/react": "^2.1.2",
     "@hookform/resolvers": "catalog:",
     "@kiga/ui": "workspace:*",
+    "@kiga/validation": "workspace:*",
     "@tanstack/react-table": "^9.3.1",
     "better-auth": "^1.7.30",
     "drizzle-orm": "catalog:",

@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/form-control";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { VStack } from "@/components/ui/vstack";
-import { loginSchema } from "@/lib/db/zod/schemas/auth.schema";
+import { loginSchema } from "@kiga/validation/mobile/schemas/auth.schema";
 import { firstErrorResolver } from "@/lib/validate";
 import { authMutations } from "@/queries/auth/mutations";
 import { useMutation } from "@tanstack/react-query";

@@ -25,7 +25,7 @@ import { useRegisterStore } from "@/stores/register-store";
 import { useRouter } from "expo-router";
 import { AtSign, Calendar, User } from "lucide-react-native";
 import { Controller, useForm } from "react-hook-form";
-import { registerProfileStepSchema } from "@/lib/db/zod/schemas/auth.schema";
+import { registerProfileStepSchema } from "@kiga/validation/mobile/schemas/auth.schema";
 
 export default function NamePage() {
   const router = useRouter();

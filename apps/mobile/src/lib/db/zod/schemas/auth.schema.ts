@@ -1,6 +1,17 @@
 import { createInsertSchema } from "drizzle-zod";
-import { format, isFuture, isValid, parse } from "date-fns";
 import { z } from "zod/v4";
+import {
+  birthDateSchema,
+  birthDateUpdateSchema,
+  firstName,
+  secondName,
+  username,
+} from "@kiga/validation/mobile/schemas/auth.schema";
+import {
+  confirmPassword,
+  password,
+  passwordMismatch,
+} from "@kiga/validation/password.schema";
 import {
   bannerColorEnum,
   genderEnum,
@@ -30,91 +41,12 @@ export const sessionSelectSchema = sessionRowSelectSchema.extend({
   user: userSelectBaseSchema.optional(),
 });
 
-const birthDateSchema = z
-  .string({ error: "Insira uma data válida" })
-  .trim()
-  .min(1, "Informe uma data de nascimento")
-  .transform((v, ctx) => {
-    const date = parse(v, "dd/MM/yyyy", new Date());
-    if (!isValid(date) || format(date, "dd/MM/yyyy") !== v) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Data inválida, use DD/MM/YYYY",
-      });
-      return z.NEVER;
-    }
-    return date;
-  })
-  .refine((d) => d.getFullYear() >= 1920, {
-    message: "Ano de nascimento inválido",
-  })
-  .refine((d) => !isFuture(d), {
-    message: "Você não é um viajante do tempo.",
-  });
-
-const birthDateUpdateSchema = z
-  .custom<Date | string>((v) => v instanceof Date || typeof v === "string", {
-    error: "Insira uma data válida",
-  })
-  .transform((v, ctx) => {
-    if (v instanceof Date) {
-      if (!isValid(v)) {
-        ctx.addIssue({
-          code: "custom",
-          message: "Data inválida, use DD/MM/YYYY",
-        });
-        return z.NEVER;
-      }
-      return v;
-    }
-
-    const trimmed = v.trim();
-    if (trimmed.length === 0) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Informe uma data de nascimento",
-      });
-      return z.NEVER;
-    }
-
-    const date = parse(trimmed, "dd/MM/yyyy", new Date());
-    if (!isValid(date) || format(date, "dd/MM/yyyy") !== trimmed) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Data inválida, use DD/MM/YYYY",
-      });
-      return z.NEVER;
-    }
-    return date;
-  })
-  .refine((d) => d.getFullYear() >= 1920, {
-    message: "Ano de nascimento inválido",
-  })
-  .refine((d) => !isFuture(d), {
-    message: "Você não é um viajante do tempo.",
-  });
-
 // ─── TABELAS BASE (INSERT SCHEMAS VIA DRIZZLE-ZOD) ─────────────────────────
 export const userInsertBaseSchema = createInsertSchema(users, {
-  username: z
-    .string({ error: "Informe o nome de usuário" })
-    .trim()
-    .min(1, "Informe o nome de usuário")
-    .min(3, "O nome de usuário deve ter no mínimo 3 caracteres"),
-  password: z
-    .string({ error: "Informe a senha" })
-    .min(1, "Informe a senha")
-    .min(3, "A senha deve ter no mínimo 3 caracteres"),
-  firstName: z
-    .string({ error: "Informe o primeiro nome" })
-    .trim()
-    .min(1, "Informe o primeiro nome")
-    .min(2, "O primeiro nome deve ter no mínimo 2 caracteres"),
-  secondName: z
-    .string({ error: "Informe o sobrenome" })
-    .trim()
-    .min(1, "Informe o sobrenome")
-    .min(2, "O sobrenome deve ter no mínimo 2 caracteres"),
+  username,
+  password,
+  firstName,
+  secondName,
   birthDate: z.date({ error: "Informe uma data de nascimento" }),
   gender: z.enum(genderEnum, { error: "Selecione um gênero" }),
   pronoun: z.enum(pronounEnum, { error: "Selecione um pronome" }),
@@ -150,16 +82,9 @@ export const profileImageInsertSchema = createInsertSchema(profileImages, {
 });
 
 // ─── SCHEMAS DE AUTENTICAÇÃO E CADASTRO ────────────────────────────────────
-export const loginSchema = userInsertBaseSchema.pick({
-  username: true,
-  password: true,
-});
-
 const registerBaseSchema = userInsertBaseSchema
   .extend({
-    confirmPassword: z
-      .string({ error: "Confirme sua senha" })
-      .min(1, "Confirme sua senha"),
+    confirmPassword,
     birthDate: birthDateSchema,
   })
   .omit({
@@ -171,28 +96,8 @@ export const registerSchema = registerBaseSchema
   .refine(
     ({ password, confirmPassword }) =>
       !confirmPassword || !password || confirmPassword === password,
-    {
-      message: "As senhas não coincidem",
-      path: ["confirmPassword"],
-    },
+    passwordMismatch,
   );
-
-export const registerProfileStepSchema = registerBaseSchema.pick({
-  firstName: true,
-  secondName: true,
-  username: true,
-  birthDate: true,
-});
-
-export const registerSecurityStepSchema = registerBaseSchema
-  .pick({
-    password: true,
-    confirmPassword: true,
-  })
-  .refine(({ password, confirmPassword }) => confirmPassword === password, {
-    message: "As senhas não coincidem",
-    path: ["confirmPassword"],
-  });
 
 export const registerIdentityStepSchema = registerBaseSchema.pick({
   gender: true,

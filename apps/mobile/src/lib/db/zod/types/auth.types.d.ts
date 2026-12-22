@@ -1,17 +1,19 @@
 import type { z } from "zod/v4";
 import type {
-  loginSchema,
   profileImageInsertSchema,
   profileImageSelectSchema,
   registerIdentityStepSchema,
-  registerProfileStepSchema,
   registerSchema,
-  registerSecurityStepSchema,
   userInsertBaseSchema,
   userInsertSchema,
   userUpdateSchema,
   userWithRelationsSchema,
 } from "../schemas/auth.schema";
+import type {
+  loginSchema,
+  registerProfileStepSchema,
+  registerSecurityStepSchema,
+} from "@kiga/validation/mobile/schemas/auth.schema";
 import type { userSelectBaseSchema } from "../schemas/rows.schema";
 
 declare global {

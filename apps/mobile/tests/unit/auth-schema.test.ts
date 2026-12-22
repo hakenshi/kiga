@@ -1,14 +1,16 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
 import {
-  loginSchema,
   registerIdentityStepSchema,
-  registerProfileStepSchema,
   registerSchema,
-  registerSecurityStepSchema,
   userInsertBaseSchema,
   userInsertSchema,
   userUpdateSchema,
 } from "../../src/lib/db/zod/schemas/auth.schema";
+import {
+  loginSchema,
+  registerProfileStepSchema,
+  registerSecurityStepSchema,
+} from "@kiga/validation/mobile/schemas/auth.schema";
 import { userSelectBaseSchema } from "../../src/lib/db/zod/schemas/rows.schema";
 import { user, userInsert } from "../helpers/fixtures";
 

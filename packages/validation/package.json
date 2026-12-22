@@ -1,0 +1,21 @@
+{
+  "name": "@kiga/validation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./web/types/*": "./src/web/types/*.d.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "date-fns": "^4.4.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@kiga/typescript-config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

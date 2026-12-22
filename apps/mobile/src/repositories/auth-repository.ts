@@ -9,12 +9,12 @@ import {
   type ProfileImageType,
 } from "@/lib/db/schema";
 import {
-  loginSchema,
   userInsertBaseSchema,
   userUpdateSchema,
   userWithRelationsSchema,
 } from "@/lib/db/zod/schemas/auth.schema";
 import { userSelectBaseSchema } from "@/lib/db/zod/schemas/rows.schema";
+import { loginSchema } from "@kiga/validation/mobile/schemas/auth.schema";
 import * as Crypto from "expo-crypto";
 import { and, eq } from "drizzle-orm";
 import { BaseRepository } from "./base-repository";

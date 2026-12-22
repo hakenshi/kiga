@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { planSchema } from "@kiga/validation/web/schemas/billing.schema";
+import type { Plan } from "@kiga/validation/web/types/billing.types";
 import { abacatePay } from "@/lib/abacate-pay";
 import { getCurrentUserId } from "@/lib/better-auth/current-user";
 import {
@@ -16,9 +17,8 @@ const PRODUCTS = {
   quarterly: process.env.ABACATEPAY_PRODUCT_QUARTERLY!,
   annually: process.env.ABACATEPAY_PRODUCT_ANNUALLY!,
 };
-const planSchema = z.enum(["monthly", "quarterly", "annually"]);
 
-export async function subscribe(plan: z.input<typeof planSchema>) {
+export async function subscribe(plan: Plan) {
   const userId = await getCurrentUserId();
   const productId = PRODUCTS[planSchema.parse(plan)];
 
