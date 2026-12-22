@@ -2,29 +2,23 @@
 
 import { Controller, useForm } from "react-hook-form";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@kiga/ui/components/field";
-import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@kiga/ui/components/input-group";
-import { LockIcon, MailIcon } from "lucide-react"
 import { Button } from "@kiga/ui/components/button";
 import Link from "next/link";
+import { recoverPasswordSchema } from "@kiga/validation/web/schemas/auth.schema";
+import type { RecoverPasswordSchema } from "@kiga/validation/web/types/auth.types";
+import { MailIcon } from "lucide-react";
 
-const recoverPasswordSchema = z.strictObject({
-  email: z.email(),
-  password: z.string(),
-});
-
-type RecoverPasswordSchema = z.infer<typeof recoverPasswordSchema>;
 export default function RecoverPasswordForm() {
   const form = useForm<RecoverPasswordSchema>({
     resolver: zodResolver(recoverPasswordSchema),
     defaultValues: {
       email: "",
-      password: "",
     },
   });
 
@@ -41,8 +35,9 @@ export default function RecoverPasswordForm() {
                 <InputGroupAddon>
                   <MailIcon className="size-5" />
                 </InputGroupAddon>
-                <InputGroupInput className="text-base h-14" placeholder="seuemail@exemplo.com" {...field} />
+                <InputGroupInput className="text-base h-14" placeholder="seuemail@exemplo.com" aria-invalid={fieldState.invalid} {...field} />
               </InputGroup>
+              {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
             </Field>
           )}
         />

@@ -2,23 +2,19 @@
 
 import { Controller, useForm } from "react-hook-form";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@kiga/ui/components/field";
-import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@kiga/ui/components/input-group";
-import { LockIcon, MailIcon } from "lucide-react"
+import { LockIcon, MailIcon } from "lucide-react";
 import { Button } from "@kiga/ui/components/button";
 import Link from "next/link";
-
-const loginSchema = z.strictObject({
-  email: z.email(),
-  password: z.string(),
-});
-
-type LoginSchema = z.infer<typeof loginSchema>;
+import { loginSchema } from "@kiga/validation/web/schemas/auth.schema";
+import type { LoginSchema } from "@kiga/validation/web/types/auth.types";
+import { authClient } from "@/lib/better-auth/client";
+import { getAuthErrorMessage } from "@/lib/better-auth/error-messages";
 export default function LoginForm() {
   const form = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
@@ -28,8 +24,22 @@ export default function LoginForm() {
     },
   });
 
+  async function submit(values: LoginSchema) {
+    const { email, password } = loginSchema.parse(values)
+    const response = await authClient.signIn.email({
+      email,
+      password,
+      callbackURL: "/dashboard"
+    })
+    if (response.error) {
+      form.setError("root", {
+        message: getAuthErrorMessage(response.error.code)
+      })
+    }
+  }
+
   return (
-    <form className="max-w-md w-full" onSubmit={() => console.log("boop")} id="login-form">
+    <form className="max-w-md w-full" onSubmit={form.handleSubmit(submit)} id="login-form">
       <FieldGroup>
         <Controller
           control={form.control}
@@ -41,8 +51,9 @@ export default function LoginForm() {
                 <InputGroupAddon>
                   <MailIcon className="size-5" />
                 </InputGroupAddon>
-                <InputGroupInput className="text-base h-14" placeholder="seuemail@exemplo.com" {...field} />
+                <InputGroupInput className="text-base h-14" placeholder="seuemail@exemplo.com" aria-invalid={fieldState.invalid} {...field} />
               </InputGroup>
+              {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
             </Field>
           )}
         />
@@ -56,15 +67,21 @@ export default function LoginForm() {
                 <InputGroupAddon>
                   <LockIcon className="size-5" />
                 </InputGroupAddon>
-                <InputGroupInput placeholder="••••••••••••" className="text-base h-14" {...field} />
+                <InputGroupInput placeholder="••••••••••••" type="password" className="text-base h-14" aria-invalid={fieldState.invalid} {...field} />
               </InputGroup>
-              <div className="flex justify-end mt-4">
-                <Link href="/recover-password" className="text-sm font-semibold">Esqueci minha senha</Link>
+              <div className="flex justify-between mt-4">
+                <div>
+                  {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
+                </div>
+                <Link href="/recover-password" className="text-sm font-semibold">
+                  Esqueci minha senha
+                </Link>
               </div>
             </Field>
           )}
         />
         <Field>
+          {form.formState.errors.root && <FieldError>{form.formState.errors.root.message}</FieldError>}
           <Button type="submit" className="w-full" rounding="full">
             Entrar
           </Button>

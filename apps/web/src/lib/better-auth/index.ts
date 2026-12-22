@@ -1,7 +1,6 @@
 import "server-only";
 
 import { betterAuth } from "better-auth";
-import { createAuthClient } from "better-auth/client";
 import { nextCookies } from "better-auth/next-js";
 import { Mongo } from "../mongo";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
@@ -19,4 +18,3 @@ export const auth = betterAuth({
   },
 });
 
-export const authClient = createAuthClient();
