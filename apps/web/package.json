@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "test": "bun test",
+    "test:e2e": "playwright test",
     "db:indexes": "bun --conditions=react-server src/lib/mongo/create-indexes.ts"
   },
   "dependencies": {
@@ -31,6 +32,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/bun": "catalog:",
     "@types/node": "^20",
