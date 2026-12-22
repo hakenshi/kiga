@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { buttonVariants } from "../ui/button";
+import { buttonVariants } from "@kiga/ui/components/button";
 import { ArrowLeftIcon } from "lucide-react";
 export default function AuthPageHeader() {
   return (

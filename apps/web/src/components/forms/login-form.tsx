@@ -1,16 +1,16 @@
 "use client"
 
 import { Controller, useForm } from "react-hook-form";
-import { Field, FieldError, FieldGroup, FieldLabel } from "../ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@kiga/ui/components/field";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "../ui/input-group";
+} from "@kiga/ui/components/input-group";
 import { LockIcon, MailIcon } from "lucide-react"
-import { Button } from "../ui/button";
+import { Button } from "@kiga/ui/components/button";
 import Link from "next/link";
 
 const loginSchema = z.strictObject({

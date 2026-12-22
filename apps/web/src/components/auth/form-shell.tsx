@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PropsWithChildren } from "react";
-import { Button } from "../ui/button";
+import { Button } from "@kiga/ui/components/button";
 
 interface Props extends PropsWithChildren {
   title: string
