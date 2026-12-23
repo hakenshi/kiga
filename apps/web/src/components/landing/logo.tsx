@@ -1,7 +1,7 @@
 import logo from "@kiga/ui/assets/kiga-logo.svg";
 import { cn } from "@kiga/ui/lib/utils";
 
-export default function Logo({ className }: { className: string }) {
+export default function Logo({ className = "h-10" }: { className?: string }) {
   return (
     <span className="flex items-center gap-3 text-lg font-semibold">
       <span
