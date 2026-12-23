@@ -92,7 +92,10 @@ export async function POST(request: Request) {
   if (!verifyWebhook(request, body)) return new Response(null, { status: 401 });
 
   const event = parseEvent(body);
-  if (!HANDLED_EVENTS.includes(event.event) || (await findWebhookEvent(event.id)))
+  if (
+    !HANDLED_EVENTS.includes(event.event) ||
+    (await findWebhookEvent(event.id))
+  )
     return new Response(null, { status: 200 });
 
   await syncSubscription(event);

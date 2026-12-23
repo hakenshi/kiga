@@ -18,7 +18,10 @@ export default function TrackingSection() {
         className="-z-10 object-cover object-bottom"
       />
       <div className="mx-auto max-w-7xl sm:px-14">
-        <h2 data-reveal="" className="text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl">
+        <h2
+          data-reveal=""
+          className="text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl"
+        >
           Veja o ano inteiro. <br className="hidden sm:block" />
           Abra o dia que chamou atenção.
         </h2>

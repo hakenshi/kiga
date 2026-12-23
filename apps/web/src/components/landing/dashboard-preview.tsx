@@ -33,8 +33,16 @@ const NOTES = [
     mood: 2,
     text: "Consegui dizer pra minha mãe que não ia no domingo. Mesmo assim, desliguei o telefone com culpa.",
   },
-  { time: "13:30", mood: 3, text: "Ensaiei a ligação no almoço. Ainda não liguei." },
-  { time: "08:12", mood: 4, text: "Acordei com vontade de resolver isso hoje." },
+  {
+    time: "13:30",
+    mood: 3,
+    text: "Ensaiei a ligação no almoço. Ainda não liguei.",
+  },
+  {
+    time: "08:12",
+    mood: 4,
+    text: "Acordei com vontade de resolver isso hoje.",
+  },
 ];
 
 export default function DashboardPreview() {
@@ -46,7 +54,9 @@ export default function DashboardPreview() {
     >
       <div className="hidden w-57 shrink-0 flex-col gap-1 border-r bg-background px-4 py-6.5 lg:flex">
         <div className="flex items-center gap-2 pb-4.5 pl-2.5">
-          <span className="text-[26px] leading-tight font-bold tracking-tighter">kiga</span>
+          <span className="text-[26px] leading-tight font-bold tracking-tighter">
+            kiga
+          </span>
           <span className="rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
             Pro
           </span>
@@ -54,14 +64,18 @@ export default function DashboardPreview() {
         <div className="mb-3 flex h-10.5 items-center gap-2 rounded-xl border bg-card pr-2 pl-3 text-sm font-medium text-muted-foreground">
           <Search className="size-4" />
           <span className="flex-1">Buscar</span>
-          <span className="rounded-md border px-2 py-0.5 text-xs font-semibold">/</span>
+          <span className="rounded-md border px-2 py-0.5 text-xs font-semibold">
+            /
+          </span>
         </div>
         {MENU.map(({ label, Icon, active }) => (
           <div
             key={label}
             className={cn(
               "flex h-10.5 items-center gap-2.75 rounded-xl px-3 text-sm",
-              active ? "bg-secondary font-semibold" : "font-medium text-muted-foreground",
+              active
+                ? "bg-secondary font-semibold"
+                : "font-medium text-muted-foreground",
             )}
           >
             <Icon className="size-4.25" />
@@ -77,8 +91,12 @@ export default function DashboardPreview() {
               <UserRound className="size-4.75" />
             </span>
             <div>
-              <p className="text-xl leading-snug font-bold tracking-tight">Paciente</p>
-              <p className="text-[13px] text-muted-foreground">Última sessão em 11 de dezembro</p>
+              <p className="text-xl leading-snug font-bold tracking-tight">
+                Paciente
+              </p>
+              <p className="text-[13px] text-muted-foreground">
+                Última sessão em 11 de dezembro
+              </p>
             </div>
           </div>
           <div className="flex rounded-xl bg-secondary p-1 text-[13px] font-semibold">
@@ -103,11 +121,18 @@ export default function DashboardPreview() {
 
           <div className="border-t pt-5.5">
             <div className="mb-3.5 flex items-center justify-between">
-              <p className="text-[17px] font-bold tracking-tight">Sexta, 18 de dezembro</p>
-              <p className="text-[13px] font-medium text-muted-foreground">3 registros</p>
+              <p className="text-[17px] font-bold tracking-tight">
+                Sexta, 18 de dezembro
+              </p>
+              <p className="text-[13px] font-medium text-muted-foreground">
+                3 registros
+              </p>
             </div>
             {NOTES.map(({ time, mood, text }) => (
-              <div key={time} className="group relative flex gap-3.5 pb-6 last:pb-0">
+              <div
+                key={time}
+                className="group relative flex gap-3.5 pb-6 last:pb-0"
+              >
                 <span className="absolute top-3 -bottom-2 left-1.25 w-0.5 bg-accent group-last:hidden" />
                 <span
                   className="relative mt-1 size-3 shrink-0 rounded-full"
@@ -116,7 +141,9 @@ export default function DashboardPreview() {
                 <span className="w-9 shrink-0 text-[13px] leading-5.5 font-medium text-muted-foreground">
                   {time}
                 </span>
-                <p className="max-w-104 flex-1 text-[15px] leading-5.5 font-medium">{text}</p>
+                <p className="max-w-104 flex-1 text-[15px] leading-5.5 font-medium">
+                  {text}
+                </p>
                 <span className="ml-auto text-[13px] leading-5.5 font-medium text-muted-foreground">
                   {MOODS[mood].label}
                 </span>
@@ -126,8 +153,12 @@ export default function DashboardPreview() {
 
           <div className="flex flex-col gap-5 xl:border-t xl:pt-5.5">
             <div className="flex flex-col gap-2.5">
-              <p className="text-[17px] font-bold tracking-tight">Atividade da semana</p>
-              <p className="text-[15px] font-medium">Perceber quando digo sim</p>
+              <p className="text-[17px] font-bold tracking-tight">
+                Atividade da semana
+              </p>
+              <p className="text-[15px] font-medium">
+                Perceber quando digo sim
+              </p>
               <ActivityProgress label="2 de 3" />
             </div>
             <div className="flex flex-col gap-2.5">

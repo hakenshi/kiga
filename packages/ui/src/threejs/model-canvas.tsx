@@ -43,10 +43,12 @@ const modelCanvasVariants = cva("block", {
 });
 
 export type ModelCanvasSize =
-  | NonNullable<VariantProps<typeof modelCanvasVariants>["size"]>
-  | number;
+  NonNullable<VariantProps<typeof modelCanvasVariants>["size"]> | number;
 
-export interface AnimationProps extends Omit<ComponentProps<"canvas">, "children"> {
+export interface AnimationProps extends Omit<
+  ComponentProps<"canvas">,
+  "children"
+> {
   size?: ModelCanvasSize;
   autoplay?: boolean;
   /** Segundos por ciclo. */
@@ -84,7 +86,9 @@ function dispose(model: Group) {
   model.traverse((mesh) => {
     if (!(mesh instanceof Mesh)) return;
     mesh.geometry.dispose();
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const materials = Array.isArray(mesh.material)
+      ? mesh.material
+      : [mesh.material];
     for (const material of materials) {
       material.map?.dispose();
       material.dispose();
@@ -141,7 +145,17 @@ export default function ModelCanvas<T>({
       timelineRef,
     };
     sync.current?.();
-  }, [settings, still, autoplay, duration, repeat, progress, onStart, onComplete, timelineRef]);
+  }, [
+    settings,
+    still,
+    autoplay,
+    duration,
+    repeat,
+    progress,
+    onStart,
+    onComplete,
+    timelineRef,
+  ]);
 
   useEffect(() => {
     const element = canvas.current!;
@@ -153,7 +167,11 @@ export default function ModelCanvas<T>({
       const model = gltf?.scene ?? new Group();
       if (cancelled) return dispose(model);
 
-      const renderer = new WebGLRenderer({ canvas: element, alpha: true, antialias: true });
+      const renderer = new WebGLRenderer({
+        canvas: element,
+        alpha: true,
+        antialias: true,
+      });
       const scene = new Scene();
       const studio = new RoomEnvironment();
       const pmrem = new PMREMGenerator(renderer);
@@ -210,7 +228,8 @@ export default function ModelCanvas<T>({
           timelineRef: currentTimelineRef,
         } = latest.current;
 
-        if (boundRef && boundRef !== currentTimelineRef) boundRef.current = null;
+        if (boundRef && boundRef !== currentTimelineRef)
+          boundRef.current = null;
         boundRef = currentTimelineRef;
         if (boundRef) boundRef.current = timeline;
 
@@ -218,11 +237,14 @@ export default function ModelCanvas<T>({
 
         const reduced = motion.matches && currentAutoplay === undefined;
         const controlled = currentProgress !== undefined;
-        const shouldPlay = visible && (currentAutoplay ?? true) && !reduced && !controlled;
+        const shouldPlay =
+          visible && (currentAutoplay ?? true) && !reduced && !controlled;
 
         if (timeline.repeat() !== currentRepeat) timeline.repeat(currentRepeat);
         if (timeline.duration() > 0) {
-          timeline.timeScale(timeline.duration() / Math.max(0.01, currentDuration));
+          timeline.timeScale(
+            timeline.duration() / Math.max(0.01, currentDuration),
+          );
         }
 
         if (controlled) {

@@ -17,7 +17,9 @@ export default function LandingFooter() {
           <a href="#precos">Preços</a>
           <a href="#duvidas">Dúvidas</a>
         </nav>
-        <span className="text-foreground/60 lg:justify-self-end">© 2026 Kiga</span>
+        <span className="text-foreground/60 lg:justify-self-end">
+          © 2026 Kiga
+        </span>
       </div>
     </footer>
   );

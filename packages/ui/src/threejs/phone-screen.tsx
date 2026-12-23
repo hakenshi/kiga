@@ -60,11 +60,41 @@ export interface FeedScreenProps {
 
 /** Copiados de apps/mobile/src/lib/mood-utils.ts. */
 const MOOD_TAGS = {
-  1: { label: "Muito Mal", Icon: Angry, background: "#FEF2F2", border: "#FECACA", color: "#B91C1C" },
-  2: { label: "Mal", Icon: Frown, background: "#FFF7ED", border: "#FED7AA", color: "#C2410C" },
-  3: { label: "Neutro", Icon: Meh, background: "#F4F4F5", border: "#E4E4E7", color: "#52525B" },
-  4: { label: "Bem", Icon: Smile, background: "#F0FDF4", border: "#BBF7D0", color: "#15803D" },
-  5: { label: "Muito Bem", Icon: Laugh, background: "#ECFDF5", border: "#A7F3D0", color: "#047857" },
+  1: {
+    label: "Muito Mal",
+    Icon: Angry,
+    background: "#FEF2F2",
+    border: "#FECACA",
+    color: "#B91C1C",
+  },
+  2: {
+    label: "Mal",
+    Icon: Frown,
+    background: "#FFF7ED",
+    border: "#FED7AA",
+    color: "#C2410C",
+  },
+  3: {
+    label: "Neutro",
+    Icon: Meh,
+    background: "#F4F4F5",
+    border: "#E4E4E7",
+    color: "#52525B",
+  },
+  4: {
+    label: "Bem",
+    Icon: Smile,
+    background: "#F0FDF4",
+    border: "#BBF7D0",
+    color: "#15803D",
+  },
+  5: {
+    label: "Muito Bem",
+    Icon: Laugh,
+    background: "#ECFDF5",
+    border: "#A7F3D0",
+    color: "#047857",
+  },
 };
 
 function MoodTag({ mood }: { mood: Mood }) {
@@ -114,12 +144,31 @@ export default function Editor({ screen = {} }: { screen?: PhoneScreen }) {
   const line = `1px solid color-mix(in srgb, ${foreground} 12%, transparent)`;
 
   return (
-    <svg data-screen="" width="900" height="1954" viewBox="0 0 450 977" aria-hidden="true">
+    <svg
+      data-screen=""
+      width="900"
+      height="1954"
+      viewBox="0 0 450 977"
+      aria-hidden="true"
+    >
       <foreignObject width="450" height="977">
         <div
-          style={{ background, color: foreground, height: "100%", font: "14px Arial, sans-serif" }}
+          style={{
+            background,
+            color: foreground,
+            height: "100%",
+            font: "14px Arial, sans-serif",
+          }}
         >
-          <div style={{ ...row, height: 40, padding: "0 44px", fontWeight: 600, opacity: 0.7 }}>
+          <div
+            style={{
+              ...row,
+              height: 40,
+              padding: "0 44px",
+              fontWeight: 600,
+              opacity: 0.7,
+            }}
+          >
             <span data-clock="" style={{ marginRight: "auto" }}>
               {time}
             </span>
@@ -151,7 +200,9 @@ export default function Editor({ screen = {} }: { screen?: PhoneScreen }) {
             </b>
           </div>
           <div style={{ ...row, padding: "12px 14px", borderBottom: line }}>
-            <span style={{ marginRight: "auto", opacity: 0.7 }}>Como você está?</span>
+            <span style={{ marginRight: "auto", opacity: 0.7 }}>
+              Como você está?
+            </span>
             {[Angry, Frown, Meh, Smile, Laugh].map((Face, i) => (
               <Face
                 key={i}
@@ -163,12 +214,16 @@ export default function Editor({ screen = {} }: { screen?: PhoneScreen }) {
                   borderRadius: "50%",
                   ...(mood === i + 1
                     ? active
-                    : { background: `color-mix(in srgb, ${foreground} 10%, transparent)` }),
+                    : {
+                        background: `color-mix(in srgb, ${foreground} 10%, transparent)`,
+                      }),
                 }}
               />
             ))}
           </div>
-          <div style={{ display: "flex", gap: 16, padding: "20px 26px 0 15px" }}>
+          <div
+            style={{ display: "flex", gap: 16, padding: "20px 26px 0 15px" }}
+          >
             <b
               style={{
                 ...active,
@@ -216,7 +271,14 @@ export function FeedScreen({
   const line = `1px solid ${border}`;
 
   return (
-    <svg data-screen="" data-feed="" width="900" height="1954" viewBox="0 0 450 977" aria-hidden="true">
+    <svg
+      data-screen=""
+      data-feed=""
+      width="900"
+      height="1954"
+      viewBox="0 0 450 977"
+      aria-hidden="true"
+    >
       <foreignObject width="450" height="977">
         <div
           style={{
@@ -231,7 +293,15 @@ export function FeedScreen({
           }}
         >
           {/* Status bar */}
-          <div style={{ ...row, height: 40, padding: "0 36px", fontWeight: 600, opacity: 0.75 }}>
+          <div
+            style={{
+              ...row,
+              height: 40,
+              padding: "0 36px",
+              fontWeight: 600,
+              opacity: 0.75,
+            }}
+          >
             <span style={{ marginRight: "auto" }}>{time}</span>5G
             <Signal size={16} />
             <BatteryFull size={17} />
@@ -343,7 +413,8 @@ export function FeedScreen({
                     maxWidth: 270,
                   }}
                 >
-                  Registre como você está se sentindo ou um pensamento que passou pela sua cabeça.
+                  Registre como você está se sentindo ou um pensamento que
+                  passou pela sua cabeça.
                 </div>
               </div>
             ) : (
@@ -361,7 +432,13 @@ export function FeedScreen({
                       gap: 12,
                     }}
                   >
-                    <div style={{ ...row, justifyContent: "space-between", alignItems: "flex-start" }}>
+                    <div
+                      style={{
+                        ...row,
+                        justifyContent: "space-between",
+                        alignItems: "flex-start",
+                      }}
+                    >
                       <div style={{ ...row, gap: 10 }}>
                         <b
                           style={{
@@ -378,21 +455,34 @@ export function FeedScreen({
                         >
                           {post.initial ?? "M"}
                         </b>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 2,
+                          }}
+                        >
                           <div style={{ ...row, gap: 6 }}>
                             <span style={{ fontWeight: 700, fontSize: 15 }}>
                               {post.author ?? "Marina Costa"}
                             </span>
-                            <span style={{ fontSize: 13, color: mutedForeground }}>
+                            <span
+                              style={{ fontSize: 13, color: mutedForeground }}
+                            >
                               {post.time ?? "Hoje · 16:46"}
                             </span>
                           </div>
-                          <span style={{ fontSize: 13, color: mutedForeground }}>
+                          <span
+                            style={{ fontSize: 13, color: mutedForeground }}
+                          >
                             @{post.username ?? "marina"}
                           </span>
                         </div>
                       </div>
-                      <MoreVertical size={17} style={{ color: mutedForeground, marginTop: 4 }} />
+                      <MoreVertical
+                        size={17}
+                        style={{ color: mutedForeground, marginTop: 4 }}
+                      />
                     </div>
 
                     <div
@@ -465,7 +555,13 @@ export function FeedScreen({
               gap: 10,
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-around", gap: 4 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-around",
+                gap: 4,
+              }}
+            >
               {[
                 { icon: Home, label: "Feed", active: true },
                 { icon: BarChart2, label: "Estatísticas", active: false },
@@ -531,13 +627,15 @@ export function bindScreen(
   index = 0,
 ) {
   const mesh = model.getObjectByName("Screen");
-  if (!(mesh instanceof Mesh)) throw new Error("O celular não possui a malha Screen.");
+  if (!(mesh instanceof Mesh))
+    throw new Error("O celular não possui a malha Screen.");
   const texture = new Texture();
   texture.colorSpace = SRGBColorSpace;
   texture.flipY = false;
   mesh.material = mesh.material.clone();
   mesh.material.map = texture;
-  const source = canvas.querySelectorAll<SVGSVGElement>("svg[data-screen]")[index];
+  const source =
+    canvas.querySelectorAll<SVGSVGElement>("svg[data-screen]")[index];
   let lastKey = "";
   let lastScreen: PhoneScreen | undefined;
   let busy = false;
@@ -563,7 +661,8 @@ export function bindScreen(
     image.onload = () => {
       if (
         textureSize.width > 0 &&
-        (textureSize.width !== image.width || textureSize.height !== image.height)
+        (textureSize.width !== image.width ||
+          textureSize.height !== image.height)
       ) {
         texture.dispose();
       }
@@ -604,9 +703,11 @@ export function bindScreen(
       }
       if (offsetY !== 0) {
         const restShift = Math.round(offsetY * 0.45 * 10) / 10;
-        svg.querySelectorAll<HTMLElement>('[data-feed-card="rest"]').forEach((card) => {
-          card.style.transform = `translateY(${restShift}px)`;
-        });
+        svg
+          .querySelectorAll<HTMLElement>('[data-feed-card="rest"]')
+          .forEach((card) => {
+            card.style.transform = `translateY(${restShift}px)`;
+          });
       }
 
       const url =
@@ -631,7 +732,8 @@ export function bindScreen(
     const svg = source.cloneNode(true) as SVGSVGElement;
     const note = svg.querySelector<HTMLElement>("[data-note]");
     if (note) {
-      note.textContent = progress < 1 ? chars.slice(0, length).join("") + "▏" : rawText;
+      note.textContent =
+        progress < 1 ? chars.slice(0, length).join("") + "▏" : rawText;
       note.style.opacity = String(opacity);
       note.style.transform = `translateY(${offsetY}px)`;
     }
@@ -641,18 +743,28 @@ export function bindScreen(
 
     // O humor da nota troca de aparência com o que o Editor desenhou como escolhido
     const selected = svg.querySelector<SVGElement>("[data-selected=true]");
-    const chosen = svg.querySelector<SVGElement>(`[data-mood="${frame?.mood}"]`);
+    const chosen = svg.querySelector<SVGElement>(
+      `[data-mood="${frame?.mood}"]`,
+    );
     if (selected && chosen) {
-      [selected.style.cssText, chosen.style.cssText] = [chosen.style.cssText, selected.style.cssText];
+      [selected.style.cssText, chosen.style.cssText] = [
+        chosen.style.cssText,
+        selected.style.cssText,
+      ];
     }
 
     if (saving > 0) {
       const saveButton = svg.querySelector<HTMLElement>("[data-save]");
       if (saveButton) {
-        const press = saving < 0.35 ? saving / 0.35 : Math.max(0, 1 - (saving - 0.35) / 0.25);
+        const press =
+          saving < 0.35
+            ? saving / 0.35
+            : Math.max(0, 1 - (saving - 0.35) / 0.25);
         const scale = Math.round((1 - press * 0.12) * 1000) / 1000;
         saveButton.style.transform = `scale(${scale})`;
-        saveButton.style.opacity = String(Math.round((1 - press * 0.2) * 100) / 100);
+        saveButton.style.opacity = String(
+          Math.round((1 - press * 0.2) * 100) / 100,
+        );
         if (saving >= 0.25) saveButton.textContent = "Salvo ✓";
       }
     }

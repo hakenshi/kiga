@@ -10,13 +10,20 @@ const DAYS = [
   { weekday: "S", day: 18, forgotten: false },
 ];
 
-export default function MedicationWeek({ dayClassName }: { dayClassName: string }) {
+export default function MedicationWeek({
+  dayClassName,
+}: {
+  dayClassName: string;
+}) {
   return (
     <div className="flex justify-between text-center text-xs font-medium text-muted-foreground">
       {DAYS.map(({ weekday, day, forgotten }) => (
         <div
           key={day}
-          className={cn("flex flex-col items-center gap-1.5", forgotten && "text-foreground")}
+          className={cn(
+            "flex flex-col items-center gap-1.5",
+            forgotten && "text-foreground",
+          )}
         >
           {weekday}
           <span

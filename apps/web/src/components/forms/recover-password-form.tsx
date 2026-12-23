@@ -1,7 +1,12 @@
-"use client"
+"use client";
 
 import { Controller, useForm } from "react-hook-form";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@kiga/ui/components/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@kiga/ui/components/field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   InputGroup,
@@ -23,7 +28,11 @@ export default function RecoverPasswordForm() {
   });
 
   return (
-    <form className="max-w-md w-full" onSubmit={() => console.log("boop")} id="recoverPassword-form">
+    <form
+      className="max-w-md w-full"
+      onSubmit={() => console.log("boop")}
+      id="recoverPassword-form"
+    >
       <FieldGroup>
         <Controller
           control={form.control}
@@ -35,9 +44,16 @@ export default function RecoverPasswordForm() {
                 <InputGroupAddon>
                   <MailIcon className="size-5" />
                 </InputGroupAddon>
-                <InputGroupInput className="text-base h-14" placeholder="seuemail@exemplo.com" aria-invalid={fieldState.invalid} {...field} />
+                <InputGroupInput
+                  className="text-base h-14"
+                  placeholder="seuemail@exemplo.com"
+                  aria-invalid={fieldState.invalid}
+                  {...field}
+                />
               </InputGroup>
-              {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
+              {fieldState.error && (
+                <FieldError>{fieldState.error.message}</FieldError>
+              )}
             </Field>
           )}
         />

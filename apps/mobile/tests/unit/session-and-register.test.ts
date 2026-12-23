@@ -107,12 +107,10 @@ describe("estado do cadastro por etapas", () => {
       birthDate: new Date(2000, 1, 29),
     });
     useRegisterStore.getState().updateRegister({ password: "hash-local" });
-    useRegisterStore
-      .getState()
-      .updateRegister({
-        gender: ["female", "other"],
-        pronoun: ["she_her", "they_them"],
-      });
+    useRegisterStore.getState().updateRegister({
+      gender: ["female", "other"],
+      pronoun: ["she_her", "they_them"],
+    });
     expect(useRegisterStore.getState().getFormValues()).toEqual({
       firstName: "Ana",
       secondName: "Silva",

@@ -9,9 +9,7 @@ interface Props extends PropsWithChildren {
 export default function NoteLinkShell({ children, note }: Props) {
   return (
     <NoteContextProvider note={note}>
-      <Link
-        href={"/"}
-      >
+      <Link href={"/"}>
         <button className="border-b border-border/85 px-4 py-4 bg-card gap-2.5 active:bg-secondary/60">
           {children}
         </button>

@@ -244,12 +244,10 @@ describe.each(caches)("%s", (key, store) => {
   test("os seletores contam os recursos reais do rascunho", () => {
     expect(selectDraftWordCount(store.getState())).toBe(0);
     expect(selectDraftImageCount(store.getState())).toBe(0);
-    store
-      .getState()
-      .update({
-        content: "  Uma\nnova resposta  ",
-        noteImages: ["file:///1.jpg", "file:///2.jpg"],
-      });
+    store.getState().update({
+      content: "  Uma\nnova resposta  ",
+      noteImages: ["file:///1.jpg", "file:///2.jpg"],
+    });
     expect(selectDraftWordCount(store.getState())).toBe(3);
     expect(selectDraftImageCount(store.getState())).toBe(2);
   });

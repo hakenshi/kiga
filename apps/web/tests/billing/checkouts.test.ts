@@ -20,9 +20,15 @@ beforeAll(async () => {
 beforeEach(() => useSession(owner.cookie));
 
 test("há apenas um checkout pendente por conta, e outra conta não vê o link", async () => {
-  const checkout = { id: crypto.randomUUID(), url: "https://example.org/checkout" };
+  const checkout = {
+    id: crypto.randomUUID(),
+    url: "https://example.org/checkout",
+  };
   const { insertedId } = await createCheckout(owner.id, "produto", checkout);
-  expect(await getPendingCheckout()).toEqual({ status: "open", url: checkout.url });
+  expect(await getPendingCheckout()).toEqual({
+    status: "open",
+    url: checkout.url,
+  });
   await expect(
     createCheckout(owner.id, "outro", { ...checkout, id: crypto.randomUUID() }),
   ).rejects.toMatchObject({ code: 11000 });

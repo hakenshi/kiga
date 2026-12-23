@@ -1,6 +1,10 @@
 import { format, isFuture, isValid, parse } from "date-fns";
 import { z } from "zod";
-import { confirmPassword, password, passwordMismatch } from "../../password.schema";
+import {
+  confirmPassword,
+  password,
+  passwordMismatch,
+} from "../../password.schema";
 
 export const username = z
   .string({ error: "Informe o nome de usuário" })

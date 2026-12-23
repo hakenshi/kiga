@@ -36,4 +36,3 @@ export const monochromeDark: ThemeColors = {
   destructive: "#DC2626",
   destructiveForeground: "#FAFAFA",
 };
-

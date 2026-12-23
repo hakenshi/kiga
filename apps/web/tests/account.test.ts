@@ -30,21 +30,30 @@ test("email repetido e senha curta são recusados com a mensagem certa", async (
       () => "",
       (error) => getAuthErrorMessage(error.body.code),
     );
-  expect(await signUp(owner.email, "senha12345")).toBe("Esse email já está cadastrado");
+  expect(await signUp(owner.email, "senha12345")).toBe(
+    "Esse email já está cadastrado",
+  );
   expect(await signUp("nova@example.org", "1234567")).toBe(
     "A senha deve ter no mínimo 8 caracteres",
   );
 });
 
 test("a edição afeta apenas a conta da sessão", async () => {
-  await auth.api.updateUser({ headers: await headers(), body: { name: "Meu perfil" } });
+  await auth.api.updateUser({
+    headers: await headers(),
+    body: { name: "Meu perfil" },
+  });
   expect((await getCurrentUser()).name).toBe("Meu perfil");
   useSession(other.cookie);
   expect((await getCurrentUser()).name).toBe("Bia");
 });
 
 test("a edição não altera outra conta nem campos de controle", async () => {
-  const body = { name: "Outro perfil", userId: other.id.toHexString(), emailVerified: true };
+  const body = {
+    name: "Outro perfil",
+    userId: other.id.toHexString(),
+    emailVerified: true,
+  };
   await auth.api.updateUser({ headers: await headers(), body });
   expect(await usersCollection.findOne({ _id: owner.id })).toMatchObject({
     name: "Outro perfil",
@@ -56,7 +65,10 @@ test("a edição não altera outra conta nem campos de controle", async () => {
 test("sem sessão, bloqueia a edição e a consulta da conta", async () => {
   useSession("");
   await expect(
-    auth.api.updateUser({ headers: await headers(), body: { name: "Sem sessão" } }),
+    auth.api.updateUser({
+      headers: await headers(),
+      body: { name: "Sem sessão" },
+    }),
   ).rejects.toThrow();
   await expect(getCurrentUser()).rejects.toThrow("Sessão necessária");
 });

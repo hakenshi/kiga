@@ -33,7 +33,8 @@ export default function RevealSection({
             trigger: sectionRef.current,
             start,
             once: true,
-            onEnter: () => sectionRef.current?.setAttribute("data-revealed", ""),
+            onEnter: () =>
+              sectionRef.current?.setAttribute("data-revealed", ""),
           },
         });
       });

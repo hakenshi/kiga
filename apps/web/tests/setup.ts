@@ -18,7 +18,9 @@ mock.module("next/headers", () => ({
   headers: async () => requestHeaders,
   cookies: async () => ({
     set(key: string, value: string) {
-      const entries = (requestHeaders.get("cookie") ?? "").split("; ").filter(Boolean);
+      const entries = (requestHeaders.get("cookie") ?? "")
+        .split("; ")
+        .filter(Boolean);
       const rest = entries.filter((entry) => !entry.startsWith(`${key}=`));
       requestHeaders.set("cookie", [...rest, `${key}=${value}`].join("; "));
     },
@@ -28,14 +30,16 @@ mock.module("next/headers", () => ({
 beforeAll(async () => {
   const { Mongo } = await import("@/lib/mongo");
   const { createIndexes } = await import("@/lib/mongo/create-indexes");
-  if (Mongo.db.databaseName !== databaseName) throw new Error("Banco de testes inesperado.");
+  if (Mongo.db.databaseName !== databaseName)
+    throw new Error("Banco de testes inesperado.");
   await Mongo.db.client.connect();
   await createIndexes();
 });
 
 afterAll(async () => {
   const { Mongo } = await import("@/lib/mongo");
-  if (Mongo.db.databaseName !== databaseName) throw new Error("Banco de testes inesperado.");
+  if (Mongo.db.databaseName !== databaseName)
+    throw new Error("Banco de testes inesperado.");
   await Mongo.db.dropDatabase();
   await Mongo.db.client.close();
 });

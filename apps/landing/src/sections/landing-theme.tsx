@@ -1,15 +1,34 @@
-import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { flushSync } from "react-dom";
 import type { EditorProps } from "@kiga/ui/threejs/phone-screen";
-import { THEMES, type Theme, type ThemeColors, type ThemeVariant } from "@kiga/ui/lib/themes";
+import {
+  THEMES,
+  type Theme,
+  type ThemeColors,
+  type ThemeVariant,
+} from "@kiga/ui/lib/themes";
 
-function toScreen({ background, foreground, primary, primaryForeground }: ThemeColors): EditorProps {
+function toScreen({
+  background,
+  foreground,
+  primary,
+  primaryForeground,
+}: ThemeColors): EditorProps {
   return { background, foreground, primary, primaryForeground };
 }
 
 /** Troca o tema num fade da página inteira, para o CSS e os modelos 3D mudarem juntos. */
 function withFade(update: () => void) {
-  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (
+    !document.startViewTransition ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
     update();
     return;
   }
@@ -43,9 +62,13 @@ function useThemeState() {
     // Os celulares de trás mostram os dois próximos temas, um deles na variante oposta
     leftScreen: toScreen(THEMES[(index + 1) % THEMES.length][variant]),
     rightScreen: toScreen(THEMES[(index + 2) % THEMES.length][opposite]),
-    selectTheme: (name: Theme["name"]) => select(THEMES.findIndex((theme) => theme.name === name)),
+    selectTheme: (name: Theme["name"]) =>
+      select(THEMES.findIndex((theme) => theme.name === name)),
     shuffleTheme: () =>
-      select((index + 1 + Math.floor(Math.random() * (THEMES.length - 1))) % THEMES.length),
+      select(
+        (index + 1 + Math.floor(Math.random() * (THEMES.length - 1))) %
+          THEMES.length,
+      ),
     toggleVariant: () =>
       withFade(() => {
         setVariant(opposite);
@@ -56,11 +79,14 @@ function useThemeState() {
   };
 }
 
-const LandingThemeContext = createContext<ReturnType<typeof useThemeState> | null>(null);
+const LandingThemeContext = createContext<ReturnType<
+  typeof useThemeState
+> | null>(null);
 
 export function useLandingTheme() {
   const theme = useContext(LandingThemeContext);
-  if (!theme) throw new Error("useLandingTheme precisa estar dentro de LandingTheme.");
+  if (!theme)
+    throw new Error("useLandingTheme precisa estar dentro de LandingTheme.");
   return theme;
 }
 

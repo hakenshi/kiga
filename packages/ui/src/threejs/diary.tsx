@@ -10,7 +10,10 @@ import {
   Mesh,
   MeshPhysicalMaterial,
 } from "three";
-import ModelCanvas, { type AnimationProps, type ModelScene } from "./model-canvas";
+import ModelCanvas, {
+  type AnimationProps,
+  type ModelScene,
+} from "./model-canvas";
 import { glassPaper } from "./glass";
 
 const PAPER = new Color("#ede4d6");
@@ -36,7 +39,8 @@ interface DiarySettings {
   tilt?: number;
 }
 
-export interface DiaryProps extends Omit<AnimationProps, "color">, DiarySettings {}
+export interface DiaryProps
+  extends Omit<AnimationProps, "color">, DiarySettings {}
 
 function setup({ model, clips, timeline, camera }: ModelScene) {
   const book = model.children[0];
@@ -56,7 +60,10 @@ function setup({ model, clips, timeline, camera }: ModelScene) {
         part.material.depthWrite = false;
         part.renderOrder = 1;
       }
-      glassPaper(part.material, part.name.startsWith("Capa") ? COVER_OPACITY : BLOCK_OPACITY);
+      glassPaper(
+        part.material,
+        part.name.startsWith("Capa") ? COVER_OPACITY : BLOCK_OPACITY,
+      );
       materials.add(part.material);
     }
   });
@@ -66,12 +73,23 @@ function setup({ model, clips, timeline, camera }: ModelScene) {
   const leaves = book.children
     .filter((part) => part.name.startsWith("Folha"))
     .map((leaf, index, { length }) => {
-      const meshes = leaf.children as Mesh<BufferGeometry, MeshPhysicalMaterial>[];
+      const meshes = leaf.children as Mesh<
+        BufferGeometry,
+        MeshPhysicalMaterial
+      >[];
       const tracks = pages.tracks.filter((track) =>
         meshes.some((mesh) => track.name.startsWith(`${mesh.name}.`)),
       );
-      const action = mixer.clipAction(new AnimationClip(leaf.name, pages.duration, tracks)).play();
-      return { leaf, meshes, action, start: TURN_START + index * TURN_STAGGER, phase: index / length };
+      const action = mixer
+        .clipAction(new AnimationClip(leaf.name, pages.duration, tracks))
+        .play();
+      return {
+        leaf,
+        meshes,
+        action,
+        start: TURN_START + index * TURN_STAGGER,
+        phase: index / length,
+      };
     });
 
   const playhead = { cycle: 0 };
@@ -86,7 +104,8 @@ function setup({ model, clips, timeline, camera }: ModelScene) {
     // As folhas se revezam sem parar: uma só surge ou se dissolve enquanto outra está no ar
     leaves.forEach(({ leaf, meshes, action, start, phase }) => {
       const moment = (playhead.cycle - phase + 1) % 1;
-      const presence = fade(between(0, 0.2, moment)) * (1 - fade(between(0.64, 0.96, moment)));
+      const presence =
+        fade(between(0, 0.2, moment)) * (1 - fade(between(0.64, 0.96, moment)));
       action.time = start + turn(between(0.2, 0.62, moment)) * TURN_LENGTH;
       leaf.visible = presence > 0;
       meshes.forEach((mesh) => {

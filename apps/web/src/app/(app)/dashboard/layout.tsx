@@ -18,11 +18,8 @@ export default function AppLayout({ children }: PropsWithChildren) {
             </div>
           </div>
         </SidebarShell>
-        <main className="p-4">
-          {children}
-        </main>
-        <SidebarShell>
-        </SidebarShell>
+        <main className="p-4">{children}</main>
+        <SidebarShell></SidebarShell>
       </div>
     </div>
   );

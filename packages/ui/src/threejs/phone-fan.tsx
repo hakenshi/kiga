@@ -1,7 +1,14 @@
 "use client";
 
-import ModelCanvas, { type AnimationProps, type ModelScene } from "./model-canvas";
-import Editor, { bindScreen, type EditorProps, type PhoneScreen } from "./phone-screen";
+import ModelCanvas, {
+  type AnimationProps,
+  type ModelScene,
+} from "./model-canvas";
+import Editor, {
+  bindScreen,
+  type EditorProps,
+  type PhoneScreen,
+} from "./phone-screen";
 
 interface ResolvedPhoneFanSettings {
   left: PhoneScreen;
@@ -51,7 +58,9 @@ function setup({ model, canvas, timeline, camera, render }: ModelScene) {
   const left = center.clone();
   const right = center.clone();
   model.add(left, right);
-  const displays = [left, right, center].map((item, i) => bindScreen(item, canvas, render, i));
+  const displays = [left, right, center].map((item, i) =>
+    bindScreen(item, canvas, render, i),
+  );
   camera.position.y = 0.018;
   const fan = { open: 0 };
   timeline.to(fan, { open: 1, duration: 1, ease: "power3.out" });
@@ -92,7 +101,13 @@ export default function PhoneFan({
       setup={setup}
       duration={duration}
       repeat={repeat}
-      settings={{ left: leftScreen, center: centerScreen, right: rightScreen, angle, spread }}
+      settings={{
+        left: leftScreen,
+        center: centerScreen,
+        right: rightScreen,
+        angle,
+        spread,
+      }}
       still={1}
       lightIntensity={0.8}
       {...props}

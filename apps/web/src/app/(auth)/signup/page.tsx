@@ -7,12 +7,9 @@ import Image from "next/image";
 import Link from "next/link";
 export default function SignUpPage() {
   return (
-      <AuthPageFormShell
-        title="Criar conta no Kiga"
-        googleButton
-      >
-        <AuthPageHeader />
-        <SignUpForm />
-      </AuthPageFormShell>
-  )
+    <AuthPageFormShell title="Criar conta no Kiga" googleButton>
+      <AuthPageHeader />
+      <SignUpForm />
+    </AuthPageFormShell>
+  );
 }

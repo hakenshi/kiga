@@ -9,7 +9,9 @@ import { registerTherapist, type Therapist } from "../helpers/factories";
 import { useSession } from "../helpers/session";
 
 type Created = Awaited<ReturnType<typeof abacatePay.subscriptions.create>>;
-type Deleted = Awaited<ReturnType<typeof abacatePay.subscriptions.checkouts.delete>>;
+type Deleted = Awaited<
+  ReturnType<typeof abacatePay.subscriptions.checkouts.delete>
+>;
 
 const create = spyOn(abacatePay.subscriptions, "create");
 const remove = spyOn(abacatePay.subscriptions.checkouts, "delete");
@@ -20,7 +22,10 @@ beforeEach(async () => {
   therapist = await registerTherapist();
   create.mockImplementation(async () => {
     const id = crypto.randomUUID();
-    return { data: { id, url: `https://pay.example.org/${id}` }, error: null } as Created;
+    return {
+      data: { id, url: `https://pay.example.org/${id}` },
+      error: null,
+    } as Created;
   });
   remove.mockResolvedValue({ data: {}, error: null } as Deleted);
 });
@@ -44,14 +49,17 @@ test.each([
   ["monthly", "prod_mensal"],
   ["quarterly", "prod_trimestral"],
   ["annually", "prod_anual"],
-] as const)("o plano %s cobra o produto certo e leva ao checkout", async (plan, productId) => {
-  const url = await redirectOf(plan);
-  expect(create).toHaveBeenCalledWith({
-    items: [{ id: productId, quantity: 1 }],
-    completionUrl: "http://localhost:3000/dashboard",
-  });
-  expect(await getPendingCheckout()).toEqual({ status: "open", url });
-});
+] as const)(
+  "o plano %s cobra o produto certo e leva ao checkout",
+  async (plan, productId) => {
+    const url = await redirectOf(plan);
+    expect(create).toHaveBeenCalledWith({
+      items: [{ id: productId, quantity: 1 }],
+      completionUrl: "http://localhost:3000/dashboard",
+    });
+    expect(await getPendingCheckout()).toEqual({ status: "open", url });
+  },
+);
 
 test("pedir o mesmo plano de novo reaproveita o checkout aberto", async () => {
   const url = await redirectOf("monthly");
@@ -90,13 +98,20 @@ test("quem já tem assinatura ativa não abre outro checkout", async () => {
     providerUpdatedAt: new Date(),
     accessUntil: new Date("2099-01-01"),
   });
-  await expect(subscribe("monthly")).rejects.toThrow("Você já tem uma assinatura ativa.");
+  await expect(subscribe("monthly")).rejects.toThrow(
+    "Você já tem uma assinatura ativa.",
+  );
   expect(create).not.toHaveBeenCalled();
 });
 
 test("se o AbacatePay recusar, nenhum checkout é salvo", async () => {
-  create.mockResolvedValue({ data: null, error: "Produto inválido" } as Created);
-  await expect(subscribe("monthly")).rejects.toThrow("Checkout não criado: Produto inválido");
+  create.mockResolvedValue({
+    data: null,
+    error: "Produto inválido",
+  } as Created);
+  await expect(subscribe("monthly")).rejects.toThrow(
+    "Checkout não criado: Produto inválido",
+  );
   expect(await getPendingCheckout()).toBeNull();
 });
 

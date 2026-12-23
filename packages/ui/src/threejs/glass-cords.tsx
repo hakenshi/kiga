@@ -1,7 +1,10 @@
 "use client";
 
 import { DoubleSide, Mesh, MeshBasicMaterial } from "three";
-import ModelCanvas, { type AnimationProps, type ModelScene } from "./model-canvas";
+import ModelCanvas, {
+  type AnimationProps,
+  type ModelScene,
+} from "./model-canvas";
 
 interface GlassCordsSettings {
   color?: string;

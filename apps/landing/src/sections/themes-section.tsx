@@ -30,7 +30,11 @@ export default function ThemesSection() {
     () => {
       gsap
         .timeline({
-          scrollTrigger: { trigger: sectionRef.current, start: "top 75%", once: true },
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+            once: true,
+          },
         })
         .from("[data-reveal]", {
           y: 24,
@@ -58,7 +62,11 @@ export default function ThemesSection() {
           yPercent: 105,
           duration: 1.2,
           ease: "power3.out",
-          scrollTrigger: { trigger: sectionRef.current, start: "top 75%", once: true },
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+            once: true,
+          },
         });
 
         // O leque espera a seção ocupar a tela, senão abriria antes de dar para ver
@@ -77,14 +85,17 @@ export default function ThemesSection() {
     <section ref={sectionRef} id="temas">
       <div className="relative top-0 grid grid-cols-1 items-center gap-12 overflow-hidden px-5 pt-20 sm:px-14 lg:sticky lg:min-h-screen lg:grid-cols-2 lg:gap-16 lg:pt-0">
         <div className="relative z-10 w-full max-w-xl justify-self-center">
-          <h2 data-reveal="" className="text-4xl leading-tight xl:text-5xl font-semibold">
+          <h2
+            data-reveal=""
+            className="text-4xl leading-tight xl:text-5xl font-semibold"
+          >
             O Kiga é seu.
             <br />
             Customize do seu jeito.
           </h2>
           <p data-reveal="" className="mt-6 text-lg text-foreground/70">
-            Comece com um tema e ajuste cada cor, do fundo do diário ao botão de salvar. Experimente
-            aqui e veja o site inteiro mudar.
+            Comece com um tema e ajuste cada cor, do fundo do diário ao botão de
+            salvar. Experimente aqui e veja o site inteiro mudar.
           </p>
 
           <div data-reveal="" className="mt-8 grid grid-cols-2 gap-2.5">
@@ -106,7 +117,9 @@ export default function ThemesSection() {
                   ))}
                 </span>
                 {name}
-                {selected && <Check aria-hidden="true" className="ml-auto size-4" />}
+                {selected && (
+                  <Check aria-hidden="true" className="ml-auto size-4" />
+                )}
               </button>
             ))}
           </div>
@@ -134,7 +147,9 @@ export default function ThemesSection() {
                   <input
                     type="color"
                     value={theme.colors[key]}
-                    onChange={(event) => theme.editColor(key, event.target.value)}
+                    onChange={(event) =>
+                      theme.editColor(key, event.target.value)
+                    }
                     className="size-8 cursor-pointer rounded-full border border-foreground/30 [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border-none [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-none [&::-webkit-color-swatch-wrapper]:p-0"
                   />
                   {label}
@@ -143,7 +158,10 @@ export default function ThemesSection() {
           </div>
         </div>
 
-        <div ref={phonesRef} className="-mx-[14%] self-end will-change-transform">
+        <div
+          ref={phonesRef}
+          className="-mx-[14%] self-end will-change-transform"
+        >
           <PhoneFan
             autoplay={fanOpen ? undefined : false}
             left={{ ...theme.leftScreen, text: NOTE_TEXT, mood: 2 }}

@@ -1,5 +1,7 @@
 import FaqSection from "@/sections/faq-section";
-import HeroFeedShowcase, { type DiaryNote } from "@/sections/hero-feed-showcase";
+import HeroFeedShowcase, {
+  type DiaryNote,
+} from "@/sections/hero-feed-showcase";
 import LandingFooter from "@/sections/landing-footer";
 import { useLandingTheme } from "@/sections/landing-theme";
 import PrivacySection from "@/sections/privacy-section";
@@ -55,7 +57,7 @@ const DIARY_NOTES: DiaryNote[] = [
 ];
 
 export default function HomePage() {
-  const theme = useLandingTheme()
+  const theme = useLandingTheme();
   return (
     <>
       <header className="px-5 lg:px-20 py-5 my-5 flex justify-between items-center">
@@ -87,13 +89,14 @@ export default function HomePage() {
           <Button
             variant="outline"
             size="icon"
-            aria-label={theme.variant === "dark" ? "Usar modo claro" : "Usar modo escuro"}
+            aria-label={
+              theme.variant === "dark" ? "Usar modo claro" : "Usar modo escuro"
+            }
             onClick={theme.toggleVariant}
           >
             {theme.variant === "dark" ? <Moon /> : <Sun />}
           </Button>
           <Button variant="secondary">Baixar o Kiga</Button>
-
         </div>
       </header>
       <main>

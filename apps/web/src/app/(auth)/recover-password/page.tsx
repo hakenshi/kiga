@@ -4,12 +4,9 @@ import RecoverPasswordForm from "@/components/forms/recover-password-form";
 
 export default function RecoverPasswordPage() {
   return (
-    <AuthPageFormShell
-      title="Recuperar Senha"
-      googleButton={false}
-    >
+    <AuthPageFormShell title="Recuperar Senha" googleButton={false}>
       <AuthPageHeader />
-     <RecoverPasswordForm /> 
+      <RecoverPasswordForm />
     </AuthPageFormShell>
-  )
+  );
 }

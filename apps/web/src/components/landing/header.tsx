@@ -16,7 +16,10 @@ export default function LandingHeader() {
         <a href="#duvidas">Dúvidas</a>
       </nav>
       <div className="flex items-center gap-2">
-        <Link href="/signin" className={buttonVariants({ variant: "ghost", size: "md" })}>
+        <Link
+          href="/signin"
+          className={buttonVariants({ variant: "ghost", size: "md" })}
+        >
           Entrar
         </Link>
         <Link

@@ -17,10 +17,14 @@ test("email já cadastrado mostra o erro", async ({ page, context }) => {
   await expect(page).toHaveURL("/signup");
 });
 
-test("campos vazios mostram o que falta, sem sair da página", async ({ page }) => {
+test("campos vazios mostram o que falta, sem sair da página", async ({
+  page,
+}) => {
   await page.goto("/signup");
   await page.getByRole("button", { name: "Criar" }).click();
-  await expect(page.getByText("O nome precisa ter no mínimo 3 caracteres")).toBeVisible();
+  await expect(
+    page.getByText("O nome precisa ter no mínimo 3 caracteres"),
+  ).toBeVisible();
   await expect(page.getByText("Informe um email válido")).toBeVisible();
   await expect(page.getByText("Informe a senha")).toBeVisible();
   await expect(page).toHaveURL("/signup");

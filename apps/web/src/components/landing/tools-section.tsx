@@ -14,18 +14,26 @@ export default function ToolsSection() {
         className="absolute top-5 left-1/2 -z-10 h-210 w-325 -translate-x-245 bg-[radial-gradient(closest-side,#ffffff17,transparent)]"
       />
       <div className="mx-auto max-w-7xl sm:px-14">
-        <h2 data-reveal="" className="text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl">
+        <h2
+          data-reveal=""
+          className="text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl"
+        >
           Combine a tarefa hoje. <br className="hidden sm:block" />
           Acompanhe até a próxima sessão.
         </h2>
         <div className="mt-14 grid gap-6 *:rounded-[20px] *:border *:bg-card lg:grid-cols-[688fr_488fr]">
           <article data-reveal="" className="p-6 sm:p-10 lg:row-span-2">
-            <h3 className="text-[28px] leading-tight font-bold tracking-tight">Atividades</h3>
+            <h3 className="text-[28px] leading-tight font-bold tracking-tight">
+              Atividades
+            </h3>
             <p className="mt-2 text-[17px] leading-normal text-muted-foreground">
-              Você propõe, o paciente responde ao longo da semana e você comenta cada resposta.
+              Você propõe, o paciente responde ao longo da semana e você comenta
+              cada resposta.
             </p>
             <div className="mt-5.5 flex flex-col gap-3.5 border-t pt-6">
-              <h4 className="text-xl font-bold tracking-tight">Perceber quando digo sim</h4>
+              <h4 className="text-xl font-bold tracking-tight">
+                Perceber quando digo sim
+              </h4>
               <ActivityProgress label="2 de 3 registros" />
               <div className="mt-2 flex gap-3.5">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary">
@@ -54,7 +62,9 @@ export default function ToolsSection() {
                       Terça às 08:55
                     </span>
                   </p>
-                  <p className="font-medium">O que você gostaria de ter dito naquele momento?</p>
+                  <p className="font-medium">
+                    O que você gostaria de ter dito naquele momento?
+                  </p>
                 </div>
               </div>
             </div>

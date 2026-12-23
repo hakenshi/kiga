@@ -13,7 +13,15 @@ export default function QrCode({ className }: { className: string }) {
       <path d={MODULES} shapeRendering="crispEdges" />
       {MARKERS.map(({ x, y }) => (
         <g key={`${x}-${y}`}>
-          <rect x={x + 0.5} y={y + 0.5} width={6} height={6} rx={0.9} fill="none" stroke="#000" />
+          <rect
+            x={x + 0.5}
+            y={y + 0.5}
+            width={6}
+            height={6}
+            rx={0.9}
+            fill="none"
+            stroke="#000"
+          />
           <rect x={x + 2} y={y + 2} width={3} height={3} rx={0.6} />
         </g>
       ))}

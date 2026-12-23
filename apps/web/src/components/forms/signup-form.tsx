@@ -1,13 +1,18 @@
-"use client"
+"use client";
 import { Controller, useForm } from "react-hook-form";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@kiga/ui/components/field";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@kiga/ui/components/field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@kiga/ui/components/input-group";
-import { LockIcon, MailIcon, UserIcon } from "lucide-react"
+import { LockIcon, MailIcon, UserIcon } from "lucide-react";
 import { Button } from "@kiga/ui/components/button";
 import Link from "next/link";
 import { signUpSchema } from "@kiga/validation/web/schemas/auth.schema";
@@ -17,7 +22,7 @@ import { getAuthErrorMessage } from "@/lib/better-auth/error-messages";
 import { redirect, useRouter } from "next/navigation";
 
 export default function SignUpForm() {
-  const router = useRouter()
+  const router = useRouter();
   const form = useForm<SignUpSchema>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
@@ -28,41 +33,50 @@ export default function SignUpForm() {
   });
 
   async function submit(values: SignUpSchema) {
-    const { name, email, password } = signUpSchema.parse(values)
+    const { name, email, password } = signUpSchema.parse(values);
 
     const response = await authClient.signUp.email({
       name,
       email,
       password,
-    })
+    });
     if (response.error) {
-      console.log(response)
+      console.log(response);
       form.setError("root", {
-        message: getAuthErrorMessage(response.error.code)
-      })
-      return
+        message: getAuthErrorMessage(response.error.code),
+      });
+      return;
     }
-    router.push("/dashboard")
+    router.push("/dashboard");
   }
 
   return (
-    <form className="max-w-md w-full" onSubmit={form.handleSubmit(submit)} id="login-form">
+    <form
+      className="max-w-md w-full"
+      onSubmit={form.handleSubmit(submit)}
+      id="login-form"
+    >
       <FieldGroup>
         <Controller
           control={form.control}
           name="name"
           render={({ field, fieldState }) => (
             <Field>
-              <FieldLabel className="font-bold text-base">
-                Nome
-              </FieldLabel>
+              <FieldLabel className="font-bold text-base">Nome</FieldLabel>
               <InputGroup className="mih-h-12 gap-3 px-4">
                 <InputGroupAddon>
                   <UserIcon className="size-5" />
                 </InputGroupAddon>
-                <InputGroupInput className="text-base h-14" placeholder="Seu nome" aria-invalid={fieldState.invalid} {...field} />
+                <InputGroupInput
+                  className="text-base h-14"
+                  placeholder="Seu nome"
+                  aria-invalid={fieldState.invalid}
+                  {...field}
+                />
               </InputGroup>
-              {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
+              {fieldState.error && (
+                <FieldError>{fieldState.error.message}</FieldError>
+              )}
             </Field>
           )}
         />
@@ -76,9 +90,16 @@ export default function SignUpForm() {
                 <InputGroupAddon>
                   <MailIcon className="size-5" />
                 </InputGroupAddon>
-                <InputGroupInput className="text-base h-14" placeholder="seuemail@exemplo.com" aria-invalid={fieldState.invalid} {...field} />
+                <InputGroupInput
+                  className="text-base h-14"
+                  placeholder="seuemail@exemplo.com"
+                  aria-invalid={fieldState.invalid}
+                  {...field}
+                />
               </InputGroup>
-              {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
+              {fieldState.error && (
+                <FieldError>{fieldState.error.message}</FieldError>
+              )}
             </Field>
           )}
         />
@@ -87,21 +108,29 @@ export default function SignUpForm() {
           name="password"
           render={({ field, fieldState }) => (
             <Field className="space-y-2">
-              <FieldLabel className="font-bold text-base">
-                Senha
-              </FieldLabel>
+              <FieldLabel className="font-bold text-base">Senha</FieldLabel>
               <InputGroup className="mih-h-12 gap-3 px-4">
                 <InputGroupAddon>
                   <LockIcon className="size-5" />
                 </InputGroupAddon>
-                <InputGroupInput type="password" placeholder="••••••••••••" className="text-base h-14" aria-invalid={fieldState.invalid} {...field} />
+                <InputGroupInput
+                  type="password"
+                  placeholder="••••••••••••"
+                  className="text-base h-14"
+                  aria-invalid={fieldState.invalid}
+                  {...field}
+                />
               </InputGroup>
-              {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
+              {fieldState.error && (
+                <FieldError>{fieldState.error.message}</FieldError>
+              )}
             </Field>
           )}
         />
         <Field>
-          {form.formState.errors.root && <FieldError>{form.formState.errors.root.message}</FieldError>}
+          {form.formState.errors.root && (
+            <FieldError>{form.formState.errors.root.message}</FieldError>
+          )}
           <Button type="submit" className="w-full" rounding="full">
             Criar
           </Button>

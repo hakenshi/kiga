@@ -10,9 +10,7 @@ export default function Logo({ className = "h-10" }: { className?: string }) {
         className={cn("block aspect-[117/135.56] bg-primary", className)}
         style={{ mask: `url("${logo.src}") center / contain no-repeat` }}
       />
-      <span className="pointer-events-none">
-        Pro
-      </span>
+      <span className="pointer-events-none">Pro</span>
     </span>
   );
 }

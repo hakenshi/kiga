@@ -18,7 +18,10 @@ export async function signUp(page: Page, { name, email, password }: Account) {
   await page.getByRole("button", { name: "Criar" }).click();
 }
 
-export async function signIn(page: Page, { email, password }: Omit<Account, "name">) {
+export async function signIn(
+  page: Page,
+  { email, password }: Omit<Account, "name">,
+) {
   await page.goto("/signin");
   await page.getByPlaceholder("seuemail@exemplo.com").fill(email);
   await page.getByPlaceholder("••••").fill(password);

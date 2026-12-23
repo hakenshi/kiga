@@ -36,7 +36,11 @@ const darkTheme = {
 
 export default function LandingPage() {
   return (
-    <div lang="pt-BR" className="bg-background text-foreground" style={darkTheme}>
+    <div
+      lang="pt-BR"
+      className="bg-background text-foreground"
+      style={darkTheme}
+    >
       <main>
         <HeroSection />
         <TrackingSection />

@@ -3,7 +3,12 @@ import Link from "next/link";
 import RevealSection from "@/components/landing/reveal-section";
 import { Badge } from "@kiga/ui/components/badge";
 import { buttonVariants } from "@kiga/ui/components/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@kiga/ui/components/tabs";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@kiga/ui/components/tabs";
 
 const FREE_PATIENTS = [1, 2, 3, 4, 5];
 
@@ -44,7 +49,10 @@ export default function PricingSection() {
       id="precos"
       className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-14 lg:py-40"
     >
-      <h2 data-reveal="" className="text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl">
+      <h2
+        data-reveal=""
+        className="text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl"
+      >
         Comece de graça. <br className="hidden sm:block" />
         Pague só se a agenda crescer.
       </h2>
@@ -68,19 +76,27 @@ export default function PricingSection() {
           <div className="border-b lg:border-r lg:border-b-0">
             <div aria-hidden="true" className="flex gap-1.5 sm:gap-2">
               {FREE_PATIENTS.map((patient) => (
-                <span key={patient} className="grid size-10 place-items-center rounded-full bg-secondary">
+                <span
+                  key={patient}
+                  className="grid size-10 place-items-center rounded-full bg-secondary"
+                >
                   <UserRound className="size-4.5" />
                 </span>
               ))}
             </div>
             <h3 className="mt-8 text-lg font-semibold">Até 5 pacientes</h3>
             <p className="mt-1 text-5xl font-semibold sm:text-6xl">Grátis</p>
-            <p className="mt-5 text-[17px] text-muted-foreground">Sem prazo para acabar.</p>
+            <p className="mt-5 text-[17px] text-muted-foreground">
+              Sem prazo para acabar.
+            </p>
           </div>
           <div>
             <div aria-hidden="true" className="flex gap-1.5 sm:gap-2">
               {FREE_PATIENTS.map((patient) => (
-                <span key={patient} className="grid size-10 place-items-center rounded-full bg-secondary">
+                <span
+                  key={patient}
+                  className="grid size-10 place-items-center rounded-full bg-secondary"
+                >
                   <UserRound className="size-4.5" />
                 </span>
               ))}
@@ -97,8 +113,14 @@ export default function PricingSection() {
                   keepMounted
                   className="[grid-area:1/1] data-hidden:opacity-0 motion-safe:transition-[opacity,display] motion-safe:transition-discrete motion-safe:duration-150"
                 >
-                  <p className={`mt-1 text-5xl font-semibold sm:text-6xl ${ENTER} delay-150`}>{price}</p>
-                  <p className={`mt-5 flex min-h-7 flex-wrap items-center gap-x-2.5 gap-y-2 text-[17px] font-medium ${ENTER} delay-250`}>
+                  <p
+                    className={`mt-1 text-5xl font-semibold sm:text-6xl ${ENTER} delay-150`}
+                  >
+                    {price}
+                  </p>
+                  <p
+                    className={`mt-5 flex min-h-7 flex-wrap items-center gap-x-2.5 gap-y-2 text-[17px] font-medium ${ENTER} delay-250`}
+                  >
                     {promotion && (
                       <s className="text-muted-foreground">
                         <span className="sr-only">De </span>
@@ -112,7 +134,11 @@ export default function PricingSection() {
                       </Badge>
                     )}
                   </p>
-                  <p className={`mt-2 text-[17px] text-muted-foreground ${ENTER} delay-350`}>{detail}</p>
+                  <p
+                    className={`mt-2 text-[17px] text-muted-foreground ${ENTER} delay-350`}
+                  >
+                    {detail}
+                  </p>
                 </TabsContent>
               ))}
             </div>
@@ -125,8 +151,7 @@ export default function PricingSection() {
       <div
         data-reveal=""
         className="mt-8 flex flex-wrap items-center justify-between gap-x-10 gap-y-6"
-      >
-      </div>
+      ></div>
     </RevealSection>
   );
 }

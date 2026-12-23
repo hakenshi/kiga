@@ -1,7 +1,3 @@
 export default function DashboardPage() {
-  return (
-    <div>
-      dashboard
-    </div>
-  )
+  return <div>dashboard</div>;
 }

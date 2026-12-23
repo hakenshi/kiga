@@ -25,14 +25,27 @@ export function makePatient(userId: ObjectId): PatitentsDocument {
     birthDate: new Date("1990-01-01"),
     gender: "female",
     profileImages: [
-      { _id: new ObjectId(), type: "avatar", active: false, url: "avatar-antigo" },
-      { _id: new ObjectId(), type: "avatar", active: true, url: "avatar-atual" },
+      {
+        _id: new ObjectId(),
+        type: "avatar",
+        active: false,
+        url: "avatar-antigo",
+      },
+      {
+        _id: new ObjectId(),
+        type: "avatar",
+        active: true,
+        url: "avatar-atual",
+      },
     ],
     createdAt: new Date(),
   };
 }
 
-export function makeNote(patient: PatitentsDocument, externalNoteId: number): NotesDocument {
+export function makeNote(
+  patient: PatitentsDocument,
+  externalNoteId: number,
+): NotesDocument {
   return {
     _id: new ObjectId(),
     userId: patient.userId,

@@ -34,7 +34,9 @@ function Step({ title, description, connector, children }: StepProps) {
       </div>
       <div data-reveal="" className="max-w-58">
         <h3 className="text-lg font-semibold">{title}</h3>
-        <p className="mt-1 text-[15px] leading-snug text-foreground/70">{description}</p>
+        <p className="mt-1 text-[15px] leading-snug text-foreground/70">
+          {description}
+        </p>
       </div>
     </li>
   );
@@ -77,7 +79,10 @@ export default function ConnectSection() {
         className="-z-20 object-cover"
       />
       <div className="mx-auto max-w-7xl sm:px-14">
-        <h2 data-reveal="" className="text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl">
+        <h2
+          data-reveal=""
+          className="text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl"
+        >
           Conecte um paciente <br className="hidden sm:block" />
           por link ou QR code
         </h2>
@@ -86,11 +91,11 @@ export default function ConnectSection() {
             title="Você mostra o código"
             description="Ou manda o link, se o paciente estiver longe."
             connector={
-                <Connector
-                  d="M0 130H32A12 12 0 0 0 44 118V12A12 12 0 0 1 56 0H88"
-                  className="stroke-white/55 stroke-2"
-                />
-              }
+              <Connector
+                d="M0 130H32A12 12 0 0 0 44 118V12A12 12 0 0 1 56 0H88"
+                className="stroke-white/55 stroke-2"
+              />
+            }
           >
             <div className="flex w-66 flex-col gap-3 rounded-[20px] border bg-card p-4">
               <QrCode className="w-full rounded-xl bg-white" />
@@ -105,11 +110,11 @@ export default function ConnectSection() {
             title="O paciente lê"
             description="A câmera do celular reconhece o convite."
             connector={
-                <Connector
-                  d="M0 0H32A12 12 0 0 1 44 12V118A12 12 0 0 0 56 130H88"
-                  className="stroke-white/85 stroke-2"
-                />
-              }
+              <Connector
+                d="M0 0H32A12 12 0 0 1 44 12V118A12 12 0 0 0 56 130H88"
+                className="stroke-white/85 stroke-2"
+              />
+            }
           >
             <Phone>
               <Image
@@ -140,11 +145,11 @@ export default function ConnectSection() {
             title="Ele aceita"
             description="Só depois disso vocês ficam conectados."
             connector={
-                <Connector
-                  d="M0 130H32A12 12 0 0 0 44 118V72A12 12 0 0 1 56 60H88"
-                  className="stroke-[#4ADE80] stroke-3"
-                />
-              }
+              <Connector
+                d="M0 130H32A12 12 0 0 0 44 118V72A12 12 0 0 1 56 60H88"
+                className="stroke-[#4ADE80] stroke-3"
+              />
+            }
           >
             <Phone>
               <div className="flex flex-col items-center pt-23 text-center">
@@ -170,7 +175,10 @@ export default function ConnectSection() {
             </Phone>
           </Step>
 
-          <Step title="Você acompanha" description="Cada novo registro entra no seu painel.">
+          <Step
+            title="Você acompanha"
+            description="Cada novo registro entra no seu painel."
+          >
             <div className="flex w-64 flex-col gap-4.5 rounded-[20px] border-2 border-[#4ADE80] bg-card p-5.5">
               <div className="flex items-center gap-3.5">
                 <span className="grid size-11 place-items-center rounded-full bg-secondary">

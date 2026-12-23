@@ -1,6 +1,9 @@
 "use client";
 
-import ModelCanvas, { type AnimationProps, type ModelScene } from "./model-canvas";
+import ModelCanvas, {
+  type AnimationProps,
+  type ModelScene,
+} from "./model-canvas";
 import {
   bindScreen,
   FeedScreen,

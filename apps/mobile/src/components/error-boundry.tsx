@@ -6,5 +6,5 @@ export default function ErrorBoundry({ error }: ErrorBoundaryProps) {
     <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
       <Text>Erro ao abrir o Kiga: {error.message}</Text>
     </View>
-  )
+  );
 }

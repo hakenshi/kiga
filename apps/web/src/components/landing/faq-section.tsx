@@ -30,7 +30,10 @@ export default function FaqSection() {
       id="duvidas"
       className="mx-auto grid w-full max-w-7xl gap-x-16 gap-y-10 px-5 py-20 sm:px-14 lg:grid-cols-[2fr_3fr] lg:py-40"
     >
-      <h2 data-reveal="" className="text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl">
+      <h2
+        data-reveal=""
+        className="text-4xl leading-tight font-semibold sm:text-5xl lg:text-6xl"
+      >
         Dúvidas <br className="hidden lg:block" />
         frequentes
       </h2>

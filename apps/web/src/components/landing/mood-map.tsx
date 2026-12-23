@@ -36,8 +36,12 @@ export default function MoodMap() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <p className="text-[17px] font-bold tracking-tight">310 registros no último ano</p>
-        <p className="text-[13px] text-muted-foreground">236 dias com registro</p>
+        <p className="text-[17px] font-bold tracking-tight">
+          310 registros no último ano
+        </p>
+        <p className="text-[13px] text-muted-foreground">
+          236 dias com registro
+        </p>
       </div>
 
       {/* Em telas estreitas, sobram à vista os meses mais recentes */}
@@ -88,7 +92,10 @@ export default function MoodMap() {
         <div className="flex flex-wrap gap-x-3 gap-y-1">
           {MOODS.map(({ label, color }) => (
             <span key={label} className="flex items-center gap-1.5">
-              <span className="size-2.75 rounded-[3px]" style={{ background: color }} />
+              <span
+                className="size-2.75 rounded-[3px]"
+                style={{ background: color }}
+              />
               {label}
             </span>
           ))}

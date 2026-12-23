@@ -44,7 +44,11 @@ export default function FaqSection() {
         duration: 0.7,
         stagger: 0.08,
         ease: "power2.out",
-        scrollTrigger: { trigger: sectionRef.current, start: "top 65%", once: true },
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 65%",
+          once: true,
+        },
       });
     },
     { scope: sectionRef },
@@ -56,7 +60,10 @@ export default function FaqSection() {
       id="duvidas"
       className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-24 sm:px-14 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:py-40"
     >
-      <h2 data-reveal="" className="text-4xl leading-tight sm:text-5xl xl:text-6xl font-semibold">
+      <h2
+        data-reveal=""
+        className="text-4xl leading-tight sm:text-5xl xl:text-6xl font-semibold"
+      >
         Dúvidas
         <br />
         frequentes

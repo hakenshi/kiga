@@ -8,6 +8,8 @@ const SIGNATURE_KEY =
 export function signWebhook(body: string, secret = "segredo_de_teste") {
   return {
     "x-webhook-secret": secret,
-    "x-webhook-signature": createHmac("sha256", SIGNATURE_KEY).update(body).digest("base64"),
+    "x-webhook-signature": createHmac("sha256", SIGNATURE_KEY)
+      .update(body)
+      .digest("base64"),
   };
 }

@@ -1,7 +1,10 @@
 "use client";
 
 import { gsap } from "gsap";
-import ModelCanvas, { type AnimationProps, type ModelScene } from "./model-canvas";
+import ModelCanvas, {
+  type AnimationProps,
+  type ModelScene,
+} from "./model-canvas";
 import Editor, {
   bindScreen,
   DEFAULT_NOTE_TEXT,
@@ -110,7 +113,10 @@ function setup({ model, canvas, timeline, camera, render }: ModelScene) {
       lastCompletedIndex = -1;
       const built = buildSegments(notes, typing);
       segments = built.segments;
-      timeline.clear().to({}, { duration: built.totalDuration }).totalTime(0, true);
+      timeline
+        .clear()
+        .to({}, { duration: built.totalDuration })
+        .totalTime(0, true);
     } else {
       for (let i = 0; i < segments.length; i++) {
         segments[i].note = notes[i];
@@ -174,7 +180,8 @@ function setup({ model, canvas, timeline, camera, render }: ModelScene) {
 
     // Termina de escrever a frase atual antes de o botão virar "Salvo ✓"
     const from = timeline.time();
-    const segment = segments.find(({ end }) => from < end) ?? segments[segments.length - 1];
+    const segment =
+      segments.find(({ end }) => from < end) ?? segments[segments.length - 1];
     const target = gsap.utils.clamp(
       // Folga para o arredondamento do GSAP não deixar a última letra de fora
       segment.start + Math.max(ENTER_DURATION, segment.typingDuration) + 0.05,
@@ -213,7 +220,8 @@ export default function Phone({
     typeof screen === "object" && screen?.text !== undefined
       ? screen.text
       : DEFAULT_NOTE_TEXT;
-  const notes = givenNotes && givenNotes.length > 0 ? givenNotes : [{ text: fallback }];
+  const notes =
+    givenNotes && givenNotes.length > 0 ? givenNotes : [{ text: fallback }];
   const { segments, totalDuration } = buildSegments(notes, typing);
   const first = segments[0];
   const still =

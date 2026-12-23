@@ -31,7 +31,10 @@ test("cada plano abre o checkout com o preço certo", async ({ page }) => {
   }
 });
 
-test("pagar volta para a dashboard, e o webhook ativa a assinatura", async ({ page, request }) => {
+test("pagar volta para a dashboard, e o webhook ativa a assinatura", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(60_000);
   const checkoutId = await openCheckout(page, "Mensal");
 
@@ -41,7 +44,9 @@ test("pagar volta para a dashboard, e o webhook ativa a assinatura", async ({ pa
     ["Forma de pagamento", "Simular Pagamento"],
   ]) {
     await expect(page.getByRole("heading", { name: step })).toBeVisible();
-    await page.getByRole("button", { name: "Preencher com dados fictícios" }).click();
+    await page
+      .getByRole("button", { name: "Preencher com dados fictícios" })
+      .click();
     await page.getByRole("button", { name: next }).click();
   }
   await page.waitForURL("/dashboard", { timeout: 20_000 });
@@ -54,8 +59,15 @@ test("pagar volta para a dashboard, e o webhook ativa a assinatura", async ({ pa
       id: crypto.randomUUID(),
       event: "subscription.completed",
       data: {
-        subscription: { id: subscription.id, canceledAt: null, cancelPolicy: null },
-        checkout: { id: checkoutId, url: `https://app.abacatepay.com/pay/${checkoutId}` },
+        subscription: {
+          id: subscription.id,
+          canceledAt: null,
+          cancelPolicy: null,
+        },
+        checkout: {
+          id: checkoutId,
+          url: `https://app.abacatepay.com/pay/${checkoutId}`,
+        },
       },
     });
     const response = await request.post("/api/webhooks/abacatepay", {
@@ -66,10 +78,14 @@ test("pagar volta para a dashboard, e o webhook ativa a assinatura", async ({ pa
 
     const db = mongo.db();
     expect(
-      await db.collection<{ _id: string }>("billing_subscriptions").findOne({ _id: subscription.id }),
+      await db
+        .collection<{ _id: string }>("billing_subscriptions")
+        .findOne({ _id: subscription.id }),
     ).toMatchObject({ checkoutId, providerStatus: "ACTIVE" });
     expect(
-      await db.collection("billing_checkouts").findOne({ "checkout.id": checkoutId }),
+      await db
+        .collection("billing_checkouts")
+        .findOne({ "checkout.id": checkoutId }),
     ).toMatchObject({ status: "completed" });
   } finally {
     await cancelSubscription(subscription.id);

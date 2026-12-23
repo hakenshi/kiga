@@ -4,5 +4,8 @@ import { rm } from "node:fs/promises";
 const { html } = await import(`${import.meta.dir}/dist/server/entry-server.js`);
 const index = Bun.file(`${import.meta.dir}/dist/index.html`);
 
-await Bun.write(index, (await index.text()).replace("<!--app-->", () => html));
+await Bun.write(
+  index,
+  (await index.text()).replace("<!--app-->", () => html),
+);
 await rm(`${import.meta.dir}/dist/server`, { recursive: true });

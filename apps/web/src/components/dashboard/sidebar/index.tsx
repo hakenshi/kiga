@@ -5,9 +5,5 @@ import { buttonVariants } from "@kiga/ui/components/button";
 import { PropsWithChildren } from "react";
 
 export default function SidebarShell({ children }: PropsWithChildren) {
-  return (
-    <aside className="flex flex-col w-full items-end">
-      {children}
-    </aside>
-  )
+  return <aside className="flex flex-col w-full items-end">{children}</aside>;
 }

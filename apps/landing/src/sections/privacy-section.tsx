@@ -44,44 +44,66 @@ export default function PrivacySection() {
       const padlockFloat = padlockFloatRef.current;
       const words = wordsRef.current;
       const content = contentRef.current;
-      if (!track || !stage || !padlockWrap || !padlockFloat || !words || !content) return;
+      if (
+        !track ||
+        !stage ||
+        !padlockWrap ||
+        !padlockFloat ||
+        !words ||
+        !content
+      )
+        return;
 
       const fall = { away: 1, minAway: 0 };
 
-      const revealItems = content.querySelectorAll<HTMLElement>("[data-reveal]");
+      const revealItems =
+        content.querySelectorAll<HTMLElement>("[data-reveal]");
 
       // 1. As palavras passam o tempo todo, sem depender do scroll
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>("[data-ghost-line]", track).forEach((line, i) => {
-          const toLeft = i % 2 === 0;
-          gsap.fromTo(
-            line,
-            { xPercent: toLeft ? 0 : -50 },
-            {
-              xPercent: toLeft ? -50 : 0,
-              duration: 70 + ((i * 17) % 40),
-              ease: "none",
-              repeat: -1,
-              scrollTrigger: {
-                trigger: track,
-                start: "top bottom",
-                end: "bottom top",
-                toggleActions: "play pause resume pause",
+        gsap.utils
+          .toArray<HTMLElement>("[data-ghost-line]", track)
+          .forEach((line, i) => {
+            const toLeft = i % 2 === 0;
+            gsap.fromTo(
+              line,
+              { xPercent: toLeft ? 0 : -50 },
+              {
+                xPercent: toLeft ? -50 : 0,
+                duration: 70 + ((i * 17) % 40),
+                ease: "none",
+                repeat: -1,
+                scrollTrigger: {
+                  trigger: track,
+                  start: "top bottom",
+                  end: "bottom top",
+                  toggleActions: "play pause resume pause",
+                },
               },
-            },
-          );
-        });
+            );
+          });
       });
 
       // 2. Enquanto a seção sobe, as palavras surgem linha por linha
       gsap
         .timeline({
-          scrollTrigger: { trigger: track, start: "top 80%", end: "top top", scrub: 0.6 },
+          scrollTrigger: {
+            trigger: track,
+            start: "top 80%",
+            end: "top top",
+            scrub: 0.6,
+          },
         })
         .fromTo(
           "[data-ghost-row]",
           { autoAlpha: 0, x: (i: number) => (i % 2 === 0 ? 160 : -160) },
-          { autoAlpha: 1, x: 0, duration: 0.5, stagger: 0.08, ease: "sine.out" },
+          {
+            autoAlpha: 1,
+            x: 0,
+            duration: 0.5,
+            stagger: 0.08,
+            ease: "sine.out",
+          },
         );
 
       // 3. O cadeado cai do topo já aberto e, na volta, sai por onde entrou. O gesto não segue o
@@ -159,11 +181,24 @@ export default function PrivacySection() {
         // O easing da haste já está na timeline do Padlock
         .to(lock, { progress: CLOSED, duration: 0.24, ease: "none" }, 0.24)
         .addLabel("locked", 0.46)
-        .to(padlockFloat, { y: 10, scale: 0.97, duration: 0.03, ease: "power2.out" }, "locked-=0.02")
-        .to(padlockFloat, { y: 0, scale: 1, duration: 0.07, ease: "sine.inOut" }, "locked+=0.01")
+        .to(
+          padlockFloat,
+          { y: 10, scale: 0.97, duration: 0.03, ease: "power2.out" },
+          "locked-=0.02",
+        )
+        .to(
+          padlockFloat,
+          { y: 0, scale: 1, duration: 0.07, ease: "sine.inOut" },
+          "locked+=0.01",
+        )
         .to(
           words,
-          { opacity: 0.35, filter: "blur(3px)", duration: 0.14, ease: "sine.inOut" },
+          {
+            opacity: 0.35,
+            filter: "blur(3px)",
+            duration: 0.14,
+            ease: "sine.inOut",
+          },
           "locked-=0.02",
         )
         // Até trancar, o palco fica deslocado para o cadeado ocupar o centro da tela
@@ -175,7 +210,13 @@ export default function PrivacySection() {
         )
         .to(
           revealItems,
-          { y: 0, autoAlpha: 1, duration: 0.16, stagger: 0.04, ease: "power2.out" },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.16,
+            stagger: 0.04,
+            ease: "power2.out",
+          },
           "locked+=0.14",
         )
         .to({}, { duration: 0.1 });
@@ -208,16 +249,25 @@ export default function PrivacySection() {
           {GHOST_LINES.map((line) => (
             <div key={line} data-ghost-row="">
               {/* Duas cópias: ao andar metade da largura, o loop recomeça sem emenda */}
-              <p data-ghost-line="" className="w-max whitespace-pre will-change-transform">
+              <p
+                data-ghost-line=""
+                className="w-max whitespace-pre will-change-transform"
+              >
                 {`${line}   `.repeat(2)}
               </p>
             </div>
           ))}
         </div>
 
-        <div ref={stageRef} className="relative z-10 flex w-full flex-col items-center will-change-transform">
+        <div
+          ref={stageRef}
+          className="relative z-10 flex w-full flex-col items-center will-change-transform"
+        >
           <div className="flex justify-center py-4 md:py-8">
-            <div ref={padlockWrapRef} className="relative z-10 will-change-transform">
+            <div
+              ref={padlockWrapRef}
+              className="relative z-10 will-change-transform"
+            >
               <div ref={padlockFloatRef} className="will-change-transform">
                 <Padlock
                   size="lg"
@@ -249,7 +299,8 @@ export default function PrivacySection() {
               data-reveal=""
               className="mt-5 max-w-md text-sm leading-relaxed text-foreground/65 md:text-base will-change-transform"
             >
-              O Kiga funciona offline. Por padrão, a gente não recebe uma cópia do seu diário.
+              O Kiga funciona offline. Por padrão, a gente não recebe uma cópia
+              do seu diário.
             </p>
 
             <a
@@ -269,14 +320,18 @@ export default function PrivacySection() {
               className="mt-7 w-full max-w-md border-y border-foreground/15 text-left will-change-transform"
             >
               <Accordion>
-                <AccordionItem value="backup-sharing" className="border-foreground/15">
+                <AccordionItem
+                  value="backup-sharing"
+                  className="border-foreground/15"
+                >
                   <AccordionTrigger className="cursor-pointer py-4 text-sm font-medium text-foreground/90 hover:text-foreground hover:no-underline">
                     Backup e compartilhamento: o que vem por aí?
                   </AccordionTrigger>
                   <AccordionContent className="pb-4 text-sm leading-relaxed text-foreground/60">
-                    Seus registros continuam offline por padrão. Em breve você poderá exportar
-                    backups criptografados ou compartilhar anotações específicas com seu
-                    profissional de saúde somente quando escolher.
+                    Seus registros continuam offline por padrão. Em breve você
+                    poderá exportar backups criptografados ou compartilhar
+                    anotações específicas com seu profissional de saúde somente
+                    quando escolher.
                   </AccordionContent>
                 </AccordionItem>
               </Accordion>

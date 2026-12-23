@@ -160,7 +160,11 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
 
   const feedPosts: FeedPost[] = savedNotes.map((saved, index) => {
     const { text, mood, date, time } = notes[saved];
-    return { text, mood, time: index === 0 ? "Agora mesmo" : `${date} · ${time}` };
+    return {
+      text,
+      mood,
+      time: index === 0 ? "Agora mesmo" : `${date} · ${time}`,
+    };
   });
 
   return (
@@ -184,13 +188,20 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
               <SmartphoneIcon />
               <p>Baixar aplicativo</p>
             </Button>
-            <a className={buttonVariants({ variant: "outline" })} target="_blank" href={env.PRO_PAGE_URL}>
+            <a
+              className={buttonVariants({ variant: "outline" })}
+              target="_blank"
+              href={env.PRO_PAGE_URL}
+            >
               <p>Sou profissional de saúde</p>
               <MoveUpRight size="20" />
             </a>
           </ButtonGroup>
         </div>
-        <div ref={heroPhoneRef} className="relative z-10 min-w-0 pt-12 lg:pt-16 will-change-transform">
+        <div
+          ref={heroPhoneRef}
+          className="relative z-10 min-w-0 pt-12 lg:pt-16 will-change-transform"
+        >
           <Phone
             size="3xl"
             className="mx-auto w-full max-w-lg lg:mx-0 lg:w-192 lg:max-w-none"
@@ -234,7 +245,8 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
               Um feed que você já conhece. Só seu.
             </h2>
             <p className="text-lg text-foreground/70">
-              Continue um pensamento, marque como você se sentiu ou guarde um momento pra reler depois.
+              Continue um pensamento, marque como você se sentiu ou guarde um
+              momento pra reler depois.
             </p>
             <p className="inline-flex items-center gap-2 text-sm text-foreground/60">
               <Lock className="size-4" />

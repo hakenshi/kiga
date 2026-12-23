@@ -13,7 +13,9 @@ test("o mesmo evento não pode ser registrado duas vezes", async () => {
     proccesedAt: new Date("2030-01-01"),
   };
   await createWebhookEvent(event);
-  await expect(createWebhookEvent(event)).rejects.toMatchObject({ code: 11000 });
+  await expect(createWebhookEvent(event)).rejects.toMatchObject({
+    code: 11000,
+  });
 
   const proccesedAt = new Date("2030-01-02");
   await updateWebhookEvent({ ...event, proccesedAt });

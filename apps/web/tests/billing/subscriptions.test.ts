@@ -44,8 +44,12 @@ test("o cancelamento mantém o prazo pago, e uma atualização atrasada não rea
   useSession(other.cookie);
   expect(await getSubscription()).toBeNull();
   expect(await findSubscription(other.id, subscription._id)).toBeNull();
-  expect((await deleteSubscription(other.id, subscription._id)).deletedCount).toBe(0);
-  expect((await deleteSubscription(owner.id, subscription._id)).deletedCount).toBe(1);
+  expect(
+    (await deleteSubscription(other.id, subscription._id)).deletedCount,
+  ).toBe(0);
+  expect(
+    (await deleteSubscription(owner.id, subscription._id)).deletedCount,
+  ).toBe(1);
 });
 
 test("sem sessão, bloqueia a consulta", async () => {

@@ -1,7 +1,10 @@
 "use client";
 
 import { Mesh } from "three";
-import ModelCanvas, { type AnimationProps, type ModelScene } from "./model-canvas";
+import ModelCanvas, {
+  type AnimationProps,
+  type ModelScene,
+} from "./model-canvas";
 import { glass } from "./glass";
 
 interface PadlockSettings {
@@ -13,7 +16,8 @@ interface PadlockSettings {
   lift?: number;
 }
 
-export interface PadlockProps extends Omit<AnimationProps, "color">, PadlockSettings {}
+export interface PadlockProps
+  extends Omit<AnimationProps, "color">, PadlockSettings {}
 
 function setup({ model, timeline }: ModelScene) {
   const shackle = model.getObjectByName("Shackle")!;
