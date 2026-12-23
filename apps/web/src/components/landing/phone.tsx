@@ -6,7 +6,7 @@ export default function Phone({ children }: PropsWithChildren) {
   return (
     <div className="relative h-120 w-58 shrink-0">
       <Image
-        src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeISxKNLOs0wgIkOUAGscyd2VMB7ozrhL4lW5YQ"
+        src="http://localhost:9000/kiga/assets/pro-celular.webp"
         alt=""
         unoptimized
         width={960}

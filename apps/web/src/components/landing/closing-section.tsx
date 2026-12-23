@@ -12,7 +12,7 @@ export default function ClosingSection() {
       {/* Foto de Maximilian Bungart, no Unsplash */}
       <div className="absolute inset-x-0 top-40 bottom-0 -z-10 lg:top-24">
         <Image
-          src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeIDQrUTEF21fKbZGtOsJMB3W7aRq0ep9jmCYz6"
+          src="http://localhost:9000/kiga/assets/pro-sala.webp"
           alt=""
           unoptimized
           fill

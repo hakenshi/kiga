@@ -10,7 +10,7 @@ export default function TrackingSection() {
       className="relative isolate px-5 pt-20 pb-24 sm:px-0 lg:pt-40 lg:pb-47"
     >
       <Image
-        src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeIwFBfEtKSC7EHTMVYPyi8QOqWep5ZuUfjv6KG"
+        src="http://localhost:9000/kiga/assets/pro-fundo-abertura.webp"
         alt=""
         unoptimized
         preload

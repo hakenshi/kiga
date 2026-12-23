@@ -70,7 +70,7 @@ export default function ConnectSection() {
       className="relative isolate overflow-hidden px-5 py-20 sm:px-0 lg:py-40"
     >
       <Image
-        src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeIqoeZj5dXiN4XF6Yr8xzmqPgebCR2VodutIZG"
+        src="http://localhost:9000/kiga/assets/pro-fundo-conexao.webp"
         alt=""
         unoptimized
         fill
@@ -113,7 +113,7 @@ export default function ConnectSection() {
           >
             <Phone>
               <Image
-                src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeIMnibrfgGRoeZLAi3HJICyl4T9XUdBz67O8FE"
+                src="http://localhost:9000/kiga/assets/pro-camera-cinza.webp"
                 alt=""
                 unoptimized
                 fill

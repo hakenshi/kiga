@@ -224,7 +224,7 @@ export default function Phone({
   return (
     <ModelCanvas
       label="Editor do Kiga"
-      src="https://fz8cec3tm5.ufs.sh/f/aWPpToBkLNeI8rJlLcsQaWXslRfiHhx2v3qz8IbFcOUe5Amw"
+      src="http://localhost:9000/kiga/assets/celular.glb"
       view={[0.118, 0.174]}
       setup={setup}
       duration={duration ?? totalDuration}
