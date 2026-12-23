@@ -328,7 +328,7 @@ describe("vínculos e estado da thread", () => {
       .get();
     const behavior = testDb
       .insert(behaviors)
-      .values({ content: "Caminhei", icon: "walk", userId: ownerId })
+      .values({ name: "Caminhei", icon: "walk", userId: ownerId })
       .returning()
       .get();
     const root = createRoot();

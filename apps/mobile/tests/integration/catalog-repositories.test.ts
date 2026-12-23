@@ -160,10 +160,10 @@ const groupedCatalogs = [
   {
     name: "comportamentos",
     type: "behavior" as const,
-    create: (content: string, userId: number | null, categoryId: number) =>
+    create: (name: string, userId: number | null, categoryId: number) =>
       testDb
         .insert(behaviors)
-        .values({ content, userId, categoryId })
+        .values({ name, userId, categoryId })
         .returning()
         .get(),
     groups: BehaviorRepository.search.bind(BehaviorRepository),
@@ -175,7 +175,7 @@ const groupedCatalogs = [
       ),
     find: BehaviorRepository.findById.bind(BehaviorRepository),
     rename: (id: number) =>
-      BehaviorRepository.update(id, { content: "Renomeado" }),
+      BehaviorRepository.update(id, { name: "Renomeado" }),
     remove: BehaviorRepository.delete.bind(BehaviorRepository),
   },
 ];

@@ -509,7 +509,7 @@ describe("mutations e rascunhos dedicados", () => {
       .insert(behaviors)
       .values({
         userId: user.id,
-        content: "Caminhar",
+        name: "Caminhar",
         icon: null,
       })
       .returning()
@@ -702,8 +702,8 @@ describe("dados de apresentação das notas", () => {
     const selected = testDb
       .insert(behaviors)
       .values([
-        { userId: user.id, content: "Caminhar", icon: "walk" },
-        { userId: user.id, content: "Respirar", icon: null },
+        { userId: user.id, name: "Caminhar", icon: "walk" },
+        { userId: user.id, name: "Respirar", icon: null },
       ])
       .returning()
       .all();

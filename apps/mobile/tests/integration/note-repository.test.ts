@@ -62,7 +62,7 @@ beforeEach(() => {
     .get();
   const behavior = testDb
     .insert(behaviors)
-    .values({ content: "Caminhar", icon: "walk" })
+    .values({ name: "Caminhar", icon: "walk" })
     .returning()
     .get();
   const emotion = testDb
@@ -119,7 +119,7 @@ describe("NoteRepository com SQLite", () => {
       liked: false,
       fixed: false,
       mood: { id: relations.moodId, name: "Bem" },
-      noteBehaviors: [{ behavior: { content: "Caminhar" } }],
+      noteBehaviors: [{ behavior: { name: "Caminhar" } }],
       noteEmotions: [{ emotion: { name: "Alegria" } }],
       noteReactions: [{ reaction: { name: "Sorrir" } }],
       noteThoughts: [{ thought: { name: "Consegui" } }],

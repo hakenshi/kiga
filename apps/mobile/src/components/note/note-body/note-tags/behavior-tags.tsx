@@ -33,7 +33,7 @@ function Expanded({ size, behaviors, onCollapse }: ExpandedProps) {
       {behaviors.map(({ behavior }) => (
         <Badge key={behavior.id} variant="behavior" size={size}>
           <BadgeIcon as={getBehaviorIcon(behavior.icon)} />
-          <BadgeText className="font-medium">{behavior.content}</BadgeText>
+          <BadgeText className="font-medium">{behavior.name}</BadgeText>
         </Badge>
       ))}
       <Badge variant="muted" size={size} rounding="full" onPress={onCollapse}>

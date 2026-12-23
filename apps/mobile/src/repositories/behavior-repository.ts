@@ -36,7 +36,7 @@ export class BehaviorRepository extends BaseRepository {
     query = query.trim();
     const user = AuthRepository.getSession();
     const contentFilter = query
-      ? like(behaviors.content, `%${query}%`)
+      ? like(behaviors.name, `%${query}%`)
       : undefined;
     const categoryFilter =
       categoryId === undefined ? undefined : eq(categories.id, categoryId);

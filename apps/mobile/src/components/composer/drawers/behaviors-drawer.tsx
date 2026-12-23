@@ -323,7 +323,7 @@ export default function BehaviorsDrawer({
                               color={colors.mutedForeground}
                             />
                           )}
-                          <Text {...itemClasses.text}>{item.content}</Text>
+                          <Text {...itemClasses.text}>{item.name}</Text>
                         </Pressable>
                       );
                     })}

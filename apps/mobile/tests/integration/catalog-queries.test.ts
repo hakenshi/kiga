@@ -161,7 +161,7 @@ const catalogs = [
         userId: ownerId,
       });
       return BehaviorRepository.create({
-        content: name,
+        name,
         categoryId: category.id,
         userId: ownerId,
       });
@@ -555,7 +555,7 @@ describe("filtros e mutations dos catálogos", () => {
         ).toEqual([]);
       } else {
         const item = BehaviorRepository.create({
-          content: "Caminhar",
+          name: "Caminhar",
           categoryId: category.id,
           userId: ownerId,
         });

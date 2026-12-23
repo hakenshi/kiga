@@ -872,14 +872,14 @@ export class NoteRepository extends BaseRepository {
     const topBehaviors = db
       .select({
         id: behaviors.id,
-        label: behaviors.content,
+        label: behaviors.name,
         icon: behaviors.icon,
         count: countExpr,
       })
       .from(noteBehaviors)
       .innerJoin(notes, eq(noteBehaviors.noteId, notes.id))
       .innerJoin(behaviors, eq(noteBehaviors.behaviorId, behaviors.id))
-      .where(and(periodNoteCondition, isNotNull(behaviors.content)))
+      .where(and(periodNoteCondition, isNotNull(behaviors.name)))
       .groupBy(behaviors.id)
       .all()
       .map((row): RecurringPatternStat => ({

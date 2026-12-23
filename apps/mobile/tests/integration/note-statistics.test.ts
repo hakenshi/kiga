@@ -131,7 +131,7 @@ beforeEach(() => {
     .get();
   const behavior = testDb
     .insert(behaviors)
-    .values({ content: "Respiração", icon: "footprints" })
+    .values({ name: "Respiração", icon: "footprints" })
     .returning()
     .get();
 
