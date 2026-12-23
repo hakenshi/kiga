@@ -54,5 +54,6 @@ apps/mobile/design/
 
 # sqlite databases
 *.db
+!apps/mobile/assets/seed.db
 *.db-journal
 *.sqlite

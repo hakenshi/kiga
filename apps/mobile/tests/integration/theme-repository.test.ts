@@ -5,7 +5,6 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { monochromeDark, monochromeLight } from "../../src/lib/data/themes";
-import { seedDatabase } from "../../src/lib/db/seed";
 import { ValidationException } from "../../src/lib/exceptions/validation/index.exception";
 import { createQueryClient } from "../../src/lib/query-client";
 import { themeMutations } from "../../src/queries/themes/mutations";
@@ -14,7 +13,7 @@ import { ThemeRepository } from "../../src/repositories/theme-repository";
 import { useAuthStore } from "../../src/stores/auth-store";
 import { useToastStore } from "../../src/stores/toast-store";
 import { resetDatabase } from "../helpers/database";
-import { seedUsers } from "../helpers/seed";
+import { seedAppearance, seedUsers } from "../helpers/seed";
 
 let client: QueryClient;
 let owner: User;
@@ -22,7 +21,7 @@ let other: User;
 
 beforeEach(() => {
   resetDatabase();
-  seedDatabase();
+  seedAppearance();
   const seeded = seedUsers();
   owner = seeded.owner;
   other = seeded.other;

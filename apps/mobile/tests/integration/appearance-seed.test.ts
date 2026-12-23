@@ -1,27 +1,16 @@
 import { beforeEach, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
-import { fonts, seeds, themes, users } from "../../src/lib/db/schema";
-import { seedDatabase } from "../../src/lib/db/seed";
+import { fonts, themes, users } from "../../src/lib/db/schema";
 import { resetDatabase, testDb } from "../helpers/database";
+import { seedAppearance, seedUsers } from "../helpers/seed";
 
 beforeEach(resetDatabase);
 
-test("adiciona os temas e fontes ao seed anterior sem duplicar o catálogo", () => {
-  testDb.insert(seeds).values({ version: 1 }).run();
-
-  seedDatabase();
-  seedDatabase();
+test("o seed.db traz o catálogo de temas e fontes", () => {
+  seedAppearance();
 
   const catalog = testDb.select().from(themes).all();
   const bundledFonts = testDb.select().from(fonts).all();
-  expect(testDb.select().from(users).all()).toEqual([]);
-  expect(
-    testDb
-      .select()
-      .from(seeds)
-      .all()
-      .map(({ version }) => version),
-  ).toEqual([1, 2, 3]);
   expect(bundledFonts.map(({ name }) => name)).toEqual([
     "Plus Jakarta Sans",
     "Newsreader",
@@ -79,8 +68,8 @@ test("adiciona os temas e fontes ao seed anterior sem duplicar o catálogo", () 
 });
 
 test("uma fonte local pode ser escolhida e removida sem criar ou excluir temas", () => {
-  seedDatabase();
-  const owner = testDb.select().from(users).get()!;
+  seedAppearance();
+  const { owner } = seedUsers();
   const customFont = testDb
     .insert(fonts)
     .values({
