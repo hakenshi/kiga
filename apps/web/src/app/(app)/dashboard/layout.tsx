@@ -8,8 +8,8 @@ export default function AppLayout({ children }: PropsWithChildren) {
     <div className="flex items-center justify-center">
       <div className="grid grid-cols-[400px_minmax(0,1fr)_400px] w-full divide-x-2 divide-border h-screen">
         <SidebarShell>
-          <div className="p-4 flex items-center justify-between h-full flex-col w-1/2">
-            <div className="w-full">
+          <div className="flex h-full w-1/2 flex-col gap-6 p-4 justify-between">
+            <div className="px-2">
               <Logo />
             </div>
             <SidebarNavigation />

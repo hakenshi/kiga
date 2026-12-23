@@ -1,5 +1,6 @@
 "use client"
 import { buttonVariants } from "@kiga/ui/components/button";
+import { cn } from "@kiga/ui/lib/utils";
 import { ChartBarIcon, HomeIcon, LucideIcon, SettingsIcon, UserGroup, Users } from "lucide-react";
 import Link from "next/link";
 
@@ -35,7 +36,7 @@ export default function SidebarNavigation() {
   return (
     <div className="flex flex-col gap-2">
       {PATHS.map((p, i) => (
-        <Link key={i} className={buttonVariants({ variant: "ghost", className: "w-full justify-start" })} href={p.url}>
+        <Link key={i} className={cn(buttonVariants({ variant: "ghost", size: "md" }), "w-full justify-start px-2")} href={p.url}>
           <p.Icon />
           <p>
             {p.name}
