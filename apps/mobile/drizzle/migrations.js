@@ -43,6 +43,7 @@ import m0038 from './0038_nostalgic_cyclops.sql';
 import m0039 from './0039_eager_trish_tilby.sql';
 import m0040 from './0040_worried_sheva_callister.sql';
 import m0041 from './0041_numerous_night_thrasher.sql';
+import m0042 from './0042_young_iron_monger.sql';
 
   export default {
     journal,
@@ -88,7 +89,8 @@ m0037,
 m0038,
 m0039,
 m0040,
-m0041
+m0041,
+m0042
     }
   }
   

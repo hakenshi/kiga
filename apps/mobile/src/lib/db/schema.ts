@@ -69,6 +69,11 @@ export const users = sqliteTable("users", {
     .$defaultFn(() => new Date()),
 });
 
+export const userGenders = sqliteTable("user_genders", {
+  id: integer().primaryKey({ autoIncrement: true }),
+  userId: integer().references(() => users.id, { onDelete: "cascade" }),
+  name: text({enum: genderEnum}).notNull(),
+})
 export const themes = sqliteTable("themes", {
   id: integer().primaryKey({ autoIncrement: true }),
   userId: integer().references(() => users.id, { onDelete: "cascade" }),
@@ -248,7 +253,7 @@ export const noteImages = sqliteTable("note_images", {
 
 export const behaviors = sqliteTable("behaviors", {
   id: integer().primaryKey({ autoIncrement: true }),
-  userId: integer().references(() => users.id),
+  userId: integer().references(() => users.id, { onDelete: "cascade" }),
   categoryId: integer().references(() => categories.id, {
     onDelete: "set null",
   }),
@@ -270,7 +275,7 @@ export const noteBehaviors = sqliteTable(
       .references(() => notes.id, { onDelete: "cascade" }),
     behaviorId: integer()
       .notNull()
-      .references(() => behaviors.id),
+      .references(() => behaviors.id, { onDelete: "cascade" }),
   },
   (t) => [unique().on(t.behaviorId, t.noteId)],
 );

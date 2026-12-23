@@ -18,6 +18,7 @@ import {
   sessions,
   themes,
   thoughts,
+  userGenders,
   users,
 } from "@/lib/db/schema";
 import { createSelectSchema } from "drizzle-zod";
@@ -27,6 +28,7 @@ export const userSelectBaseSchema = createSelectSchema(users).omit({
   uiFontOverride: true,
   noteFontOverride: true,
 });
+export const userGenderRowSelectSchema = createSelectSchema(userGenders);
 export const sessionRowSelectSchema = createSelectSchema(sessions);
 export const profileImageRowSelectSchema = createSelectSchema(profileImages);
 export const categoryRowSelectSchema = createSelectSchema(categories);
