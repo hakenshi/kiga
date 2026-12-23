@@ -9,14 +9,14 @@ function Avatar({
   size = "md",
   ...props
 }: AvatarPrimitive.Root.Props & {
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
 }) {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
       data-size={size}
       className={cn(
-        "group/avatar relative flex size-12 shrink-0 items-center justify-center rounded-full bg-primary select-none data-[size=sm]:size-9 data-[size=lg]:size-16",
+        "group/avatar relative flex size-12 shrink-0 items-center justify-center rounded-full bg-primary select-none data-[size=xs]:size-7 data-[size=sm]:size-9 data-[size=lg]:size-16",
         className,
       )}
       {...props}
@@ -45,7 +45,7 @@ function AvatarFallback({
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "flex size-full items-center justify-center rounded-full text-lg font-bold text-primary-foreground uppercase group-data-[size=sm]/avatar:text-sm",
+        "flex size-full items-center justify-center rounded-full text-lg font-bold text-primary-foreground uppercase group-data-[size=xs]/avatar:text-xs group-data-[size=sm]/avatar:text-sm",
         className,
       )}
       {...props}
