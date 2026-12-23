@@ -9,6 +9,7 @@ const MESSAGES: Partial<Record<AuthErrorCode, string>> = {
 };
 
 export function getAuthErrorMessage(code?: string) {
+  console.log(code)
   return (
     MESSAGES[code as AuthErrorCode] ??
     "Não foi possível acessar a plataforma, tente novamente"

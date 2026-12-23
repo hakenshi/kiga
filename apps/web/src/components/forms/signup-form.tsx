@@ -36,6 +36,7 @@ export default function SignUpForm() {
       password,
     })
     if (response.error) {
+      console.log(response)
       form.setError("root", {
         message: getAuthErrorMessage(response.error.code)
       })
@@ -86,12 +87,14 @@ export default function SignUpForm() {
           name="password"
           render={({ field, fieldState }) => (
             <Field className="space-y-2">
-              <FieldLabel className="font-bold text-base">Senha</FieldLabel>
+              <FieldLabel className="font-bold text-base">
+                Senha
+              </FieldLabel>
               <InputGroup className="mih-h-12 gap-3 px-4">
                 <InputGroupAddon>
                   <LockIcon className="size-5" />
                 </InputGroupAddon>
-                <InputGroupInput placeholder="••••••••••••" className="text-base h-14" aria-invalid={fieldState.invalid} {...field} />
+                <InputGroupInput type="password" placeholder="••••••••••••" className="text-base h-14" aria-invalid={fieldState.invalid} {...field} />
               </InputGroup>
               {fieldState.error && <FieldError>{fieldState.error.message}</FieldError>}
             </Field>
