@@ -9,7 +9,8 @@
     "./assets/*": "./src/assets/*",
     "./components/*": "./src/components/*.tsx",
     "./threejs/*": "./src/threejs/*.tsx",
-    "./lib/*": "./src/lib/*.ts"
+    "./lib/*": "./src/lib/*.ts",
+    "./hooks/*": "./src/hooks/*.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"
