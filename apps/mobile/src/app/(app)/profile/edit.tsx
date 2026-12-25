@@ -7,6 +7,7 @@ import {
   AtSign,
   Calendar,
   Camera,
+  Check,
   ImagePlus,
   User,
   X,
@@ -65,6 +66,14 @@ const PROFILE_PRONOUN_OPTIONS = [
   { label: "Outro", value: "other" },
 ] as const;
 
+const PROFILE_BANNER_COLOR_OPTIONS = [
+  { label: "Grafite", value: "#18181B" },
+  { label: "Azul", value: "#1E3A5F" },
+  { label: "Verde", value: "#14532D" },
+  { label: "Roxo", value: "#4C1D95" },
+  { label: "Terracota", value: "#7C2D12" },
+] as const;
+
 export default function EditProfilePage() {
   const router = useRouter();
   const { top, bottom } = useSafeAreaInsets();
@@ -105,6 +114,7 @@ export default function EditProfilePage() {
   const firstNamePreview = useWatch({ control, name: "firstName" });
   const avatarPreview = useWatch({ control, name: "avatarUrl" });
   const bannerPreview = useWatch({ control, name: "bannerUrl" });
+  const bannerColorPreview = useWatch({ control, name: "bannerColor" });
 
   const pickImage = async (target: "avatar" | "banner") => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -172,7 +182,11 @@ export default function EditProfilePage() {
         >
           {/* Editable Cover & Avatar Hero */}
           <View className="w-full bg-card border-b border-border/85">
-            <ProfileBackground uri={bannerPreview} className="h-29">
+            <ProfileBackground
+              uri={bannerPreview}
+              color={bannerColorPreview}
+              className="h-29"
+            >
               <Pressable
                 testID="edit-profile-banner-button"
                 onPress={() => pickImage("banner")}
@@ -268,6 +282,46 @@ export default function EditProfilePage() {
 
           {/* Form Fields Container */}
           <VStack space="md" className="px-5 py-3.5">
+            <Controller
+              name="bannerColor"
+              control={control}
+              render={({ field }) => (
+                <FormControl isInvalid={Boolean(errors.bannerColor)}>
+                  <FormControlLabel>
+                    <FormControlLabelText>Cor da capa</FormControlLabelText>
+                  </FormControlLabel>
+                  <View className="flex-row flex-wrap gap-3 pt-0.5">
+                    {PROFILE_BANNER_COLOR_OPTIONS.map((option) => {
+                      const isSelected =
+                        !bannerPreview && field.value === option.value;
+                      return (
+                        <Pressable
+                          key={option.value}
+                          testID={`edit-banner-color-${option.value}`}
+                          accessibilityRole="radio"
+                          accessibilityLabel={option.label}
+                          accessibilityState={{ selected: isSelected }}
+                          onPress={() => {
+                            field.onChange(option.value);
+                            setValue("bannerUrl", "", { shouldDirty: true });
+                          }}
+                          style={{ backgroundColor: option.value }}
+                          className="size-10 rounded-full border border-border items-center justify-center active:opacity-75"
+                        >
+                          {isSelected && <Check size={18} color="#FAFAFA" />}
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  <FormControlError>
+                    <FormControlErrorText>
+                      {errors.bannerColor?.message}
+                    </FormControlErrorText>
+                  </FormControlError>
+                </FormControl>
+              )}
+            />
+
             <HStack className="w-full gap-2.5">
               <Controller
                 name="firstName"
