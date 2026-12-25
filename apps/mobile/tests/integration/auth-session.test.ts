@@ -9,6 +9,7 @@ import {
 } from "bun:test";
 import { MutationObserver } from "@tanstack/react-query";
 import { eq } from "drizzle-orm";
+import * as Crypto from "expo-crypto";
 import { sessions, users } from "../../src/lib/db/schema";
 import { createQueryClient, queryClient } from "../../src/lib/query-client";
 import { ForbiddenException } from "../../src/lib/exceptions/forbidden/index.exception";
@@ -295,6 +296,40 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
     expect(testDb.select().from(sessions).all()).toEqual([]);
     expect(testDb.select().from(users).all()).toMatchObject([{ id: other.id }]);
     expect(() => AuthRepository.getSession()).toThrow(ForbiddenException);
+  });
+
+  test("trocar a senha exige a atual e o próximo login só aceita a nova", async () => {
+    const client = createQueryClient();
+    const digest = (value: string) =>
+      Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.MD5, value);
+    const { owner, other } = seedUsers();
+    testDb
+      .update(users)
+      .set({ password: await digest("antiga") })
+      .run();
+    useAuthStore.getState().setUser({ user: owner, isAuthenticated: true });
+    const change = new MutationObserver(client, authMutations.changePassword());
+    const next = { password: "nova123", confirmPassword: "nova123" };
+
+    await expect(
+      change.mutate({ currentPassword: "errada", ...next }),
+    ).rejects.toThrow("A senha atual está incorreta.");
+    await expect(
+      change.mutate({
+        currentPassword: "antiga",
+        password: "nova123",
+        confirmPassword: "outra",
+      }),
+    ).rejects.toThrow("As senhas não coincidem");
+    await change.mutate({ currentPassword: "antiga", ...next });
+
+    const login = (username: string, password: string) =>
+      AuthRepository.login({ username, password });
+    await expect(login(owner.username, "antiga")).rejects.toThrow(
+      ForbiddenException,
+    );
+    expect((await login(owner.username, "nova123")).id).toBe(owner.id);
+    expect((await login(other.username, "antiga")).id).toBe(other.id);
   });
 
   test("cadastro incompleto não persiste usuário e apresenta uma única mensagem de validação", async () => {

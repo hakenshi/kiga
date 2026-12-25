@@ -14,7 +14,10 @@ import {
   userWithRelationsSchema,
 } from "@/lib/db/zod/schemas/auth.schema";
 import { userSelectBaseSchema } from "@/lib/db/zod/schemas/rows.schema";
-import { loginSchema } from "@kiga/validation/mobile/schemas/auth.schema";
+import {
+  changePasswordSchema,
+  loginSchema,
+} from "@kiga/validation/mobile/schemas/auth.schema";
 import * as Crypto from "expo-crypto";
 import { and, eq } from "drizzle-orm";
 import { BaseRepository } from "./base-repository";
@@ -74,6 +77,27 @@ export class AuthRepository extends BaseRepository {
     }
 
     return userWithRelationsSchema.parse(user);
+  }
+
+  public static async changePassword(data: ChangePasswordSchema) {
+    const user = this.getSession();
+    const { currentPassword, password } = changePasswordSchema.parse(data);
+    const [currentHash, nextHash] = await Promise.all(
+      [currentPassword, password].map((value) =>
+        Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.MD5, value),
+      ),
+    );
+
+    const [updated] = db
+      .update(users)
+      .set({ password: nextHash })
+      .where(and(eq(users.id, user.id), eq(users.password, currentHash)))
+      .returning({ id: users.id })
+      .all();
+
+    if (!updated) {
+      throw new ForbiddenException("A senha atual está incorreta.");
+    }
   }
 
   public static register(data: UserInsertBase) {

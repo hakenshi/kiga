@@ -10,6 +10,7 @@ import type {
   userWithRelationsSchema,
 } from "../schemas/auth.schema";
 import type {
+  changePasswordSchema,
   loginSchema,
   registerProfileStepSchema,
   registerSecurityStepSchema,
@@ -30,6 +31,7 @@ declare global {
   type User = UserWithRelations;
 
   type LoginSchema = z.infer<typeof loginSchema>;
+  type ChangePasswordSchema = z.infer<typeof changePasswordSchema>;
   type RegisterSchema = {
     input: z.input<typeof registerSchema>;
     output: z.output<typeof registerSchema>;

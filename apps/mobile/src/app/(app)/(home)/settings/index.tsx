@@ -18,6 +18,7 @@ type SettingsListItem = {
 
 const settingsListItems: {
   writingSettings: SettingsListItem[];
+  securitySettings: SettingsListItem[];
   // backupSettings: SettingsListItem[]
 } = {
   writingSettings: [
@@ -37,6 +38,13 @@ const settingsListItems: {
       subtitle: "Organize quem e o que aparece nas suas notas",
       url: "/settings/people"
     }, */
+  ],
+  securitySettings: [
+    {
+      url: "/settings/password",
+      title: "Senha",
+      subtitle: "Altere a senha da sua conta",
+    },
   ],
   /* TODO: reativar com o backup local e a exclusão de dados.
   backupSettings: [
@@ -72,10 +80,23 @@ export default function SettingsPage() {
               />
             </Link>
           ))}
-          {/* <Text className="border-t border-border/85 pt-4" weight="semibold" size="lg">
+          <Text
+            className="border-t border-border/85 pt-4"
+            weight="semibold"
+            size="lg"
+          >
             Segurança
           </Text>
-          {settingsListItems.backupSettings.map((item, i) => (
+          {settingsListItems.securitySettings.map((item, i) => (
+            <Link href={item.url} key={i}>
+              <SettingsItem
+                title={item.title}
+                subtitle={item.subtitle}
+                borderVisible={i !== 0}
+              />
+            </Link>
+          ))}
+          {/* {settingsListItems.backupSettings.map((item, i) => (
             <Link href={item.url} key={i}>
               <SettingsItem title={item.title} subtitle={item.subtitle} borderVisible={i !== 0} />
             </Link>

@@ -99,3 +99,16 @@ export const registerSecurityStepSchema = z
     ({ password, confirmPassword }) => confirmPassword === password,
     passwordMismatch,
   );
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string({ error: "Informe a senha atual" })
+      .min(1, "Informe a senha atual"),
+    password,
+    confirmPassword,
+  })
+  .refine(
+    ({ password, confirmPassword }) => confirmPassword === password,
+    passwordMismatch,
+  );

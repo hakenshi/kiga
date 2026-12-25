@@ -5,6 +5,7 @@ import { noteKeys } from "@/queries/notes/keys";
 import { AuthRepository } from "@/repositories/auth-repository";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRegisterStore } from "@/stores/register-store";
+import { useToastStore } from "@/stores/toast-store";
 
 export const authMutations = {
   login: () =>
@@ -34,6 +35,14 @@ export const authMutations = {
         useAuthStore
           .getState()
           .setUser({ user: createdUser, isAuthenticated: true });
+      },
+    }),
+  changePassword: () =>
+    mutationOptions({
+      mutationFn: (data: ChangePasswordSchema) =>
+        AuthRepository.changePassword(data),
+      onSuccess: () => {
+        useToastStore.getState().showInfo("Senha alterada.");
       },
     }),
   updateProfile: () =>
