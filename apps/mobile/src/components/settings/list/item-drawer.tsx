@@ -73,6 +73,8 @@ export type ListItem = {
   categoryId?: number | null;
 };
 
+export type ListCategory = Pick<Category, "id" | "name" | "userId">;
+
 const editTitles = {
   emotion: "Editar emoção",
   reaction: "Editar reação",
@@ -83,14 +85,16 @@ const editTitles = {
 export default function ItemDrawer({
   type,
   selected,
+  selectedCategory,
   onClose,
 }: {
   type: "emotion" | "reaction" | "behavior" | "thought";
   selected?: ListItem;
+  selectedCategory?: ListCategory;
   onClose: () => void;
 }) {
   const [mode, setMode] = useState<"closed" | "item" | "category">(
-    selected ? "item" : "closed",
+    selected ? "item" : selectedCategory ? "category" : "closed",
   );
   const readOnly = selected?.userId === null;
   const isCategory = mode === "category";
@@ -120,14 +124,21 @@ export default function ItemDrawer({
     behavior: useMutation(behaviorMutations.remove()),
   }[type];
   const category = useMutation(categoryMutations.create());
-  const mutation = selected ? update : isCategory ? category : item;
+  const updateCategory = useMutation(categoryMutations.update());
+  const mutation = selected
+    ? update
+    : selectedCategory
+      ? updateCategory
+      : isCategory
+        ? category
+        : item;
   const { control, handleSubmit, reset } = useForm<{
     name: string;
     categoryId?: number | null;
   }>({
     resolver: zodResolver(form.schema),
     defaultValues: {
-      name: selected?.name ?? "",
+      name: selected?.name ?? selectedCategory?.name ?? "",
       categoryId: selected?.categoryId ?? null,
     },
   });
@@ -144,6 +155,11 @@ export default function ItemDrawer({
     if (readOnly || mutation.isPending) return;
     if (selected) {
       update.mutate({ id: selected.id, data }, { onSuccess: close });
+    } else if (selectedCategory) {
+      updateCategory.mutate(
+        { id: selectedCategory.id, data: { name: data.name } },
+        { onSuccess: close },
+      );
     } else if (isCategory && type !== "thought") {
       category.mutate({ name: data.name, type }, { onSuccess: close });
     } else {
@@ -192,7 +208,9 @@ export default function ItemDrawer({
                     ? selected.name
                     : selected
                       ? editTitles[type]
-                      : form.title}
+                      : selectedCategory
+                        ? "Editar categoria"
+                        : form.title}
                 </Text>
                 <DrawerCloseButton accessibilityLabel="Fechar">
                   <X size={20} color={colors.mutedForeground} />
@@ -256,7 +274,9 @@ export default function ItemDrawer({
                     onPress={submit}
                   >
                     <ButtonText>
-                      {selected ? "Salvar alterações" : form.submit}
+                      {selected || selectedCategory
+                        ? "Salvar alterações"
+                        : form.submit}
                     </ButtonText>
                   </Button>
                   {selected && (

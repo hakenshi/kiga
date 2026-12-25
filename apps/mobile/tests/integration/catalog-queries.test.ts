@@ -307,6 +307,25 @@ describe("filtros e mutations dos catálogos", () => {
     expect(observer.getCurrentResult().data).toEqual([]);
   });
 
+  test("renomear uma categoria atualiza as listas abertas e preserva as padrões", async () => {
+    const own = CategoryRepository.create({ name: "Antes", type: "emotion" });
+    const standard = testDb
+      .insert(categories)
+      .values({ name: "Padrão", type: "emotion" })
+      .returning()
+      .get();
+    const groups = new QueryObserver(client, emotionQueries.list());
+    subscriptions.push(groups.subscribe(() => {}));
+    const update = new MutationObserver(client, categoryMutations.update());
+    await update.mutate({ id: own.id, data: { name: " Depois " } });
+    await expect(
+      update.mutate({ id: standard.id, data: { name: "Mudou" } }),
+    ).rejects.toThrow();
+    expect(
+      groups.getCurrentResult().data?.map((category) => category.name),
+    ).toEqual(["Depois", "Padrão"]);
+  });
+
   test("uma categoria padrão não é apagada e a mutation informa a falha", async () => {
     const standard = testDb
       .insert(categories)

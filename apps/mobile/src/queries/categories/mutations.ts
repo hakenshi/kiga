@@ -26,6 +26,20 @@ export const categoryMutations = {
         invalidateCategories(client, userId),
     });
   },
+  update: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async ({
+        id,
+        data,
+      }: {
+        id: number;
+        data: Pick<CategoryUpdate, "name">;
+      }) => CategoryRepository.update(id, data),
+      onSuccess: (_category, _data, _result, { client }) =>
+        invalidateCategories(client, userId),
+    });
+  },
   remove: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({

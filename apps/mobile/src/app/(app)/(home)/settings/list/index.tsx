@@ -1,5 +1,6 @@
 import SettingsShell from "@/components/settings";
 import ItemDrawer, {
+  type ListCategory,
   type ListItem,
 } from "@/components/settings/list/item-drawer";
 import SettingsHeader from "@/components/settings/header";
@@ -12,6 +13,7 @@ import {
   TabsTrigger,
   TabsTriggerText,
 } from "@/components/ui/tabs";
+import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { useBehaviors } from "@/queries/behaviors/hooks";
@@ -23,7 +25,7 @@ import { reactionQueries } from "@/queries/reactions/queries";
 import { useThoughts } from "@/queries/thoughts/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "expo-router";
-import { ArrowLeftIcon } from "lucide-react-native";
+import { ArrowLeftIcon, PencilIcon } from "lucide-react-native";
 import { useState } from "react";
 import { FlatList, Pressable } from "react-native";
 
@@ -31,21 +33,39 @@ type TabState = "emotion" | "thought" | "reaction" | "behavior";
 
 type ListProps = { onSelect: (item: ListItem) => void };
 
+type GroupedListProps = ListProps & {
+  onSelectCategory: (category: ListCategory) => void;
+};
+
 function ListGroup({
   title,
   items,
   onSelect,
-}: ListProps & { title: string; items: ListItem[] }) {
+  onEdit,
+}: ListProps & {
+  title: string;
+  items: ListItem[];
+  onEdit?: () => void;
+}) {
+  const colors = useThemeColors();
+
   return (
     <VStack className="bg-card">
-      <Text
-        weight="semibold"
-        size="sm"
-        variant="secondary"
-        className="bg-secondary px-4 py-2.5"
-      >
-        {title}
-      </Text>
+      <HStack className="bg-secondary px-4 py-2.5 items-center justify-between">
+        <Text weight="semibold" size="sm" variant="secondary">
+          {title}
+        </Text>
+        {onEdit && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Renomear ${title}`}
+            hitSlop={12}
+            onPress={onEdit}
+          >
+            <PencilIcon size={14} color={colors.mutedForeground} />
+          </Pressable>
+        )}
+      </HStack>
       {items.map((item, index) => (
         <Pressable
           key={item.id}
@@ -59,7 +79,7 @@ function ListGroup({
   );
 }
 
-function EmotionsFlatList({ onSelect }: ListProps) {
+function EmotionsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
   const emotions = useEmotions();
   const { data: uncategorized = [] } = useQuery(emotionQueries.uncategorized());
 
@@ -90,6 +110,11 @@ function EmotionsFlatList({ onSelect }: ListProps) {
           title={category.name}
           items={category.emotions}
           onSelect={onSelect}
+          onEdit={
+            category.userId !== null
+              ? () => onSelectCategory(category)
+              : undefined
+          }
         />
       )}
     />
@@ -119,7 +144,7 @@ function ThoughtsFlatList({ onSelect }: ListProps) {
   );
 }
 
-function ReactionsFlatList({ onSelect }: ListProps) {
+function ReactionsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
   const reactions = useReactions();
   const { data: uncategorized = [] } = useQuery(
     reactionQueries.uncategorized(),
@@ -152,13 +177,18 @@ function ReactionsFlatList({ onSelect }: ListProps) {
           title={category.name}
           items={category.reactions}
           onSelect={onSelect}
+          onEdit={
+            category.userId !== null
+              ? () => onSelectCategory(category)
+              : undefined
+          }
         />
       )}
     />
   );
 }
 
-function BehaviorsFlatList({ onSelect }: ListProps) {
+function BehaviorsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
   const behaviors = useBehaviors();
   const { data: uncategorized = [] } = useQuery(
     behaviorQueries.uncategorized(),
@@ -191,6 +221,11 @@ function BehaviorsFlatList({ onSelect }: ListProps) {
           title={category.name}
           items={category.behaviors}
           onSelect={onSelect}
+          onEdit={
+            category.userId !== null
+              ? () => onSelectCategory(category)
+              : undefined
+          }
         />
       )}
     />
@@ -202,6 +237,7 @@ export default function ListPage() {
 
   const [tab, setTab] = useState<TabState>("emotion");
   const [selected, setSelected] = useState<ListItem>();
+  const [selectedCategory, setSelectedCategory] = useState<ListCategory>();
 
   return (
     <SettingsShell>
@@ -220,6 +256,7 @@ export default function ListPage() {
         variant="underlined"
         onValueChange={(v) => {
           setSelected(undefined);
+          setSelectedCategory(undefined);
           setTab(v as TabState);
         }}
       >
@@ -244,16 +281,35 @@ export default function ListPage() {
         </TabsList>
       </Tabs>
       <ItemDrawer
-        key={`${tab}-${selected?.id ?? "new"}`}
+        key={`${tab}-${selected?.id ?? "new"}-${selectedCategory?.id ?? "new"}`}
         type={tab}
         selected={selected}
-        onClose={() => setSelected(undefined)}
+        selectedCategory={selectedCategory}
+        onClose={() => {
+          setSelected(undefined);
+          setSelectedCategory(undefined);
+        }}
       />
 
-      {tab === "emotion" && <EmotionsFlatList onSelect={setSelected} />}
+      {tab === "emotion" && (
+        <EmotionsFlatList
+          onSelect={setSelected}
+          onSelectCategory={setSelectedCategory}
+        />
+      )}
       {tab === "thought" && <ThoughtsFlatList onSelect={setSelected} />}
-      {tab === "reaction" && <ReactionsFlatList onSelect={setSelected} />}
-      {tab === "behavior" && <BehaviorsFlatList onSelect={setSelected} />}
+      {tab === "reaction" && (
+        <ReactionsFlatList
+          onSelect={setSelected}
+          onSelectCategory={setSelectedCategory}
+        />
+      )}
+      {tab === "behavior" && (
+        <BehaviorsFlatList
+          onSelect={setSelected}
+          onSelectCategory={setSelectedCategory}
+        />
+      )}
     </SettingsShell>
   );
 }
