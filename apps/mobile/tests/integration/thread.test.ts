@@ -542,6 +542,29 @@ describe("vínculos e estado da thread", () => {
     expect(NoteRepository.findOne(second.id)).toBeUndefined();
   });
 
+  test("purgeDeleted apaga só as notas excluídas, com respostas e imagens", () => {
+    const root = createRoot();
+    const other = createRoot("Preservar");
+    NoteRepository.reply(root.id, {
+      content: "Vai junto",
+      noteImages: ["file:///foto.jpg"],
+    });
+    const [{ reply: removed }, { reply: kept }] = (() => {
+      NoteRepository.reply(other.id, { content: "Excluída" });
+      return NoteRepository.reply(other.id, { content: "Fica" }).thread;
+    })();
+    NoteRepository.delete(root.id);
+    NoteRepository.delete(removed.id);
+
+    expect(NoteRepository.purgeDeleted()).toHaveLength(3);
+    expect(testDb.select().from(notes).all()).toMatchObject([
+      { id: other.id },
+      { id: kept.id },
+    ]);
+    expect(testDb.select().from(noteImages).all()).toEqual([]);
+    expect(testDb.select().from(noteReplies).all()).toHaveLength(1);
+  });
+
   test("não permite resposta solta pelo caminho de criação de notas", () => {
     expect(() =>
       NoteRepository.create({ noteType: "reply", content: "Solta" }),

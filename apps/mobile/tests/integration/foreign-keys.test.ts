@@ -85,6 +85,23 @@ test("initDb migra um banco novo e termina com as foreign keys ligadas", async (
   database.close();
 });
 
+test("initDb apaga de vez as notas que já estavam excluídas", async () => {
+  const { owner } = seedUsers();
+  testDb
+    .insert(notes)
+    .values([
+      { userId: owner.id, content: "excluída", deletedAt: new Date() },
+      { userId: owner.id, content: "fica" },
+    ])
+    .run();
+
+  await initDb(asExpoDatabase(sqlite));
+
+  expect(testDb.select().from(notes).all()).toMatchObject([
+    { content: "fica" },
+  ]);
+});
+
 test("excluir a conta remove as notas e os vínculos só do dono", async () => {
   const { owner, other } = seedUsers();
   for (const { id: userId } of [owner, other]) {

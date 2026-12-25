@@ -24,6 +24,8 @@ const repostNoteIdSchema = z.coerce
   .int()
   .positive("Informe a nota que está sendo revisitada.");
 
+const UNDO_DURATION_MS = 4500;
+
 export const noteMutations = {
   create: () => {
     const { id: userId } = AuthRepository.getSession();
@@ -158,19 +160,38 @@ export const noteMutations = {
       },
       onSuccess: ([deleted], noteId, _result, { client }) => {
         if (!deleted) return;
-        useToastStore
-          .getState()
-          .showAction("Nota excluída.", "Desfazer", () => {
+        useToastStore.getState().showAction(
+          "Nota excluída.",
+          "Desfazer",
+          () => {
             void client
               .getMutationCache()
               .build(client, noteMutations.restore(userId))
               .execute(noteId)
               .catch(() => {}); // O MutationCache já apresenta o erro.
-          });
+          },
+          UNDO_DURATION_MS,
+        );
+        setTimeout(() => {
+          void client
+            .getMutationCache()
+            .build(client, noteMutations.purge(userId))
+            .execute(noteId)
+            .catch(() => {}); // O MutationCache já apresenta o erro.
+        }, UNDO_DURATION_MS);
         return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
       },
     });
   },
+  // Não depende da sessão: o prazo pode vencer depois de sair da conta.
+  purge: (userId: number) =>
+    mutationOptions({
+      mutationFn: async (noteId: number) => NoteRepository.purgeDeleted(noteId),
+      onSuccess: (purged, _noteId, _result, { client }) => {
+        if (purged.length > 0)
+          return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
+      },
+    }),
   restore: (userId = AuthRepository.getSession().id) => {
     return mutationOptions({
       mutationFn: async (noteId: number) => {

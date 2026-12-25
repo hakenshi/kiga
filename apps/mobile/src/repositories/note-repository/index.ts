@@ -549,6 +549,36 @@ export class NoteRepository extends BaseRepository {
       .all();
   }
 
+  // Apaga de vez as notas já excluídas, junto com as reflexões delas.
+  public static purgeDeleted(noteId?: number) {
+    return db.transaction((tx) => {
+      const purged = tx
+        .select({ id: notes.id })
+        .from(notes)
+        .where(
+          and(
+            isNotNull(notes.deletedAt),
+            noteId === undefined ? undefined : eq(notes.id, noteId),
+          ),
+        )
+        .all()
+        .map(({ id }) => id);
+
+      const replies = tx
+        .select({ id: noteReplies.replyId })
+        .from(noteReplies)
+        .where(inArray(noteReplies.noteId, purged))
+        .all()
+        .map(({ id }) => id);
+
+      return tx
+        .delete(notes)
+        .where(inArray(notes.id, [...purged, ...replies]))
+        .returning()
+        .all();
+    });
+  }
+
   public static stats() {
     const user = AuthRepository.getSession();
     const userNoteImages = db

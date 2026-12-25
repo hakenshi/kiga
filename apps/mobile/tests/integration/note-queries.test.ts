@@ -663,6 +663,39 @@ describe("exclusão lógica com desfazer", () => {
     expect(detail.getCurrentResult().data).toEqual(target);
   });
 
+  test("a nota excluída sai do banco quando o prazo do desfazer vence", async () => {
+    const expire: (() => void)[] = [];
+    const realSetTimeout = globalThis.setTimeout;
+    spyOn(globalThis, "setTimeout").mockImplementation(((
+      callback: () => void,
+      delay?: number,
+    ) => {
+      if (delay !== 4500) return realSetTimeout(callback, delay);
+      expire.push(callback);
+      return 0;
+    }) as typeof setTimeout);
+    const root = createNote("Apagar");
+    NoteRepository.reply(root.id, { content: "Reflexão" });
+    const undone = createNote("Desfeita");
+    const kept = createNote("Preservar");
+    const remove = new MutationObserver(client, noteMutations.delete());
+
+    await remove.mutate(root.id);
+    await remove.mutate(undone.id);
+    NoteRepository.restore(undone.id);
+    useAuthStore.getState().logout();
+    expire.forEach((callback) => callback());
+    await Promise.resolve();
+
+    expect(
+      testDb
+        .select()
+        .from(notes)
+        .all()
+        .map(({ id }) => id),
+    ).toEqual([undone.id, kept.id]);
+  });
+
   test("falha no SQLite deixa a nota disponível e não oferece desfazer", async () => {
     const note = createNote();
     spyOn(NoteRepository, "delete").mockImplementationOnce(() => {

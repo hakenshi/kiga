@@ -5,6 +5,7 @@ import * as relations from "./relations";
 import { SplashScreen } from "expo-router";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import migrations from "../../../drizzle/migrations";
+import { NoteRepository } from "@/repositories/note-repository";
 import { useAuthStore } from "@/stores/auth-store";
 import { DatabaseExceptionFilter } from "../exceptions/database/filter.exception";
 
@@ -19,6 +20,7 @@ export const initDb = async (database: SQLiteDatabase) => {
     db = drizzle(database, { schema: fullSchema });
     await migrate(db, migrations);
     await database.execAsync("PRAGMA foreign_keys = ON;");
+    NoteRepository.purgeDeleted();
     useAuthStore.getState().restoreSession();
   } catch (error) {
     throw DatabaseExceptionFilter.from(error);
