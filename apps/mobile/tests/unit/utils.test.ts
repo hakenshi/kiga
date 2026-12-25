@@ -5,6 +5,7 @@ import {
   formatNoteDate,
   toggleSelectedId,
   toMaskedDate,
+  toggleGender,
 } from "../../src/lib/utils";
 import { MOOD_BY_ID, resolveMoodConfig } from "../../src/lib/mood-utils";
 
@@ -99,4 +100,18 @@ describe("apresentação do humor", () => {
     expect(resolveMoodConfig({ moodId: null, mood: null })).toBeNull();
     expect(resolveMoodConfig({ moodId: 999 })).toBeNull();
   });
+});
+
+test("“Prefiro não dizer” desmarca os gêneros e vice-versa", () => {
+  expect(toggleGender(["female"], "non_binary")).toEqual([
+    "female",
+    "non_binary",
+  ]);
+  expect(toggleGender(["female", "non_binary"], "female")).toEqual([
+    "non_binary",
+  ]);
+  expect(toggleGender(["female", "non_binary"], "prefer_not_to_say")).toEqual([
+    "prefer_not_to_say",
+  ]);
+  expect(toggleGender(["prefer_not_to_say"], "male")).toEqual(["male"]);
 });

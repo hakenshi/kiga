@@ -16,7 +16,7 @@ import { ForbiddenException } from "../../src/lib/exceptions/forbidden/index.exc
 import { authMutations } from "../../src/queries/auth/mutations";
 import { AuthRepository } from "../../src/repositories/auth-repository";
 import { NoteRepository } from "../../src/repositories/note-repository";
-import { useAuthStore } from "../../src/stores/auth-store";
+import { selectGenders, useAuthStore } from "../../src/stores/auth-store";
 import { useNewNoteCacheStore } from "../../src/stores/new-note-cache-store";
 import { useNewThemeCacheStore } from "../../src/stores/new-theme-cache-store";
 import { useRegisterStore } from "../../src/stores/register-store";
@@ -163,14 +163,20 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
       firstName: "Ana",
       secondName: "Souza",
       birthDate: new Date(1998, 4, 12),
-      gender: "female" as const,
       pronoun: "she_her" as const,
     };
 
-    const updated = AuthRepository.updateProfile(profile);
+    const updated = AuthRepository.updateProfile({
+      ...profile,
+      gender: ["female", "non_binary"],
+    });
     useAuthStore.getState().updateUser(updated);
 
     expect(updated).toMatchObject({ id: owner.id, ...profile });
+    expect(selectGenders(useAuthStore.getState())).toEqual([
+      "female",
+      "non_binary",
+    ]);
     expect(
       testDb.select().from(users).where(eq(users.id, owner.id)).get(),
     ).toMatchObject(profile);
@@ -383,7 +389,7 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
       birthDate: new Date(2000, 1, 29),
       password: "segredo123",
       confirmPassword: "segredo123",
-      gender: "female",
+      gender: ["female", "non_binary"],
       pronoun: "she_her",
     });
 
@@ -401,6 +407,10 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
       password: "segredo123",
     });
     expect(logged.username).toBe("ana_nova");
+    expect(selectGenders(useAuthStore.getState())).toEqual([
+      "female",
+      "non_binary",
+    ]);
     expect(useAuthStore.getState().user).not.toHaveProperty("password");
   });
 });

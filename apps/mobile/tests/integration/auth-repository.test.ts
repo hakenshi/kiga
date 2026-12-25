@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { notes, profileImages, users } from "../../src/lib/db/schema";
+import {
+  notes,
+  profileImages,
+  userGenders,
+  users,
+} from "../../src/lib/db/schema";
 import { NotFoundException } from "../../src/lib/exceptions/not-found/index.exception";
 import { AuthRepository } from "../../src/repositories/auth-repository";
 import { resetDatabase, testDb } from "../helpers/database";
@@ -18,7 +23,9 @@ afterEach(() => useAuthStore.getState().logout());
 describe("AuthRepository com SQLite", () => {
   test("registra e consulta a conta local por nome e ID com suas relações", async () => {
     const created = AuthRepository.register(userInsert);
-    expect(created).toMatchObject(userInsert);
+    const { gender, ...userFields } = userInsert;
+    expect(created).toMatchObject(userFields);
+    expect(created.genders.map(({ name }) => name)).toEqual(gender);
     expect(created.id).toBeGreaterThan(0);
     expect(created.createdAt).toBeInstanceOf(Date);
     testDb
@@ -68,6 +75,39 @@ describe("AuthRepository com SQLite", () => {
     expect(await AuthRepository.findById(created.id)).toMatchObject({
       firstName: "Ana",
     });
+  });
+
+  test("trocar os gêneros substitui só os da própria conta e editar outro campo os mantém", () => {
+    const other = AuthRepository.register({
+      ...userInsert,
+      username: "outra_conta",
+    });
+    const created = AuthRepository.register({
+      ...userInsert,
+      gender: ["female", "non_binary"],
+    });
+    useAuthStore.getState().setUser({ user: created, isAuthenticated: true });
+    const gendersOf = (userId: number) =>
+      testDb
+        .select()
+        .from(userGenders)
+        .where(eq(userGenders.userId, userId))
+        .all()
+        .map(({ name }) => name);
+
+    AuthRepository.updateProfile({ firstName: "Ana" });
+    expect(gendersOf(created.id)).toEqual(["female", "non_binary"]);
+
+    AuthRepository.updateProfile({ gender: ["male", "other"] });
+    expect(gendersOf(created.id)).toEqual(["male", "other"]);
+    expect(gendersOf(other.id)).toEqual(["other"]);
+    expect(AuthRepository.restoreSession()?.genders).toMatchObject([
+      { name: "male" },
+      { name: "other" },
+    ]);
+    expect(() => AuthRepository.updateProfile({ gender: [] })).toThrow(
+      "Selecione um gênero",
+    );
   });
 
   test("preserva o histórico de avatares e capas ao trocar de mídia ou escolher cor sólida", () => {

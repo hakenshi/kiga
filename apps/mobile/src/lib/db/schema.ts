@@ -55,7 +55,6 @@ export const users = sqliteTable("users", {
   username: text().notNull().unique(),
   password: text().notNull(),
   birthDate: integer({ mode: "timestamp" }).notNull(),
-  gender: text({ enum: genderEnum }),
   pronoun: text({ enum: pronounEnum }),
   bannerColor: text({ enum: bannerColorEnum }).notNull().default("#18181B"),
   uiFontOverride: integer().references((): AnySQLiteColumn => fonts.id, {

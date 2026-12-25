@@ -4,7 +4,6 @@ export const user: User = {
   firstName: "Diário",
   secondName: "Local",
   birthDate: new Date(2000, 0, 1),
-  gender: "other",
   pronoun: "other",
   bannerColor: "#18181B",
   createdAt: new Date(2026, 0, 1),
@@ -15,7 +14,7 @@ export const userInsert: UserInsertBase = {
   secondName: user.secondName,
   username: user.username,
   birthDate: user.birthDate,
-  gender: "other",
+  gender: ["other"],
   pronoun: "other",
   password: "senha-local",
 };

@@ -18,10 +18,12 @@ import {
   sessions,
   themes,
   thoughts,
+  userGenders,
   users,
 } from "./schema";
 
 export const userRelation = relations(users, ({ many }) => ({
+  genders: many(userGenders),
   profileImages: many(profileImages),
   categories: many(categories),
   emotions: many(emotions),
@@ -49,6 +51,13 @@ export const categoriesRelation = relations(categories, ({ one, many }) => ({
   thoughts: many(thoughts),
   reactions: many(reactions),
   behaviors: many(behaviors),
+}));
+
+export const userGendersRelation = relations(userGenders, ({ one }) => ({
+  user: one(users, {
+    fields: [userGenders.userId],
+    references: [users.id],
+  }),
 }));
 
 export const userProfileImagesRelation = relations(

@@ -30,11 +30,16 @@ import { noteSelectSchema } from "./note/index.schema";
 import {
   profileImageRowSelectSchema,
   sessionRowSelectSchema,
+  userGenderRowSelectSchema,
   userSelectBaseSchema,
 } from "./rows.schema";
 
 export const profileImageSelectSchema = profileImageRowSelectSchema.extend({
   user: userSelectBaseSchema.optional(),
+});
+
+export const userGenderSelectSchema = userGenderRowSelectSchema.extend({
+  user: userSelectBaseSchema.nullable().optional(),
 });
 
 export const sessionSelectSchema = sessionRowSelectSchema.extend({
@@ -48,18 +53,23 @@ export const userInsertBaseSchema = createInsertSchema(users, {
   firstName,
   secondName,
   birthDate: z.date({ error: "Informe uma data de nascimento" }),
-  gender: z.enum(genderEnum, { error: "Selecione um gênero" }),
   pronoun: z.enum(pronounEnum, { error: "Selecione um pronome" }),
   bannerColor: z
     .enum(bannerColorEnum, { error: "Selecione uma cor de capa" })
     .optional(),
-}).omit({
-  createdAt: true,
-  uiFontOverride: true,
-  noteFontOverride: true,
-  lightTheme: true,
-  darkTheme: true,
-});
+})
+  .omit({
+    createdAt: true,
+    uiFontOverride: true,
+    noteFontOverride: true,
+    lightTheme: true,
+    darkTheme: true,
+  })
+  .extend({
+    gender: z
+      .array(z.enum(genderEnum), { error: "Selecione um gênero" })
+      .min(1, "Selecione um gênero"),
+  });
 
 export const userInsertSchema = userInsertBaseSchema.transform((data) => ({
   ...data,
@@ -114,6 +124,7 @@ export const userWithRelationsSchema = userSelectBaseSchema.extend({
   reactions: z.array(reactionSelectSchema).optional(),
   behaviors: z.array(behaviorSelectSchema).optional(),
   moods: z.array(moodSelectSchema).optional(),
+  genders: z.array(userGenderSelectSchema).optional(),
   profileImages: z.array(profileImageSelectSchema).optional(),
   notes: z.array(noteSelectSchema).optional(),
   sessions: z.array(sessionSelectSchema).optional(),

@@ -98,7 +98,7 @@ describe("cadastro por etapas", () => {
   });
 
   test("rejeita gênero e pronome fora das opções", () => {
-    expect(registerSchema.safeParse({ gender: "inválido" }).success).toBe(
+    expect(registerSchema.safeParse({ gender: ["inválido"] }).success).toBe(
       false,
     );
     expect(registerSchema.safeParse({ pronoun: "inválido" }).success).toBe(
@@ -140,6 +140,12 @@ describe("cadastro por etapas", () => {
     expect(emptyIdentity.success).toBe(false);
     if (emptyIdentity.success) throw new Error("A validação deveria falhar");
     expect(emptyIdentity.error.issues[0].message).toBe("Selecione um gênero");
+
+    const noGender = registerIdentityStepSchema.safeParse({
+      gender: [],
+      pronoun: "other",
+    });
+    expect(noGender.error?.issues[0].message).toBe("Selecione um gênero");
 
     const incompleteInsert = userInsertBaseSchema.safeParse({});
     expect(incompleteInsert.success).toBe(false);

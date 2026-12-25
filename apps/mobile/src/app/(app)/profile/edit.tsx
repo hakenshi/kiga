@@ -43,12 +43,13 @@ import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { userUpdateSchema } from "@/lib/db/zod/schemas/auth.schema";
-import { formatDateMask } from "@/lib/utils";
+import { formatDateMask, toggleGender } from "@/lib/utils";
 import { authMutations } from "@/queries/auth/mutations";
 import {
   selectAvatarUrl,
   selectBannerColor,
   selectBannerUrl,
+  selectGenders,
   useAuthStore,
 } from "@/stores/auth-store";
 
@@ -57,6 +58,7 @@ const PROFILE_GENDER_OPTIONS = [
   { label: "Feminino", value: "female" },
   { label: "Neutro", value: "non_binary" },
   { label: "Outro", value: "other" },
+  { label: "Prefiro não dizer", value: "prefer_not_to_say" },
 ] as const;
 
 const PROFILE_PRONOUN_OPTIONS = [
@@ -103,7 +105,7 @@ export default function EditProfilePage() {
       secondName: user?.secondName ?? "",
       username: user?.username ?? "",
       birthDate: user ? format(user.birthDate, "dd/MM/yyyy") : "",
-      gender: user?.gender ?? "other",
+      gender: selectGenders({ user }),
       pronoun: user?.pronoun ?? "other",
       bannerColor: initialBannerColor,
       avatarUrl: initialAvatarUrl,
@@ -460,19 +462,23 @@ export default function EditProfilePage() {
             <Controller
               name="gender"
               control={control}
-              render={({ field }) => (
+              render={({ field: { value: selected = [], onChange } }) => (
                 <FormControl isInvalid={Boolean(errors.gender)}>
                   <FormControlLabel>
                     <FormControlLabelText>Gênero</FormControlLabelText>
                   </FormControlLabel>
                   <View className="flex-row flex-wrap gap-2 pt-0.5">
                     {PROFILE_GENDER_OPTIONS.map((option) => {
-                      const isSelected = field.value === option.value;
+                      const isSelected = selected.includes(option.value);
                       return (
                         <Pressable
                           key={option.value}
                           testID={`edit-gender-${option.value}`}
-                          onPress={() => field.onChange(option.value)}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: isSelected }}
+                          onPress={() =>
+                            onChange(toggleGender(selected, option.value))
+                          }
                           className={`px-3.5 py-2 rounded-full border items-center justify-center ${
                             isSelected
                               ? "bg-primary border-primary"

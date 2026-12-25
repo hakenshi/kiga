@@ -1,5 +1,6 @@
 import { format, isThisYear, isToday, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import type { Gender } from "@/lib/db/schema";
 
 export function formatNoteDate(
   rawDate?: Date | string | number | null,
@@ -51,4 +52,13 @@ export function toggleSelectedId(selectedIds: number[], id: number): number[] {
     return selectedIds.filter((selectedId) => selectedId !== id);
   }
   return [...selectedIds, id];
+}
+
+/**
+ * "Prefiro não dizer" não convive com nenhum outro gênero.
+ */
+export function toggleGender(selected: Gender[], gender: Gender): Gender[] {
+  if (selected.includes(gender)) return selected.filter((g) => g !== gender);
+  if (gender === "prefer_not_to_say") return [gender];
+  return [...selected.filter((g) => g !== "prefer_not_to_say"), gender];
 }

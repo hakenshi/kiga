@@ -5,7 +5,9 @@ import { ForbiddenException } from "@/lib/exceptions/forbidden/index.exception";
 import {
   profileImages,
   sessions,
+  userGenders,
   users,
+  type Gender,
   type ProfileImageType,
 } from "@/lib/db/schema";
 import {
@@ -20,7 +22,7 @@ import {
 } from "@kiga/validation/mobile/schemas/auth.schema";
 import * as Crypto from "expo-crypto";
 import { and, eq } from "drizzle-orm";
-import { BaseRepository } from "./base-repository";
+import { BaseRepository, type Tx } from "./base-repository";
 
 export class AuthRepository extends BaseRepository {
   private static user: User | null = null;
@@ -36,7 +38,7 @@ export class AuthRepository extends BaseRepository {
         with: {
           user: {
             columns: { password: false },
-            with: { profileImages: true },
+            with: { genders: true, profileImages: true },
           },
         },
       })
@@ -100,6 +102,14 @@ export class AuthRepository extends BaseRepository {
     }
   }
 
+  private static insertGenders(tx: Tx, userId: number, genders: Gender[]) {
+    return tx
+      .insert(userGenders)
+      .values(genders.map((name) => ({ userId, name })))
+      .returning()
+      .all();
+  }
+
   public static register(data: UserInsertBase) {
     return db.transaction((tx) => {
       const [newUser] = this.insert(tx, data, userInsertBaseSchema, users);
@@ -108,7 +118,10 @@ export class AuthRepository extends BaseRepository {
         throw new DatabaseException("Falha ao registrar usuário");
       }
 
-      return newUser;
+      return {
+        ...newUser,
+        genders: this.insertGenders(tx, newUser.id, data.gender),
+      };
     });
   }
 
@@ -117,6 +130,7 @@ export class AuthRepository extends BaseRepository {
       where: eq(users.username, username),
       with: {
         emotions: true,
+        genders: true,
         moods: true,
         profileImages: true,
         reactions: true,
@@ -130,6 +144,7 @@ export class AuthRepository extends BaseRepository {
       where: eq(users.id, id),
       with: {
         emotions: true,
+        genders: true,
         moods: true,
         profileImages: true,
         reactions: true,
@@ -145,7 +160,7 @@ export class AuthRepository extends BaseRepository {
       throw safeData.error;
     }
 
-    const { avatarUrl, bannerUrl, ...userFields } = safeData.data;
+    const { avatarUrl, bannerUrl, gender, ...userFields } = safeData.data;
 
     return db.transaction((tx) => {
       const updated =
@@ -162,6 +177,11 @@ export class AuthRepository extends BaseRepository {
         throw new NotFoundException(
           "Não foi possível atualizar o perfil: usuário não encontrado.",
         );
+      }
+
+      if (gender) {
+        tx.delete(userGenders).where(eq(userGenders.userId, user.id)).run();
+        this.insertGenders(tx, user.id, gender);
       }
 
       const syncMedia = (
@@ -210,6 +230,12 @@ export class AuthRepository extends BaseRepository {
       syncMedia("avatar", avatarUrl);
       syncMedia("banner", bannerUrl);
 
+      const updatedGenders = tx
+        .select()
+        .from(userGenders)
+        .where(eq(userGenders.userId, user.id))
+        .all();
+
       const updatedProfileImages = tx
         .select()
         .from(profileImages)
@@ -219,6 +245,7 @@ export class AuthRepository extends BaseRepository {
       this.user = {
         ...user,
         ...userSelectBaseSchema.parse(updated),
+        genders: updatedGenders,
         profileImages: updatedProfileImages,
       };
       return this.user;
