@@ -32,12 +32,33 @@ const syncThemeStorage: StateStorage = {
   },
 };
 
+function toThemeColors(theme: Theme): ThemeColors {
+  return {
+    background: theme.background,
+    card: theme.card,
+    border: theme.border,
+    foreground: theme.foreground,
+    mutedForeground: theme.mutedForeground,
+    primary: theme.primary,
+    primaryForeground: theme.primaryForeground,
+    secondary: theme.secondary,
+    secondaryForeground: theme.secondaryForeground,
+    accent: theme.accent,
+    accentForeground: theme.accentForeground,
+    destructive: theme.destructive,
+    destructiveForeground: theme.destructiveForeground,
+  };
+}
+
 interface NewThemeCacheState {
+  themeId: number | null;
   name: string;
   variant: ThemeVariant;
   themes: Record<ThemeVariant, ThemeColors>;
   userId: number | null;
   expiresAt: number;
+  startNew: () => void;
+  load: (theme: Theme) => void;
   setName: (name: string) => void;
   setVariant: (variant: ThemeVariant) => void;
   setColor: (
@@ -52,11 +73,24 @@ interface NewThemeCacheState {
 export const useNewThemeCacheStore = create<NewThemeCacheState>()(
   persist(
     (set, get) => ({
+      themeId: null,
       name: "",
       variant: "light",
       themes: initialThemes(),
       userId: null,
       expiresAt: 0,
+      startNew: () => {
+        if (get().themeId !== null) get().clear();
+      },
+      load: (theme) =>
+        set({
+          themeId: theme.id,
+          name: theme.name,
+          variant: theme.variant,
+          themes: { ...initialThemes(), [theme.variant]: toThemeColors(theme) },
+          userId: useAuthStore.getState().user?.id ?? null,
+          expiresAt: Date.now() + TTL_MS,
+        }),
       setName: (name) => {
         get().revalidate();
         set({
@@ -89,6 +123,7 @@ export const useNewThemeCacheStore = create<NewThemeCacheState>()(
       },
       clear: () =>
         set({
+          themeId: null,
           name: "",
           variant: "light",
           themes: initialThemes(),
@@ -111,7 +146,8 @@ export const useNewThemeCacheStore = create<NewThemeCacheState>()(
     {
       name: "newThemeDraft",
       storage: createJSONStorage(() => syncThemeStorage),
-      partialize: ({ name, variant, themes, userId, expiresAt }) => ({
+      partialize: ({ themeId, name, variant, themes, userId, expiresAt }) => ({
+        themeId,
         name,
         variant,
         themes,
@@ -124,6 +160,7 @@ export const useNewThemeCacheStore = create<NewThemeCacheState>()(
         if (!data.expiresAt || data.expiresAt <= Date.now()) return current;
         return {
           ...current,
+          themeId: data.themeId ?? null,
           name: typeof data.name === "string" ? data.name : current.name,
           variant: data.variant === "dark" ? "dark" : "light",
           themes: {

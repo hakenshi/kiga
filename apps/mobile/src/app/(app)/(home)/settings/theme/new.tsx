@@ -27,7 +27,7 @@ import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { themeInsertSchema } from "@/lib/db/zod/schemas/theme/index.schema";
 import type { ThemeVariant } from "@/lib/db/schema";
-import { useCreateTheme } from "@/queries/themes/hooks";
+import { useCreateTheme, useUpdateTheme } from "@/queries/themes/hooks";
 import {
   useNewThemeCacheStore,
   type ThemeColorField,
@@ -95,7 +95,9 @@ export default function NewThemePage() {
   const setVariant = useNewThemeCacheStore((s) => s.setVariant);
   const appColors = useThemeColors();
   const createTheme = useCreateTheme();
+  const updateTheme = useUpdateTheme();
 
+  const themeId = useNewThemeCacheStore((s) => s.themeId);
   const name = useNewThemeCacheStore((s) => s.name);
   const draftColors = useNewThemeCacheStore((s) => s.themes[activeVariant]);
   const setName = useNewThemeCacheStore((s) => s.setName);
@@ -115,12 +117,19 @@ export default function NewThemePage() {
   });
 
   const onSubmit = (data: ThemeInsert) => {
-    createTheme.mutate(data, {
-      onSuccess: () => {
-        clearDraft();
-        router.back();
-      },
-    });
+    const onSuccess = () => {
+      clearDraft();
+      router.back();
+    };
+
+    if (themeId === null) {
+      createTheme.mutate(data, { onSuccess });
+    } else {
+      updateTheme.mutate(
+        { themeId, data: { name: data.name, ...draftColors } },
+        { onSuccess },
+      );
+    }
   };
 
   return (
@@ -133,13 +142,13 @@ export default function NewThemePage() {
             </Pressable>
           </Link>
           <Text weight="bold" size="lg">
-            Novo Tema
+            {themeId === null ? "Novo Tema" : "Editar tema"}
           </Text>
         </HStack>
         <Button
           size="sm"
           onPress={handleSubmit(onSubmit)}
-          disabled={createTheme.isPending}
+          disabled={createTheme.isPending || updateTheme.isPending}
         >
           <ButtonText>Salvar</ButtonText>
         </Button>
@@ -156,11 +165,13 @@ export default function NewThemePage() {
               <Text weight="bold" size="lg">
                 Prévia
               </Text>
-              <ThemeSwitcher
-                variants={DRAFT_VARIANTS}
-                value={activeVariant}
-                onChange={setVariant}
-              />
+              {themeId === null && (
+                <ThemeSwitcher
+                  variants={DRAFT_VARIANTS}
+                  value={activeVariant}
+                  onChange={setVariant}
+                />
+              )}
             </HStack>
             <ThemeScope colors={draftColors}>
               <VStack className="px-2 py-4 rounded-xl bg-background">

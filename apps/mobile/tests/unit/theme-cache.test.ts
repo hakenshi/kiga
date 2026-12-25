@@ -90,6 +90,39 @@ describe("useNewThemeCacheStore", () => {
     expect(state.expiresAt).toBe(0);
   });
 
+  test("load prepara a edição de um tema e startNew só descarta o rascunho de edição", () => {
+    const store = useNewThemeCacheStore.getState;
+    store().setName("Tema novo");
+    store().startNew();
+    expect(store().name).toBe("Tema novo");
+
+    store().load({
+      ...monochromeDark,
+      id: 90,
+      userId: user.id,
+      name: "Meu escuro",
+      variant: "dark",
+      primary: "#2B7FFF",
+      uiFont: 1,
+      uiFontSize: 16,
+      noteFont: 1,
+      noteFontSize: 16,
+    });
+    expect(store()).toMatchObject({
+      themeId: 90,
+      name: "Meu escuro",
+      variant: "dark",
+      userId: user.id,
+    });
+    expect(store().themes).toEqual({
+      light: monochromeLight,
+      dark: { ...monochromeDark, primary: "#2B7FFF" },
+    });
+
+    store().startNew();
+    expect(store()).toMatchObject({ themeId: null, name: "" });
+  });
+
   test("revalidate preserva rascunho válido sem renovar prazo e descarta após expirar", () => {
     const start = new Date("2026-12-09T10:00:00Z");
     setSystemTime(start);

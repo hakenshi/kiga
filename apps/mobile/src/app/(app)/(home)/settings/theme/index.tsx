@@ -3,6 +3,15 @@ import SettingsShell from "@/components/settings";
 import SettingsContent from "@/components/settings/content";
 import SettingsHeader from "@/components/settings/header";
 import ThemeSwitcher from "@/components/settings/theme-switcher";
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogBody,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+} from "@/components/ui/alert-dialog";
+import { Button, ButtonText } from "@/components/ui/button";
 import { HStack } from "@/components/ui/hstack";
 import { CircleIcon } from "@/components/ui/icon";
 
@@ -18,16 +27,27 @@ import {
   useResolvedThemeVariant,
   useThemeColors,
 } from "@/components/theme-provider";
-import { useActivateTheme, useThemes } from "@/queries/themes/hooks";
-import { Link } from "expo-router";
-import { ArrowLeftIcon, Circle } from "lucide-react-native";
-import { Pressable, ScrollView, View } from "react-native";
+import {
+  useActivateTheme,
+  useDeleteTheme,
+  useThemes,
+} from "@/queries/themes/hooks";
+import { useNewThemeCacheStore } from "@/stores/new-theme-cache-store";
+import { Link, useRouter } from "expo-router";
+import { ArrowLeftIcon, Circle, PencilIcon, Trash2 } from "lucide-react-native";
+import { useState } from "react";
+import { Pressable, ScrollView } from "react-native";
 
 export default function ThemePage() {
   const activeVariant = useResolvedThemeVariant();
   const themes = useThemes(activeVariant);
   const activateTheme = useActivateTheme();
+  const deleteTheme = useDeleteTheme();
+  const startNew = useNewThemeCacheStore((s) => s.startNew);
+  const loadDraft = useNewThemeCacheStore((s) => s.load);
+  const [deleting, setDeleting] = useState<Theme>();
   const colors = useThemeColors();
+  const router = useRouter();
 
   const activeTheme = themes[0];
   const selectedTheme = activeTheme ? String(activeTheme.id) : "";
@@ -63,13 +83,14 @@ export default function ThemePage() {
           onChange={(id) => activateTheme.mutate(Number(id))}
         >
           {themes.map((t, index) => (
-            <View
-              className={`${index !== 0 ? "border-t" : ""} border-border/85 w-full px-2 py-4 bg-card`}
+            <HStack
+              space="md"
+              className={`${index !== 0 ? "border-t" : ""} border-border/85 w-full px-2 py-4 bg-card items-center`}
               key={t.id}
             >
               <Radio
                 value={String(t.id)}
-                className="items-center justify-between"
+                className="flex-1 items-center justify-between"
                 hitSlop={10}
               >
                 <HStack space="sm">
@@ -94,13 +115,77 @@ export default function ThemePage() {
                   <RadioIcon as={CircleIcon} />
                 </RadioIndicator>
               </Radio>
-            </View>
+              {t.userId !== null && (
+                <>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Editar ${t.name}`}
+                    hitSlop={8}
+                    onPress={() => {
+                      loadDraft(t);
+                      router.push("/settings/theme/new");
+                    }}
+                  >
+                    <PencilIcon size={18} color={colors.mutedForeground} />
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Excluir ${t.name}`}
+                    hitSlop={8}
+                    onPress={() => setDeleting(t)}
+                  >
+                    <Trash2 size={18} color={colors.destructive} />
+                  </Pressable>
+                </>
+              )}
+            </HStack>
           ))}
         </RadioGroup>
       </ScrollView>
-      <Link href="/settings/theme/new" asChild>
-        <FloatingActionButton />
-      </Link>
+      <FloatingActionButton
+        onPress={() => {
+          startNew();
+          router.push("/settings/theme/new");
+        }}
+      />
+      {deleting && (
+        <AlertDialog isOpen onClose={() => setDeleting(undefined)}>
+          <AlertDialogBackdrop />
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <Text weight="bold" size="lg">
+                Excluir tema
+              </Text>
+            </AlertDialogHeader>
+            <AlertDialogBody>
+              <Text variant="secondary">
+                “{deleting.name}” será apagado deste aparelho.
+              </Text>
+            </AlertDialogBody>
+            <AlertDialogFooter>
+              <Button
+                variant="outline"
+                size="md"
+                onPress={() => setDeleting(undefined)}
+              >
+                <ButtonText>Cancelar</ButtonText>
+              </Button>
+              <Button
+                variant="destructive"
+                size="md"
+                disabled={deleteTheme.isPending}
+                onPress={() =>
+                  deleteTheme.mutate(deleting.id, {
+                    onSuccess: () => setDeleting(undefined),
+                  })
+                }
+              >
+                <ButtonText>Excluir</ButtonText>
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </SettingsShell>
   );
 }
