@@ -25,7 +25,7 @@ import { reactionMutations } from "@/queries/reactions/mutations";
 import { thoughtMutations } from "@/queries/thoughts/mutations";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { FolderPlus, PlusIcon, X } from "lucide-react-native";
+import { FolderPlus, PlusIcon, Trash2, X } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Keyboard } from "react-native";
@@ -112,6 +112,12 @@ export default function ItemDrawer({
     thought: useMutation(thoughtMutations.update()),
     reaction: useMutation(reactionMutations.update()),
     behavior: useMutation(behaviorMutations.update()),
+  }[type];
+  const remove = {
+    emotion: useMutation(emotionMutations.remove()),
+    thought: useMutation(thoughtMutations.remove()),
+    reaction: useMutation(reactionMutations.remove()),
+    behavior: useMutation(behaviorMutations.remove()),
   }[type];
   const category = useMutation(categoryMutations.create());
   const mutation = selected ? update : isCategory ? category : item;
@@ -253,6 +259,19 @@ export default function ItemDrawer({
                       {selected ? "Salvar alterações" : form.submit}
                     </ButtonText>
                   </Button>
+                  {selected && (
+                    <Button
+                      size="md"
+                      variant="destructive"
+                      disabled={remove.isPending}
+                      onPress={() =>
+                        remove.mutate([selected.id], { onSuccess: close })
+                      }
+                    >
+                      <ButtonIcon as={Trash2} />
+                      <ButtonText>Excluir</ButtonText>
+                    </Button>
+                  )}
                 </VStack>
               )}
             </DrawerBody>
