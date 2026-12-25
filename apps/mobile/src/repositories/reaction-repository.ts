@@ -84,7 +84,8 @@ export class ReactionRepository extends BaseRepository {
     return results.filter((category) => category.reactions.length > 0);
   }
 
-  public static findUncategorized() {
+  public static findUncategorized(query = "") {
+    const trimmed = query.trim();
     const user = AuthRepository.getSession();
     return db.query.reactions
       .findMany({
@@ -92,6 +93,7 @@ export class ReactionRepository extends BaseRepository {
           eq(reactions.userId, user.id),
           isNull(reactions.categoryId),
           isNull(reactions.deletedAt),
+          trimmed ? like(reactions.name, `%${trimmed}%`) : undefined,
         ),
         orderBy: [asc(reactions.orderIndex), asc(reactions.id)],
       })

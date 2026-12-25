@@ -5,13 +5,13 @@ import { ReactionRepository } from "@/repositories/reaction-repository";
 import { reactionKeys } from "./keys";
 
 export const reactionQueries = {
-  uncategorized: () => {
+  uncategorized: (query = "") => {
     const { id: userId } = AuthRepository.getSession();
     return queryOptions({
-      queryKey: reactionKeys.uncategorized(userId),
-      queryFn: () => ReactionRepository.findUncategorized(),
+      queryKey: reactionKeys.uncategorized(userId, query),
+      queryFn: () => ReactionRepository.findUncategorized(query),
       initialData: () =>
-        readInitialData(() => ReactionRepository.findUncategorized()),
+        readInitialData(() => ReactionRepository.findUncategorized(query)),
     });
   },
   list: (query = "", categoryId?: number) => {

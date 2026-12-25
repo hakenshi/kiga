@@ -372,6 +372,21 @@ describe("filtros e mutations dos catálogos", () => {
     expect(list.getCurrentResult().data).toEqual([standard]);
   });
 
+  test("reações sem categoria respeitam a busca e podem ser excluídas", async () => {
+    const chill = ReactionRepository.create({ name: "Arrepio" });
+    ReactionRepository.create({ name: "Sorriso" });
+    const loose = new QueryObserver(
+      client,
+      reactionQueries.uncategorized(" arrepio "),
+    );
+    subscriptions.push(loose.subscribe(() => {}));
+    expect(loose.getCurrentResult().data).toEqual([chill]);
+    await new MutationObserver(client, reactionMutations.remove()).mutate([
+      chill.id,
+    ]);
+    expect(loose.getCurrentResult().data).toEqual([]);
+  });
+
   test("editar emoção move o item de sem categoria para a categoria escolhida", async () => {
     const category = CategoryRepository.create({
       name: "Pessoal",
