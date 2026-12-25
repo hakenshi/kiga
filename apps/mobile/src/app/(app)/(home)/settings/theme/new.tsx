@@ -104,7 +104,6 @@ export default function NewThemePage() {
   const { control, handleSubmit } = useForm<ThemeInsert>({
     resolver: zodResolver(themeInsertSchema),
     values: {
-      active: false,
       name,
       variant: activeVariant,
       ...draftColors,

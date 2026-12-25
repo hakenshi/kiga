@@ -57,6 +57,8 @@ export const userInsertBaseSchema = createInsertSchema(users, {
   createdAt: true,
   uiFontOverride: true,
   noteFontOverride: true,
+  lightTheme: true,
+  darkTheme: true,
 });
 
 export const userInsertSchema = userInsertBaseSchema.transform((data) => ({

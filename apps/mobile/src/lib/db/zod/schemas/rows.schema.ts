@@ -27,6 +27,8 @@ export const userSelectBaseSchema = createSelectSchema(users).omit({
   password: true,
   uiFontOverride: true,
   noteFontOverride: true,
+  lightTheme: true,
+  darkTheme: true,
 });
 export const userGenderRowSelectSchema = createSelectSchema(userGenders);
 export const sessionRowSelectSchema = createSelectSchema(sessions);

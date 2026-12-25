@@ -64,6 +64,12 @@ export const users = sqliteTable("users", {
   noteFontOverride: integer().references((): AnySQLiteColumn => fonts.id, {
     onDelete: "set null",
   }),
+  lightTheme: integer().references((): AnySQLiteColumn => themes.id, {
+    onDelete: "set null",
+  }),
+  darkTheme: integer().references((): AnySQLiteColumn => themes.id, {
+    onDelete: "set null",
+  }),
   createdAt: integer({ mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -72,12 +78,11 @@ export const users = sqliteTable("users", {
 export const userGenders = sqliteTable("user_genders", {
   id: integer().primaryKey({ autoIncrement: true }),
   userId: integer().references(() => users.id, { onDelete: "cascade" }),
-  name: text({enum: genderEnum}).notNull(),
-})
+  name: text({ enum: genderEnum }).notNull(),
+});
 export const themes = sqliteTable("themes", {
   id: integer().primaryKey({ autoIncrement: true }),
   userId: integer().references(() => users.id, { onDelete: "cascade" }),
-  active: integer({ mode: "boolean" }).default(false),
   name: text().notNull(),
   variant: text({ enum: themeVariantEnum }).notNull().default("light"),
   background: text().notNull(),

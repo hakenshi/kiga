@@ -4,7 +4,7 @@ type ThemePreset = Omit<
   typeof themes.$inferInsert,
   "id" | "userId" | "uiFont" | "noteFont" | "uiFontSize" | "noteFontSize"
 >;
-export type ThemeColors = Omit<ThemePreset, "name" | "variant" | "active">;
+export type ThemeColors = Omit<ThemePreset, "name" | "variant">;
 export const monochromeLight: ThemeColors = {
   background: "#FAFAFA",
   card: "#FFFFFF",

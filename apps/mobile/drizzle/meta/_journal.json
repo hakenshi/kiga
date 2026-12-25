@@ -302,6 +302,13 @@
       "when": 1798227184382,
       "tag": "0042_young_iron_monger",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "6",
+      "when": 1798238531658,
+      "tag": "0043_even_polaris",
+      "breakpoints": true
     }
   ]
 }

@@ -1,12 +1,13 @@
 import { db } from "@/lib/db";
-import { themes, ThemeVariant } from "@/lib/db/schema";
+import { sessions, themes, ThemeVariant, users } from "@/lib/db/schema";
 import {
   themeBaseInsertSchema,
   themesUpdateSchema,
 } from "@/lib/db/zod/schemas/theme/index.schema";
 import { DatabaseException } from "@/lib/exceptions/database/index.exception";
+import { NotFoundException } from "@/lib/exceptions/not-found/index.exception";
 import { ValidationException } from "@/lib/exceptions/validation/index.exception";
-import { and, asc, desc, eq, isNull, like, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, like, or } from "drizzle-orm";
 import { AuthRepository } from "./auth-repository";
 import { BaseRepository } from "./base-repository";
 
@@ -18,7 +19,6 @@ export type GroupedTheme = {
 
 type ThemeSearchOptions = {
   variant?: ThemeVariant;
-  active?: boolean;
 };
 
 export class ThemeRepository extends BaseRepository {
@@ -50,19 +50,29 @@ export class ThemeRepository extends BaseRepository {
     return this.search("");
   }
 
+  // O tema em uso vem primeiro. Sem sessão, só os temas padrão aparecem.
   public static search(query = "", options: ThemeSearchOptions = {}) {
     const trimmed = query.trim();
-    const conditions: SQL[] = [];
-
-    if (trimmed) conditions.push(like(themes.name, `%${trimmed}%`));
-    if (options.variant) conditions.push(eq(themes.variant, options.variant));
-    if (typeof options.active === "boolean")
-      conditions.push(eq(themes.active, options.active));
+    const chosen = db
+      .select({ id: users.id, light: users.lightTheme, dark: users.darkTheme })
+      .from(sessions)
+      .innerJoin(users, eq(sessions.userId, users.id))
+      .get();
+    const active = options.variant && chosen?.[options.variant];
 
     return db.query.themes
       .findMany({
-        ...(conditions.length > 0 && { where: and(...conditions) }),
-        orderBy: [desc(themes.active), asc(themes.id)],
+        where: and(
+          chosen
+            ? or(isNull(themes.userId), eq(themes.userId, chosen.id))
+            : isNull(themes.userId),
+          trimmed ? like(themes.name, `%${trimmed}%`) : undefined,
+          options.variant ? eq(themes.variant, options.variant) : undefined,
+        ),
+        orderBy: [
+          ...(active ? [desc(eq(themes.id, active))] : []),
+          asc(themes.id),
+        ],
       })
       .sync();
   }
@@ -79,6 +89,26 @@ export class ThemeRepository extends BaseRepository {
       .sync();
   }
 
+  public static activate(themeId: number) {
+    const userId = AuthRepository.getSession().id;
+    const theme = this.findOne(themeId);
+
+    if (!theme) {
+      throw new NotFoundException("O tema não foi encontrado.");
+    }
+
+    db.update(users)
+      .set(
+        theme.variant === "light"
+          ? { lightTheme: theme.id }
+          : { darkTheme: theme.id },
+      )
+      .where(eq(users.id, userId))
+      .run();
+
+    return theme;
+  }
+
   public static update(data: ThemeUpdate, themeId: number) {
     const userId = AuthRepository.getSession().id;
     const { data: values, success } = themesUpdateSchema.safeParse(data);
@@ -88,32 +118,10 @@ export class ThemeRepository extends BaseRepository {
     }
 
     return db.transaction((tx) => {
-      const target = tx.query.themes
-        .findFirst({
-          where: and(
-            eq(themes.id, themeId),
-            or(isNull(themes.userId), eq(themes.userId, userId)),
-          ),
-        })
-        .sync();
-
-      if (!target) {
-        throw new DatabaseException(
-          "O tema não foi encontrado ou não pode ser alterado.",
-        );
-      }
-
-      if (values.active) {
-        tx.update(themes)
-          .set({ active: false })
-          .where(eq(themes.variant, target.variant))
-          .run();
-      }
-
       const [updated] = tx
         .update(themes)
-        .set(values)
-        .where(eq(themes.id, target.id))
+        .set({ ...values, userId })
+        .where(and(eq(themes.id, themeId), eq(themes.userId, userId)))
         .returning()
         .all();
 

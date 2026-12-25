@@ -6,10 +6,10 @@ import { themeKeys } from "./keys";
 import { ThemeVariant } from "@/lib/db/schema";
 
 export const themeQueries = {
-  list: (variant: ThemeVariant) => {
+  list: (userId: number | null, variant: ThemeVariant) => {
     const read = () => ThemeRepository.search("", { variant });
     return queryOptions({
-      queryKey: themeKeys.list(variant),
+      queryKey: themeKeys.list(userId, variant),
       queryFn: read,
       initialData: () => readInitialData(read),
     });

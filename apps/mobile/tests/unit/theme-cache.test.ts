@@ -202,7 +202,6 @@ describe("useThemeSwitcher", () => {
 describe("validação e paleta de cores de tema", () => {
   test("themeInsertSchema rejeita nome vazio ou só espaços e aceita tema completo", () => {
     const base: ThemeInsert = {
-      active: false,
       name: "   ",
       variant: "light",
       ...monochromeLight,

@@ -5,6 +5,8 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { monochromeDark, monochromeLight } from "../../src/lib/data/themes";
+import { DatabaseException } from "../../src/lib/exceptions/database/index.exception";
+import { NotFoundException } from "../../src/lib/exceptions/not-found/index.exception";
 import { ValidationException } from "../../src/lib/exceptions/validation/index.exception";
 import { createQueryClient } from "../../src/lib/query-client";
 import { themeMutations } from "../../src/queries/themes/mutations";
@@ -39,7 +41,6 @@ function makeThemePayload(overrides: Partial<ThemeInsert> = {}): ThemeInsert {
   const variant = overrides.variant ?? "light";
   const base = variant === "dark" ? monochromeDark : monochromeLight;
   return {
-    active: false,
     name: "Meu Tema",
     variant,
     ...base,
@@ -52,45 +53,28 @@ function makeThemePayload(overrides: Partial<ThemeInsert> = {}): ThemeInsert {
 }
 
 describe("ThemeRepository com SQLite", () => {
-  test("findMany retorna todos os temas mesmo sem sessão ativa e ativa o padrão nas duas variantes", () => {
+  test("sem sessão ativa lista só os temas padrão, com o Padrão primeiro nas duas variantes", () => {
+    ThemeRepository.create(makeThemePayload());
     useAuthStore.getState().logout();
 
-    const all = ThemeRepository.findMany();
-    expect(all).toHaveLength(64);
-    expect(all.some((t) => t.variant === "light")).toBe(true);
-    expect(all.some((t) => t.variant === "dark")).toBe(true);
-
-    const activeLight = ThemeRepository.search("", {
-      variant: "light",
-      active: true,
-    });
-    const activeDark = ThemeRepository.search("", {
-      variant: "dark",
-      active: true,
-    });
-    expect(activeLight.map((t) => t.name)).toEqual(["Padrão"]);
-    expect(activeDark.map((t) => t.name)).toEqual(["Padrão"]);
+    expect(ThemeRepository.findMany()).toHaveLength(64);
+    for (const variant of ["light", "dark"] as const) {
+      expect(ThemeRepository.search("", { variant })[0]?.name).toBe("Padrão");
+    }
   });
 
-  test("search filtra por nome, variante e active, mantendo o tema ativo primeiro", () => {
+  test("search filtra por nome e variante, mantendo o tema em uso primeiro", () => {
     const kanagawaLight = ThemeRepository.search("Kanagawa", {
       variant: "light",
     });
     expect(kanagawaLight).toHaveLength(1);
     expect(kanagawaLight[0]?.name).toBe("Kanagawa");
 
-    ThemeRepository.update({ active: true }, kanagawaLight[0]!.id);
+    ThemeRepository.activate(kanagawaLight[0]!.id);
 
-    const lightThemes = ThemeRepository.search("", { variant: "light" });
-    expect(lightThemes[0]?.id).toBe(kanagawaLight[0]!.id);
-    expect(lightThemes[0]?.active).toBe(true);
-
-    const onlyActive = ThemeRepository.search("", {
-      variant: "light",
-      active: true,
-    });
-    expect(onlyActive).toHaveLength(1);
-    expect(onlyActive[0]?.id).toBe(kanagawaLight[0]!.id);
+    expect(ThemeRepository.search("", { variant: "light" })[0]?.id).toBe(
+      kanagawaLight[0]!.id,
+    );
   });
 
   test("create salva tema customizado do usuário e valida nome obrigatório", () => {
@@ -107,31 +91,51 @@ describe("ThemeRepository com SQLite", () => {
     expect(ThemeRepository.findOne(created.id)?.name).toBe("Manhã Azul");
   });
 
-  test("ativar um tema desativa apenas os outros da mesma variante", () => {
-    const azulLight = ThemeRepository.search("Azul", { variant: "light" }).find(
-      (t) => t.name === "Azul",
-    )!;
+  test("cada conta vê e ativa seus temas sem mudar os da outra", () => {
+    const nordLight = ThemeRepository.search("Nord", { variant: "light" })[0]!;
     const draculaDark = ThemeRepository.search("Dracula", {
       variant: "dark",
     })[0]!;
-    const nordLight = ThemeRepository.search("Nord", { variant: "light" })[0]!;
+    const mine = ThemeRepository.create(makeThemePayload());
+    ThemeRepository.activate(nordLight.id);
+    ThemeRepository.activate(draculaDark.id);
 
-    ThemeRepository.update({ active: true }, azulLight.id);
-    ThemeRepository.update({ active: true }, draculaDark.id);
-    ThemeRepository.update({ active: true }, nordLight.id);
+    useAuthStore.getState().setUser({ user: other, isAuthenticated: true });
+    expect(ThemeRepository.search("Meu Tema")).toEqual([]);
+    expect(() => ThemeRepository.activate(mine.id)).toThrow(NotFoundException);
+    expect(ThemeRepository.search("", { variant: "light" })[0]?.name).toBe(
+      "Padrão",
+    );
+    expect(ThemeRepository.search("", { variant: "dark" })[0]?.name).toBe(
+      "Padrão",
+    );
 
-    const activeLight = ThemeRepository.search("", {
-      variant: "light",
-      active: true,
-    });
-    const activeDark = ThemeRepository.search("", {
-      variant: "dark",
-      active: true,
-    });
+    useAuthStore.getState().setUser({ user: owner, isAuthenticated: true });
+    expect(ThemeRepository.search("Meu Tema")).toEqual([mine]);
+    expect(ThemeRepository.search("", { variant: "light" })[0]).toEqual(
+      nordLight,
+    );
+    expect(ThemeRepository.search("", { variant: "dark" })[0]).toEqual(
+      draculaDark,
+    );
+  });
 
-    expect(activeLight.map((t) => t.id)).toEqual([nordLight.id]);
-    expect(activeDark.map((t) => t.id)).toEqual([draculaDark.id]);
-    expect(ThemeRepository.findOne(nordLight.id)?.userId).toBeNull();
+  test("excluir o tema em uso volta para o Padrão", () => {
+    const mine = ThemeRepository.create(makeThemePayload());
+    ThemeRepository.activate(mine.id);
+    ThemeRepository.delete(mine.id);
+    expect(ThemeRepository.search("", { variant: "light" })[0]?.name).toBe(
+      "Padrão",
+    );
+  });
+
+  test("update altera só temas da própria conta", () => {
+    const preset = ThemeRepository.search("Nord", { variant: "light" })[0]!;
+    const mine = ThemeRepository.create(makeThemePayload());
+    expect(ThemeRepository.update({ name: "Novo" }, mine.id).name).toBe("Novo");
+    expect(() => ThemeRepository.update({ name: "Novo" }, preset.id)).toThrow(
+      DatabaseException,
+    );
   });
 
   test("delete remove somente tema do próprio usuário e preserva presets e temas de outra conta", () => {
@@ -156,34 +160,33 @@ describe("queries e mutations de temas", () => {
   test("list entrega temas no primeiro snapshot mesmo deslogado", () => {
     useAuthStore.getState().logout();
 
-    const observer = new QueryObserver(client, themeQueries.list("light"));
+    const observer = new QueryObserver(
+      client,
+      themeQueries.list(null, "light"),
+    );
     const result = observer.getCurrentResult();
     expect(result.isPending).toBe(false);
     expect(result.data?.length).toBe(32);
     expect(result.data?.[0]?.name).toBe("Padrão");
   });
 
-  test("create e update invalidam o cache colocando o tema ativado no topo da lista", async () => {
+  test("create e activate atualizam o cache colocando o tema ativado no topo da lista", async () => {
     const createMutation = new MutationObserver(
       client,
       themeMutations.create(),
     );
-    const updateMutation = new MutationObserver(
+    const activateMutation = new MutationObserver(
       client,
-      themeMutations.update(),
+      themeMutations.activate(),
     );
 
     const created = await createMutation.mutate(
       makeThemePayload({ name: "Café com chuva", background: "#F5F5F4" }),
     );
-    await updateMutation.mutate({
-      themeId: created.id,
-      data: { active: true },
-    });
+    await activateMutation.mutate(created.id);
 
-    const list = await client.fetchQuery(themeQueries.list("light"));
+    const list = await client.fetchQuery(themeQueries.list(owner.id, "light"));
     expect(list[0]?.id).toBe(created.id);
-    expect(list[0]?.active).toBe(true);
     expect(list[0]?.background).toBe("#F5F5F4");
   });
 });

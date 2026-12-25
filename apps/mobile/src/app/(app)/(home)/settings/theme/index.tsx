@@ -18,7 +18,7 @@ import {
   useResolvedThemeVariant,
   useThemeColors,
 } from "@/components/theme-provider";
-import { useThemes, useUpdateTheme } from "@/queries/themes/hooks";
+import { useActivateTheme, useThemes } from "@/queries/themes/hooks";
 import { Link } from "expo-router";
 import { ArrowLeftIcon, Circle } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
@@ -26,7 +26,7 @@ import { Pressable, ScrollView, View } from "react-native";
 export default function ThemePage() {
   const activeVariant = useResolvedThemeVariant();
   const themes = useThemes(activeVariant);
-  const updateTheme = useUpdateTheme();
+  const activateTheme = useActivateTheme();
   const colors = useThemeColors();
 
   const activeTheme = themes[0];
@@ -60,9 +60,7 @@ export default function ThemePage() {
         <RadioGroup
           className="gap-0"
           value={selectedTheme}
-          onChange={(id) =>
-            updateTheme.mutate({ themeId: Number(id), data: { active: true } })
-          }
+          onChange={(id) => activateTheme.mutate(Number(id))}
         >
           {themes.map((t, index) => (
             <View
@@ -90,7 +88,7 @@ export default function ThemePage() {
                   <Text weight="bold">{t.name}</Text>
                 </HStack>
                 <RadioLabel className="font-jakarta text-sm">
-                  {t.active ? "Em uso" : ""}
+                  {String(t.id) === selectedTheme ? "Em uso" : ""}
                 </RadioLabel>
                 <RadioIndicator>
                   <RadioIcon as={CircleIcon} />
