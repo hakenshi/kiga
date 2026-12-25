@@ -20,18 +20,30 @@ import Repost from "@/components/note/note-header/repost";
 import NoteShell from "@/components/note/note-shell";
 import { RepostDrawer } from "@/components/note/repost-drawer";
 import { useThemeColors } from "@/components/theme-provider";
-// TODO: reativar o menu quando as ações de reflexão estiverem implementadas.
-// import { Drawer, DrawerBackdrop, DrawerBody, DrawerCloseButton, DrawerContent, DrawerHeader } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerBackdrop,
+  DrawerBody,
+  DrawerCloseButton,
+  DrawerContent,
+  DrawerHeader,
+} from "@/components/ui/drawer";
 import { HStack } from "@/components/ui/hstack";
-// import { CloseIcon, Icon } from "@/components/ui/icon";
+import { CloseIcon, Icon } from "@/components/ui/icon";
 import { VStack } from "@/components/ui/vstack";
 import { useViewedNote } from "@/queries/notes/hooks";
+import { noteMutations } from "@/queries/notes/mutations";
+import { useMutation } from "@tanstack/react-query";
 import { differenceInDays, format, intervalToDuration } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
-import { ArrowLeft, CornerDownRight } from "lucide-react-native";
-// import { PencilIcon, TrashIcon } from "lucide-react-native";
-// import { useState } from "react";
+import {
+  ArrowLeft,
+  CornerDownRight,
+  PencilIcon,
+  TrashIcon,
+} from "lucide-react-native";
+import { useState } from "react";
 import { Text } from "@/components/ui/text";
 import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -63,7 +75,8 @@ export default function ViewNotePage() {
 
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
   const { note } = useViewedNote(noteId);
-  // const [open, setOpen] = useState(false);
+  const remove = useMutation(noteMutations.delete());
+  const [selectedReplyId, setSelectedReplyId] = useState<number>();
 
   if (!note) {
     return (
@@ -145,8 +158,7 @@ export default function ViewNotePage() {
           const isLast = index === note.thread.length - 1;
 
           return (
-            <>
-              {/* <Pressable onLongPress={() => setOpen(true)}> */}
+            <Pressable onLongPress={() => setSelectedReplyId(reply.id)}>
               <HStack
                 space="md"
                 className={`px-3 ${index === 0 ? "pt-4" : ""}`}
@@ -201,43 +213,53 @@ export default function ViewNotePage() {
                   </VStack>
                 </NoteContextProvider>
               </HStack>
-              {/* </Pressable>
-              <Drawer
-                isOpen={open}
-                onClose={() => setOpen(false)}
-                size="sm"
-              >
-                <DrawerBackdrop />
-                <DrawerContent className="rounded-t-3xl h-auto">
-                  <DrawerHeader className="justify-between flex-row">
-                    <Text>
-                      Editar reflexão
-                    </Text>
-                    <DrawerCloseButton>
-                      <Icon as={CloseIcon} />
-                    </DrawerCloseButton>
-                  </DrawerHeader>
-                  <DrawerBody>
-                    <Pressable className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl">
-
-                      <PencilIcon size={20} color={colors.mutedForeground} />
-                      <Text variant="body" weight="semibold">Editar</Text>
-
-                    </Pressable>
-                    <Pressable
-                      className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
-                    >
-                      <TrashIcon size={20} color={colors.destructive} />
-                      <Text variant="destructive" weight="semibold">Excluir</Text>
-                    </Pressable>
-
-                  </DrawerBody>
-                </DrawerContent>
-              </Drawer> */}
-            </>
+            </Pressable>
           );
         }}
       />
+
+      {selectedReplyId !== undefined && (
+        <Drawer
+          isOpen
+          anchor="bottom"
+          size="sm"
+          onClose={() => setSelectedReplyId(undefined)}
+        >
+          <DrawerBackdrop />
+          <DrawerContent className="rounded-t-3xl h-auto">
+            <DrawerHeader className="justify-between flex-row">
+              <Text weight="bold">Reflexão</Text>
+              <DrawerCloseButton>
+                <Icon as={CloseIcon} className="stroke-foreground" />
+              </DrawerCloseButton>
+            </DrawerHeader>
+            <DrawerBody className="gap-1 pb-2">
+              <Pressable
+                onPress={() => {
+                  setSelectedReplyId(undefined);
+                  router.push(`/home/edit-note/${selectedReplyId}`);
+                }}
+                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
+              >
+                <PencilIcon size={20} color={colors.mutedForeground} />
+                <Text variant="primary">Editar</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setSelectedReplyId(undefined);
+                  remove.mutate(selectedReplyId);
+                }}
+                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
+              >
+                <TrashIcon size={20} color={colors.destructive} />
+                <Text variant="destructive" weight="semibold">
+                  Excluir
+                </Text>
+              </Pressable>
+            </DrawerBody>
+          </DrawerContent>
+        </Drawer>
+      )}
 
       <View
         style={{ paddingBottom: insets.bottom + 8 }}
