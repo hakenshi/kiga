@@ -234,19 +234,35 @@ export default function EditProfilePage() {
                 </Avatar>
               </Pressable>
 
-              {Boolean(bannerPreview) && (
-                <Pressable
-                  onPress={() =>
-                    setValue("bannerUrl", "", { shouldDirty: true })
-                  }
-                  hitSlop={6}
-                  className="px-3 py-1.5 rounded-full bg-secondary border border-border/85 active:opacity-75"
-                >
-                  <Text variant="secondary" size="xs" weight="semibold">
-                    Remover imagem
-                  </Text>
-                </Pressable>
-              )}
+              <HStack space="sm">
+                {Boolean(avatarPreview) && (
+                  <Pressable
+                    testID="edit-profile-remove-avatar-button"
+                    onPress={() =>
+                      setValue("avatarUrl", "", { shouldDirty: true })
+                    }
+                    hitSlop={6}
+                    className="px-3 py-1.5 rounded-full bg-secondary border border-border/85 active:opacity-75"
+                  >
+                    <Text variant="secondary" size="xs" weight="semibold">
+                      Remover foto
+                    </Text>
+                  </Pressable>
+                )}
+                {Boolean(bannerPreview) && (
+                  <Pressable
+                    onPress={() =>
+                      setValue("bannerUrl", "", { shouldDirty: true })
+                    }
+                    hitSlop={6}
+                    className="px-3 py-1.5 rounded-full bg-secondary border border-border/85 active:opacity-75"
+                  >
+                    <Text variant="secondary" size="xs" weight="semibold">
+                      Remover capa
+                    </Text>
+                  </Pressable>
+                )}
+              </HStack>
             </HStack>
           </View>
 
