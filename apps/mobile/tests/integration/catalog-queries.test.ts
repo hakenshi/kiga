@@ -38,7 +38,7 @@ import { ReactionRepository } from "../../src/repositories/reaction-repository";
 import { ThoughtRepository } from "../../src/repositories/thought-repository";
 import { useToastStore } from "../../src/stores/toast-store";
 import { resetDatabase, testDb } from "../helpers/database";
-import { categories } from "../../src/lib/db/schema";
+import { categories, thoughts } from "../../src/lib/db/schema";
 import { useAuthStore } from "../../src/stores/auth-store";
 import { seedUsers } from "../helpers/seed";
 
@@ -354,6 +354,22 @@ describe("filtros e mutations dos catálogos", () => {
     expect(list.getCurrentResult().data).toMatchObject([
       { id, name: "Depois" },
     ]);
+  });
+
+  test("excluir pensamentos atualiza a lista e preserva os padrões", async () => {
+    const standard = testDb
+      .insert(thoughts)
+      .values({ name: "Padrão" })
+      .returning()
+      .get();
+    const { id } = ThoughtRepository.create({ name: "Apagar" });
+    const list = new QueryObserver(client, thoughtQueries.list());
+    subscriptions.push(list.subscribe(() => {}));
+    await new MutationObserver(client, thoughtMutations.remove()).mutate([
+      id,
+      standard.id,
+    ]);
+    expect(list.getCurrentResult().data).toEqual([standard]);
   });
 
   test("editar emoção move o item de sem categoria para a categoria escolhida", async () => {

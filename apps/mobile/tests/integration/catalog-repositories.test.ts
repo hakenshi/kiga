@@ -44,7 +44,7 @@ const flatCatalogs = [
     search: ThoughtRepository.search.bind(ThoughtRepository),
     find: ThoughtRepository.findById.bind(ThoughtRepository),
     rename: (id: number) => ThoughtRepository.update(id, { name: "Renomeado" }),
-    remove: ThoughtRepository.delete.bind(ThoughtRepository),
+    remove: (id: number) => ThoughtRepository.delete([id]),
   },
   {
     name: "humores",

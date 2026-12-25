@@ -1,4 +1,4 @@
-import { Brain, Check, Plus, Search, X } from "lucide-react-native";
+import { Brain, Check, Plus, Search, Trash2, X } from "lucide-react-native";
 import NavButton from "@/components/common/nav-button";
 import { useThemeColors } from "@/components/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
@@ -18,9 +18,10 @@ import {
 } from "@/components/ui/form-control";
 import { HStack } from "@/components/ui/hstack";
 import { Input, InputField } from "@/components/ui/input";
-import { Text } from "@/components/ui/text";
+import { Text, type ITextProps } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { thoughtCreateFormSchema } from "@/lib/db/zod/schemas/thought/index.schema";
+import { toggleSelectedId } from "@/lib/utils";
 import { thoughtMutations } from "@/queries/thoughts/mutations";
 import { thoughtQueries } from "@/queries/thoughts/queries";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,12 +31,39 @@ import { Controller, useForm } from "react-hook-form";
 import { Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+function getThoughtItemClasses(
+  isSelected: boolean,
+  isMarkedForDelete: boolean,
+): {
+  button: string;
+  text: ITextProps;
+} {
+  if (isMarkedForDelete) {
+    return {
+      button: "bg-destructive/10 border-destructive",
+      text: { variant: "destructive", weight: "semibold" },
+    };
+  }
+  if (isSelected) {
+    return {
+      button: "bg-violet-100 border-violet-900",
+      text: { variant: "body", color: "violet", weight: "medium" },
+    };
+  }
+  return {
+    button: "bg-card border-border/85",
+    text: { variant: "body", weight: "normal" },
+  };
+}
+
 interface Props {
   selectedIds: number[];
   onToggle: (id: number) => void;
+  onRemove: (ids: number[]) => void;
 }
 
 export default function ThoughtsDrawer({
+  onRemove,
   selectedIds: selectedThoughts,
   onToggle: toggleThought,
 }: Props) {
@@ -43,11 +71,14 @@ export default function ThoughtsDrawer({
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [deletingIds, setDeletingIds] = useState<number[]>([]);
   const { data: thoughts = [] } = useQuery({
     ...thoughtQueries.list(searchQuery),
     enabled: open,
   });
   const createThought = useMutation(thoughtMutations.create());
+  const deleteThoughts = useMutation(thoughtMutations.remove());
+  const isSelectionMode = deletingIds.length > 0;
   const { control, handleSubmit, reset } = useForm<Pick<ThoughtInsert, "name">>(
     {
       resolver: zodResolver(thoughtCreateFormSchema),
@@ -55,8 +86,30 @@ export default function ThoughtsDrawer({
     },
   );
 
+  const toggleDeleteId = (thoughtId: number) => {
+    setDeletingIds((ids) => toggleSelectedId(ids, thoughtId));
+  };
+
+  const handleThoughtPress = (thoughtId: number) => {
+    if (isSelectionMode) {
+      toggleDeleteId(thoughtId);
+    } else {
+      toggleThought(thoughtId);
+    }
+  };
+
+  const handleDeleteSelected = () => {
+    deleteThoughts.mutate(deletingIds, {
+      onSuccess: (_data, ids) => {
+        onRemove(ids);
+        setDeletingIds([]);
+      },
+    });
+  };
+
   const handleOpen = () => {
     setSearchQuery("");
+    setDeletingIds([]);
     reset({ name: "" });
     setOpen(true);
   };
@@ -167,23 +220,28 @@ export default function ThoughtsDrawer({
             <VStack space="xs" className="pb-4">
               {thoughts.map((item) => {
                 const isSelected = selectedThoughts.includes(item.id);
+                const isMarkedForDelete = deletingIds.includes(item.id);
+                const isDisabled = isSelectionMode && item.userId === null;
+                const itemClasses = getThoughtItemClasses(
+                  isSelected,
+                  isMarkedForDelete,
+                );
                 return (
                   <Pressable
                     key={item.id}
-                    onPress={() => toggleThought(item.id)}
-                    className={`flex-row items-center rounded-xl px-3.5 py-3 gap-2.5 border ${
-                      isSelected
-                        ? "bg-violet-100 border-violet-900"
-                        : "bg-card border-border/85"
-                    }`}
+                    disabled={isDisabled}
+                    onPress={() => handleThoughtPress(item.id)}
+                    onLongPress={
+                      item.userId !== null
+                        ? () => toggleDeleteId(item.id)
+                        : undefined
+                    }
+                    className={`flex-row items-center rounded-xl px-3.5 py-3 gap-2.5 border ${itemClasses.button} ${isDisabled ? "opacity-40" : ""}`}
                   >
-                    {isSelected && <Check size={16} color="#4B3B8F" />}
-                    <Text
-                      variant="body"
-                      color={isSelected ? "violet" : undefined}
-                      weight={isSelected ? "medium" : "normal"}
-                      className="flex-1"
-                    >
+                    {isSelected && !isMarkedForDelete && (
+                      <Check size={16} color="#4B3B8F" />
+                    )}
+                    <Text {...itemClasses.text} className="flex-1">
                       “{item.name}”
                     </Text>
                   </Pressable>
@@ -195,17 +253,40 @@ export default function ThoughtsDrawer({
             </VStack>
           </DrawerBody>
           <DrawerFooter className="pt-2">
-            <Button
-              rounding="2xl"
-              className="w-full h-13"
-              onPress={() => setOpen(false)}
-            >
-              <ButtonText className="text-base font-semibold">
-                {selectedThoughts.length === 0 && "Concluir"}
-                {selectedThoughts.length > 0 &&
-                  `Adicionar ${selectedThoughts.length} pensamento${selectedThoughts.length === 1 ? "" : "s"}`}
-              </ButtonText>
-            </Button>
+            {isSelectionMode && (
+              <HStack space="sm" className="w-full">
+                <Button
+                  variant="outline"
+                  rounding="2xl"
+                  className="flex-1 h-13"
+                  onPress={() => setDeletingIds([])}
+                >
+                  <ButtonText>Cancelar</ButtonText>
+                </Button>
+                <Button
+                  variant="destructive"
+                  rounding="2xl"
+                  className="flex-1 h-13"
+                  onPress={handleDeleteSelected}
+                >
+                  <Trash2 size={16} color={colors.destructiveForeground} />
+                  <ButtonText>Excluir ({deletingIds.length})</ButtonText>
+                </Button>
+              </HStack>
+            )}
+            {!isSelectionMode && (
+              <Button
+                rounding="2xl"
+                className="w-full h-13"
+                onPress={() => setOpen(false)}
+              >
+                <ButtonText className="text-base font-semibold">
+                  {selectedThoughts.length === 0 && "Concluir"}
+                  {selectedThoughts.length > 0 &&
+                    `Adicionar ${selectedThoughts.length} pensamento${selectedThoughts.length === 1 ? "" : "s"}`}
+                </ButtonText>
+              </Button>
+            )}
           </DrawerFooter>
         </DrawerContent>
       </Drawer>

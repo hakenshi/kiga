@@ -30,4 +30,15 @@ export const thoughtMutations = {
         client.invalidateQueries({ queryKey: thoughtKeys.all(userId) }),
     });
   },
+  remove: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async (ids: number[]) => ThoughtRepository.delete(ids),
+      onSuccess: (_deleted, _ids, _result, { client }) =>
+        Promise.all([
+          client.invalidateQueries({ queryKey: thoughtKeys.all(userId) }),
+          client.invalidateQueries({ queryKey: noteKeys.all(userId) }),
+        ]),
+    });
+  },
 };

@@ -5,7 +5,7 @@ import {
   thoughtInsertSchema,
   thoughtUpdateSchema,
 } from "@/lib/db/zod/schemas/thought/index.schema";
-import { and, asc, eq, isNull, like, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, like, or } from "drizzle-orm";
 import { BaseRepository } from "./base-repository";
 import { AuthRepository } from "./auth-repository";
 
@@ -97,12 +97,13 @@ export class ThoughtRepository extends BaseRepository {
     });
   }
 
-  public static async delete(id: number) {
+  public static delete(ids: number[]) {
     const user = AuthRepository.getSession();
-    return await db
+    return db
       .update(thoughts)
       .set({ deletedAt: new Date() })
-      .where(and(eq(thoughts.id, id), eq(thoughts.userId, user.id)))
-      .returning();
+      .where(and(inArray(thoughts.id, ids), eq(thoughts.userId, user.id)))
+      .returning()
+      .all();
   }
 }

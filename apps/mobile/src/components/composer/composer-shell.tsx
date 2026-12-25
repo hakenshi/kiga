@@ -96,6 +96,7 @@ export default function ComposerShell({
             <ThoughtsDrawer
               selectedIds={note.noteThoughts ?? []}
               onToggle={(id) => toggleResource("noteThoughts", id)}
+              onRemove={(ids) => removeResources("noteThoughts", ids)}
             />
             <ReactionsDrawer
               selectedIds={note.noteReactions ?? []}
