@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/tabs";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useBehaviors } from "@/queries/behaviors/hooks";
+import { behaviorQueries } from "@/queries/behaviors/queries";
 import { useEmotions } from "@/queries/emotions/hooks";
 import { emotionQueries } from "@/queries/emotions/queries";
 import { useReactions } from "@/queries/reactions/hooks";
@@ -25,7 +27,7 @@ import { ArrowLeftIcon } from "lucide-react-native";
 import { useState } from "react";
 import { FlatList, Pressable } from "react-native";
 
-type TabState = "emotion" | "thought" | "reaction";
+type TabState = "emotion" | "thought" | "reaction" | "behavior";
 
 type ListProps = { onSelect: (item: ListItem) => void };
 
@@ -50,7 +52,7 @@ function ListGroup({
           accessibilityRole="button"
           onPress={() => onSelect(item)}
         >
-          <SettingsItem title={item.name} borderVisible={index !== 0} />
+          <SettingsItem title={item.name ?? ""} borderVisible={index !== 0} />
         </Pressable>
       ))}
     </VStack>
@@ -156,6 +158,45 @@ function ReactionsFlatList({ onSelect }: ListProps) {
   );
 }
 
+function BehaviorsFlatList({ onSelect }: ListProps) {
+  const behaviors = useBehaviors();
+  const { data: uncategorized = [] } = useQuery(
+    behaviorQueries.uncategorized(),
+  );
+
+  return (
+    <FlatList
+      className="flex-1 bg-background"
+      data={behaviors}
+      keyExtractor={(category) => String(category.id)}
+      showsVerticalScrollIndicator={false}
+      ListHeaderComponent={
+        uncategorized.length > 0 ? (
+          <ListGroup
+            title="Sem categoria"
+            items={uncategorized}
+            onSelect={onSelect}
+          />
+        ) : null
+      }
+      ListEmptyComponent={
+        uncategorized.length === 0 ? (
+          <Text variant="secondary" className="text-center py-10">
+            Sua lista está vazia.
+          </Text>
+        ) : null
+      }
+      renderItem={({ item: category }) => (
+        <ListGroup
+          title={category.name}
+          items={category.behaviors}
+          onSelect={onSelect}
+        />
+      )}
+    />
+  );
+}
+
 export default function ListPage() {
   const colors = useThemeColors();
 
@@ -182,17 +223,22 @@ export default function ListPage() {
           setTab(v as TabState);
         }}
       >
-        <TabsList className="bg-card border-b border-border">
-          <TabsTrigger value="emotion" className="px-1">
+        <TabsList scrollable className="bg-card border-b border-border">
+          <TabsTrigger value="emotion" className="px-3">
             <TabsTriggerText className="text-[13px]">Emoções</TabsTriggerText>
           </TabsTrigger>
-          <TabsTrigger value="thought" className="px-1">
+          <TabsTrigger value="thought" className="px-3">
             <TabsTriggerText className="text-[13px]">
               Pensamentos
             </TabsTriggerText>
           </TabsTrigger>
-          <TabsTrigger value="reaction" className="px-1">
+          <TabsTrigger value="reaction" className="px-3">
             <TabsTriggerText className="text-[13px]">Reações</TabsTriggerText>
+          </TabsTrigger>
+          <TabsTrigger value="behavior" className="px-3">
+            <TabsTriggerText className="text-[13px]">
+              Comportamentos
+            </TabsTriggerText>
           </TabsTrigger>
           <TabsIndicator />
         </TabsList>
@@ -207,6 +253,7 @@ export default function ListPage() {
       {tab === "emotion" && <EmotionsFlatList onSelect={setSelected} />}
       {tab === "thought" && <ThoughtsFlatList onSelect={setSelected} />}
       {tab === "reaction" && <ReactionsFlatList onSelect={setSelected} />}
+      {tab === "behavior" && <BehaviorsFlatList onSelect={setSelected} />}
     </SettingsShell>
   );
 }

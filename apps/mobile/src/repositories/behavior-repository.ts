@@ -87,6 +87,22 @@ export class BehaviorRepository extends BaseRepository {
     return results.filter((category) => category.behaviors.length > 0);
   }
 
+  public static findUncategorized(query = "") {
+    const trimmed = query.trim();
+    const user = AuthRepository.getSession();
+    return db.query.behaviors
+      .findMany({
+        where: and(
+          eq(behaviors.userId, user.id),
+          isNull(behaviors.categoryId),
+          isNull(behaviors.deletedAt),
+          trimmed ? like(behaviors.name, `%${trimmed}%`) : undefined,
+        ),
+        orderBy: [asc(behaviors.orderIndex), asc(behaviors.id)],
+      })
+      .sync();
+  }
+
   public static async findById(id: number) {
     const user = AuthRepository.getSession();
     return db.query.behaviors.findFirst({

@@ -5,6 +5,15 @@ import { BehaviorRepository } from "@/repositories/behavior-repository";
 import { behaviorKeys } from "./keys";
 
 export const behaviorQueries = {
+  uncategorized: (query = "") => {
+    const { id: userId } = AuthRepository.getSession();
+    return queryOptions({
+      queryKey: behaviorKeys.uncategorized(userId, query),
+      queryFn: () => BehaviorRepository.findUncategorized(query),
+      initialData: () =>
+        readInitialData(() => BehaviorRepository.findUncategorized(query)),
+    });
+  },
   list: (query = "", categoryId?: number) => {
     const { id: userId } = AuthRepository.getSession();
     return queryOptions({

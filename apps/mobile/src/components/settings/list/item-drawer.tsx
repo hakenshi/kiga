@@ -12,10 +12,12 @@ import { HStack } from "@/components/ui/hstack";
 import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { behaviorCreateFormSchema } from "@/lib/db/zod/schemas/behavior/index.schema";
 import { categoryCreateFormSchema } from "@/lib/db/zod/schemas/category/index.schema";
 import { emotionCreateFormSchema } from "@/lib/db/zod/schemas/emotion/index.schema";
 import { reactionCreateFormSchema } from "@/lib/db/zod/schemas/reaction/index.schema";
 import { thoughtCreateFormSchema } from "@/lib/db/zod/schemas/thought/index.schema";
+import { behaviorMutations } from "@/queries/behaviors/mutations";
 import { categoryMutations } from "@/queries/categories/mutations";
 import { categoryQueries } from "@/queries/categories/queries";
 import { emotionMutations } from "@/queries/emotions/mutations";
@@ -44,6 +46,12 @@ const forms = {
     submit: "Criar reação",
     schema: reactionCreateFormSchema,
   },
+  behavior: {
+    title: "Novo comportamento",
+    placeholder: "Nome do comportamento",
+    submit: "Criar comportamento",
+    schema: behaviorCreateFormSchema,
+  },
   thought: {
     title: "Novo pensamento",
     placeholder: "Escreva o pensamento",
@@ -60,7 +68,7 @@ const forms = {
 
 export type ListItem = {
   id: number;
-  name: string;
+  name: string | null;
   userId: number | null;
   categoryId?: number | null;
 };
@@ -68,6 +76,7 @@ export type ListItem = {
 const editTitles = {
   emotion: "Editar emoção",
   reaction: "Editar reação",
+  behavior: "Editar comportamento",
   thought: "Editar pensamento",
 };
 
@@ -76,7 +85,7 @@ export default function ItemDrawer({
   selected,
   onClose,
 }: {
-  type: "emotion" | "reaction" | "thought";
+  type: "emotion" | "reaction" | "behavior" | "thought";
   selected?: ListItem;
   onClose: () => void;
 }) {
@@ -96,11 +105,13 @@ export default function ItemDrawer({
     emotion: useMutation(emotionMutations.create()),
     thought: useMutation(thoughtMutations.create()),
     reaction: useMutation(reactionMutations.create()),
+    behavior: useMutation(behaviorMutations.create()),
   }[type];
   const update = {
     emotion: useMutation(emotionMutations.update()),
     thought: useMutation(thoughtMutations.update()),
     reaction: useMutation(reactionMutations.update()),
+    behavior: useMutation(behaviorMutations.update()),
   }[type];
   const category = useMutation(categoryMutations.create());
   const mutation = selected ? update : isCategory ? category : item;
@@ -257,7 +268,7 @@ function CategoryPicker({
   value,
   onChange,
 }: {
-  type: "emotion" | "reaction";
+  type: "emotion" | "reaction" | "behavior";
   value?: number | null;
   onChange: (id: number | null) => void;
 }) {

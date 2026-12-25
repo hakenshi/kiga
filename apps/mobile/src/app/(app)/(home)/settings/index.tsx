@@ -28,7 +28,7 @@ const settingsListItems: {
     },
     {
       title: "Minhas Listas",
-      subtitle: "Edite suas emoções, pensamentos e reações",
+      subtitle: "Edite suas emoções, pensamentos, reações e comportamentos",
       url: "/settings/list",
     },
     /* TODO: reativar quando a tela de pessoas e assuntos estiver pronta.

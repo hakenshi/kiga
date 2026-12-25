@@ -2,6 +2,7 @@ import {
   Check,
   FolderPlus,
   Footprints,
+  Plus,
   Search,
   Trash2,
   X,
@@ -28,17 +29,21 @@ import { Input, InputField } from "@/components/ui/input";
 import { Text, type ITextProps } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { getBehaviorIcon } from "@/lib/behavior-icons";
+import { behaviorCreateFormSchema } from "@/lib/db/zod/schemas/behavior/index.schema";
 import { categoryCreateFormSchema } from "@/lib/db/zod/schemas/category/index.schema";
 import { toggleSelectedId } from "@/lib/utils";
 import { behaviorMutations } from "@/queries/behaviors/mutations";
 import { behaviorQueries } from "@/queries/behaviors/queries";
 import { categoryMutations } from "@/queries/categories/mutations";
+import { categoryQueries } from "@/queries/categories/queries";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable, TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+type ActiveForm = "none" | "item" | "category";
 
 function getBehaviorItemClasses(
   isSelected: boolean,
@@ -85,27 +90,55 @@ export default function BehaviorsDrawer({
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
-  const [showCategoryForm, setShowCategoryForm] = useState(false);
+  const [activeForm, setActiveForm] = useState<ActiveForm>("none");
   const { data: behaviors = [] } = useQuery({
     ...behaviorQueries.list(searchQuery),
     enabled: open,
   });
+  const { data: uncategorized = [] } = useQuery({
+    ...behaviorQueries.uncategorized(searchQuery),
+    enabled: open,
+  });
+  const { data: categories = [] } = useQuery({
+    ...categoryQueries.list("", "behavior"),
+    enabled: open,
+  });
+  const createBehavior = useMutation(behaviorMutations.create());
   const createCategory = useMutation(categoryMutations.create());
   const deleteCategory = useMutation(categoryMutations.remove());
   const deleteBehaviors = useMutation(behaviorMutations.remove());
   const isSelectionMode = deletingIds.length > 0;
+  const itemForm = useForm<BehaviorCreateForm>({
+    resolver: zodResolver(behaviorCreateFormSchema),
+    defaultValues: { name: "", categoryId: null },
+  });
   const categoryForm = useForm<{ name: string }>({
     resolver: zodResolver(categoryCreateFormSchema),
     defaultValues: { name: "" },
   });
 
+  const toggleForm = (form: ActiveForm) => {
+    setActiveForm((current) => (current === form ? "none" : form));
+  };
+
+  const onSubmitBehavior = (data: BehaviorCreateForm) => {
+    createBehavior.mutate(data, {
+      onSuccess: (behavior) => {
+        toggleBehavior(behavior.id);
+        itemForm.reset({ name: "", categoryId: data.categoryId ?? null });
+        setActiveForm("none");
+      },
+    });
+  };
+
   const onSubmitCategory = (data: { name: string }) => {
     createCategory.mutate(
       { ...data, type: "behavior" },
       {
-        onSuccess: () => {
+        onSuccess: (category) => {
+          itemForm.setValue("categoryId", category.id);
           categoryForm.reset({ name: "" });
-          setShowCategoryForm(false);
+          setActiveForm("none");
         },
       },
     );
@@ -148,7 +181,8 @@ export default function BehaviorsDrawer({
   const handleOpen = () => {
     setSearchQuery("");
     setDeletingIds([]);
-    setShowCategoryForm(false);
+    setActiveForm("none");
+    itemForm.reset({ name: "", categoryId: null });
     categoryForm.reset({ name: "" });
     setOpen(true);
   };
@@ -198,16 +232,151 @@ export default function BehaviorsDrawer({
               </Pressable>
             )}
           </Input>
-          <Button
-            variant="outline"
-            rounding="xl"
-            className="h-10 mb-2"
-            onPress={() => setShowCategoryForm((show) => !show)}
-          >
-            <FolderPlus size={15} color={colors.foreground} />
-            <ButtonText>Nova categoria</ButtonText>
-          </Button>
-          {showCategoryForm && (
+          <HStack space="sm" className="mb-2">
+            <Pressable
+              onPress={() => toggleForm("item")}
+              className={`flex-1 h-10 rounded-xl flex-row items-center justify-center gap-1.5 border ${
+                activeForm === "item"
+                  ? "bg-primary border-primary"
+                  : "bg-card border-border/85"
+              }`}
+            >
+              <Plus
+                size={15}
+                color={
+                  activeForm === "item"
+                    ? colors.primaryForeground
+                    : colors.foreground
+                }
+              />
+              <Text
+                variant="body"
+                size="xs"
+                weight="semibold"
+                className={
+                  activeForm === "item"
+                    ? "text-primary-foreground"
+                    : "text-foreground"
+                }
+              >
+                Novo comportamento
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => toggleForm("category")}
+              className={`flex-1 h-10 rounded-xl flex-row items-center justify-center gap-1.5 border ${
+                activeForm === "category"
+                  ? "bg-primary border-primary"
+                  : "bg-card border-border/85"
+              }`}
+            >
+              <FolderPlus
+                size={15}
+                color={
+                  activeForm === "category"
+                    ? colors.primaryForeground
+                    : colors.foreground
+                }
+              />
+              <Text
+                variant="body"
+                size="xs"
+                weight="semibold"
+                className={
+                  activeForm === "category"
+                    ? "text-primary-foreground"
+                    : "text-foreground"
+                }
+              >
+                Nova categoria
+              </Text>
+            </Pressable>
+          </HStack>
+          {activeForm === "item" && (
+            <VStack
+              space="sm"
+              className="mb-3 p-3.5 rounded-xl bg-secondary border border-border/85"
+            >
+              <Controller
+                control={itemForm.control}
+                name="name"
+                render={({ field, fieldState }) => (
+                  <FormControl isInvalid={Boolean(fieldState.error)}>
+                    <HStack space="sm" className="items-center">
+                      <Input className="flex-1 h-10 rounded-lg bg-card border-border/85 shadow-none px-3">
+                        <InputField
+                          value={field.value}
+                          onChangeText={field.onChange}
+                          onBlur={field.onBlur}
+                          placeholder="Nome do novo comportamento..."
+                          maxLength={40}
+                          autoFocus
+                          returnKeyType="done"
+                          onSubmitEditing={itemForm.handleSubmit(
+                            onSubmitBehavior,
+                          )}
+                        />
+                      </Input>
+                      <Button
+                        size="sm"
+                        rounding="lg"
+                        className="h-10 px-4"
+                        disabled={createBehavior.isPending}
+                        onPress={itemForm.handleSubmit(onSubmitBehavior)}
+                      >
+                        <ButtonText>Criar</ButtonText>
+                      </Button>
+                    </HStack>
+                    <FormControlError>
+                      <FormControlErrorText>
+                        {fieldState.error?.message}
+                      </FormControlErrorText>
+                    </FormControlError>
+                  </FormControl>
+                )}
+              />
+              <Controller
+                control={itemForm.control}
+                name="categoryId"
+                render={({ field }) => (
+                  <VStack space="xs">
+                    <Text variant="secondary" size="xs" weight="medium">
+                      Categoria (opcional):
+                    </Text>
+                    <HStack className="flex-wrap gap-1.5">
+                      {categories.map(({ id, name }) => {
+                        const isSelected = field.value === id;
+                        return (
+                          <Pressable
+                            key={id}
+                            onPress={() =>
+                              field.onChange(isSelected ? null : id)
+                            }
+                            className={`flex-row items-center h-7 rounded-lg px-2.5 gap-1 border ${
+                              isSelected
+                                ? "bg-blue-50 border-blue-900"
+                                : "bg-card border-border/85"
+                            }`}
+                          >
+                            {isSelected && <Check size={12} color="#1E4E8C" />}
+                            <Text
+                              variant="body"
+                              size="xs"
+                              weight={isSelected ? "semibold" : "normal"}
+                              color={isSelected ? "blue" : undefined}
+                            >
+                              {name}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </HStack>
+                  </VStack>
+                )}
+              />
+            </VStack>
+          )}
+          {activeForm === "category" && (
             <VStack
               space="sm"
               className="mb-3 p-3.5 rounded-xl bg-secondary border border-border/85"
@@ -272,6 +441,53 @@ export default function BehaviorsDrawer({
                   className="min-h-28 rounded-xl border border-border/85 bg-card px-3.5 py-3 font-sans text-sm text-foreground"
                 />
               </VStack>
+              {uncategorized.length > 0 && (
+                <VStack space="sm">
+                  <HStack className="justify-between items-end">
+                    <Text variant="secondary" weight="medium">
+                      Sem categoria
+                    </Text>
+                    <Text
+                      variant={isSelectionMode ? "destructive" : "caption"}
+                      size="xs"
+                      weight={isSelectionMode ? "medium" : "normal"}
+                    >
+                      {isSelectionMode
+                        ? `${deletingIds.length} selecionada(s)`
+                        : "Segure para excluir"}
+                    </Text>
+                  </HStack>
+                  <HStack className="flex-wrap gap-2">
+                    {uncategorized.map((item) => {
+                      const isSelected = selectedBehaviors.includes(item.id);
+                      const isMarkedForDelete = deletingIds.includes(item.id);
+                      const itemClasses = getBehaviorItemClasses(
+                        isSelected,
+                        isMarkedForDelete,
+                      );
+                      const IconComponent = getBehaviorIcon(item.icon);
+                      return (
+                        <Pressable
+                          key={item.id}
+                          onPress={() => handleBehaviorPress(item.id)}
+                          onLongPress={() => toggleDeleteId(item.id)}
+                          className={`flex-row items-center h-8.5 rounded-lg px-3 gap-1.5 border ${itemClasses.button}`}
+                        >
+                          {isSelected && !isMarkedForDelete ? (
+                            <Check size={14} color="#1E4E8C" />
+                          ) : (
+                            <IconComponent
+                              size={14}
+                              color={colors.mutedForeground}
+                            />
+                          )}
+                          <Text {...itemClasses.text}>{item.name}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </HStack>
+                </VStack>
+              )}
               {behaviors.map((category) => (
                 <VStack key={category.id} space="sm">
                   <HStack className="justify-between items-center">
@@ -339,7 +555,7 @@ export default function BehaviorsDrawer({
                   </HStack>
                 </VStack>
               ))}
-              {behaviors.length === 0 && (
+              {behaviors.length === 0 && uncategorized.length === 0 && (
                 <Text variant="secondary">
                   Nenhum comportamento encontrado.
                 </Text>

@@ -39,6 +39,7 @@ import { ThoughtRepository } from "../../src/repositories/thought-repository";
 import { useToastStore } from "../../src/stores/toast-store";
 import { resetDatabase, testDb } from "../helpers/database";
 import { categories, thoughts } from "../../src/lib/db/schema";
+import { behaviorCreateFormSchema } from "../../src/lib/db/zod/schemas/behavior/index.schema";
 import { useAuthStore } from "../../src/stores/auth-store";
 import { seedUsers } from "../helpers/seed";
 
@@ -385,6 +386,35 @@ describe("filtros e mutations dos catálogos", () => {
       chill.id,
     ]);
     expect(loose.getCurrentResult().data).toEqual([]);
+  });
+
+  test("criar e editar comportamento move o item de sem categoria para a categoria escolhida", async () => {
+    const category = CategoryRepository.create({
+      name: "Pessoal",
+      type: "behavior",
+    });
+    const groups = new QueryObserver(client, behaviorQueries.list());
+    const loose = new QueryObserver(client, behaviorQueries.uncategorized());
+    subscriptions.push(
+      groups.subscribe(() => {}),
+      loose.subscribe(() => {}),
+    );
+    const create = new MutationObserver(client, behaviorMutations.create());
+    const { id } = await create.mutate({ name: "Correr" });
+    expect(loose.getCurrentResult().data).toMatchObject([
+      { id, name: "Correr", userId: ownerId },
+    ]);
+    await new MutationObserver(client, behaviorMutations.update()).mutate({
+      id,
+      data: { name: "Caminhar", categoryId: category.id },
+    });
+    expect(loose.getCurrentResult().data).toEqual([]);
+    expect(
+      groups.getCurrentResult().data?.flatMap((group) => group.behaviors),
+    ).toMatchObject([{ id, name: "Caminhar" }]);
+    expect(
+      behaviorCreateFormSchema.safeParse({ name: " " }).error?.issues,
+    ).toMatchObject([{ message: "Informe o nome do comportamento" }]);
   });
 
   test("editar emoção move o item de sem categoria para a categoria escolhida", async () => {

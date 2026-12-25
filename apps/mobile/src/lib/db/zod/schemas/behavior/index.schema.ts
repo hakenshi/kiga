@@ -1,5 +1,6 @@
 import { behaviors } from "@/lib/db/schema";
 import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
 import {
   behaviorRowSelectSchema,
   categoryRowSelectSchema,
@@ -14,3 +15,8 @@ export const behaviorSelectSchema = behaviorRowSelectSchema.extend({
 });
 export const behaviorInsertSchema = createInsertSchema(behaviors);
 export const behaviorUpdateSchema = behaviorInsertSchema.partial();
+export const behaviorCreateFormSchema = behaviorInsertSchema
+  .pick({ categoryId: true })
+  .extend({
+    name: z.string().trim().min(1, "Informe o nome do comportamento"),
+  });
