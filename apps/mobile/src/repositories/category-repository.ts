@@ -1,6 +1,12 @@
 import db from "@/lib/db";
 import { DatabaseException } from "@/lib/exceptions/database/index.exception";
-import { categories, CategoryType } from "@/lib/db/schema";
+import {
+  behaviors,
+  categories,
+  CategoryType,
+  emotions,
+  reactions,
+} from "@/lib/db/schema";
 import {
   categoryInsertSchema,
   categoryUpdateSchema,
@@ -99,12 +105,26 @@ export class CategoryRepository extends BaseRepository {
     });
   }
 
-  public static async delete(id: number) {
+  public static delete(id: number) {
     const user = AuthRepository.getSession();
-    return await db
-      .update(categories)
-      .set({ deletedAt: new Date() })
-      .where(and(eq(categories.id, id), eq(categories.userId, user.id)))
-      .returning();
+    return db.transaction((tx) => {
+      const deleted = tx
+        .update(categories)
+        .set({ deletedAt: new Date() })
+        .where(and(eq(categories.id, id), eq(categories.userId, user.id)))
+        .returning()
+        .all();
+
+      if (deleted.length === 0) return deleted;
+
+      for (const table of [emotions, reactions, behaviors]) {
+        tx.update(table)
+          .set({ categoryId: null })
+          .where(and(eq(table.categoryId, id), eq(table.userId, user.id)))
+          .run();
+      }
+
+      return deleted;
+    });
   }
 }

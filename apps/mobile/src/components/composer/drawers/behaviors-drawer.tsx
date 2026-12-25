@@ -144,16 +144,9 @@ export default function BehaviorsDrawer({
     );
   };
 
-  const handleDeleteCategory = (categoryId: number, behaviorIds: number[]) => {
+  const handleDeleteCategory = (categoryId: number) => {
     deleteCategory.mutate(categoryId, {
-      onSuccess: () => {
-        if (behaviorIds.length > 0) {
-          onRemove(behaviorIds);
-          setDeletingIds((ids) =>
-            ids.filter((id) => !behaviorIds.includes(id)),
-          );
-        }
-      },
+      onSuccess: () => itemForm.setValue("categoryId", null),
     });
   };
 
@@ -496,12 +489,7 @@ export default function BehaviorsDrawer({
                     </Text>
                     {category.userId !== null && (
                       <Pressable
-                        onPress={() =>
-                          handleDeleteCategory(
-                            category.id,
-                            category.behaviors.map((b) => b.id),
-                          )
-                        }
+                        onPress={() => handleDeleteCategory(category.id)}
                         hitSlop={8}
                       >
                         <Trash2 size={14} color={colors.destructive} />

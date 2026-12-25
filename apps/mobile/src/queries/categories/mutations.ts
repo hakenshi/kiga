@@ -30,7 +30,7 @@ export const categoryMutations = {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
       mutationFn: async (categoryId: number) => {
-        const [category] = await CategoryRepository.delete(categoryId);
+        const [category] = CategoryRepository.delete(categoryId);
         if (!category)
           throw new NotFoundException("Não foi possível excluir a categoria.");
         return category;

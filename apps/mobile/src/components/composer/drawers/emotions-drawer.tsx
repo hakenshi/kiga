@@ -158,14 +158,9 @@ export default function EmotionsDrawer({
     );
   };
 
-  const handleDeleteCategory = (categoryId: number, emotionIds: number[]) => {
+  const handleDeleteCategory = (categoryId: number) => {
     deleteCategory.mutate(categoryId, {
-      onSuccess: () => {
-        if (emotionIds.length > 0) {
-          onRemove(emotionIds);
-          setDeletingIds((ids) => ids.filter((id) => !emotionIds.includes(id)));
-        }
-      },
+      onSuccess: () => itemForm.setValue("categoryId", null),
     });
   };
 
@@ -528,12 +523,7 @@ export default function EmotionsDrawer({
                           Criada por você
                         </Text>
                         <Pressable
-                          onPress={() =>
-                            handleDeleteCategory(
-                              cat.id,
-                              cat.emotions.map((e) => e.id),
-                            )
-                          }
+                          onPress={() => handleDeleteCategory(cat.id)}
                           hitSlop={8}
                         >
                           <Trash2 size={14} color="#ef4444" />

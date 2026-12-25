@@ -135,6 +135,7 @@ const groupedCatalogs = [
     find: EmotionRepository.findById.bind(EmotionRepository),
     rename: (id: number) => EmotionRepository.update(id, { name: "Renomeado" }),
     remove: EmotionRepository.delete.bind(EmotionRepository),
+    uncategorized: () => EmotionRepository.findUncategorized(),
   },
   {
     name: "reações",
@@ -156,6 +157,7 @@ const groupedCatalogs = [
     rename: (id: number) =>
       ReactionRepository.update(id, { name: "Renomeado" }),
     remove: ReactionRepository.delete.bind(ReactionRepository),
+    uncategorized: () => ReactionRepository.findUncategorized(),
   },
   {
     name: "comportamentos",
@@ -177,6 +179,7 @@ const groupedCatalogs = [
     rename: (id: number) =>
       BehaviorRepository.update(id, { name: "Renomeado" }),
     remove: BehaviorRepository.delete.bind(BehaviorRepository),
+    uncategorized: () => BehaviorRepository.findUncategorized(),
   },
 ];
 
@@ -237,15 +240,18 @@ for (const catalog of groupedCatalogs) {
       expect(await catalog.groups("")).toHaveLength(2);
     });
 
-    test("não lista itens de categorias apagadas", async () => {
+    test("move para sem categoria os itens de uma categoria apagada", async () => {
       const category = CategoryRepository.create({
         name: "Descartar",
         type: catalog.type,
         userId: ownerId,
       });
-      catalog.create("Item", ownerId, category.id);
-      await CategoryRepository.delete(category.id);
+      const item = catalog.create("Item", ownerId, category.id);
+      CategoryRepository.delete(category.id);
       expect(await catalog.list()).toEqual([]);
+      expect(catalog.uncategorized()).toMatchObject([
+        { id: item.id, categoryId: null },
+      ]);
     });
 
     test("protege padrões e restringe exclusão em lote à conta informada", async () => {
@@ -349,7 +355,7 @@ describe("categorias", () => {
       type: "emotion",
       userId: ownerId,
     });
-    await CategoryRepository.delete(deleted.id);
+    CategoryRepository.delete(deleted.id);
     expect(
       (await CategoryRepository.search("  ALEGRIA  ")).map((item) => item.id),
     ).toEqual([own.id]);
@@ -376,8 +382,8 @@ describe("categorias", () => {
     expect(() => CategoryRepository.update(9999, { name: "Nova" })).toThrow(
       DatabaseException,
     );
-    expect(await CategoryRepository.delete(standard.id)).toEqual([]);
-    expect(await CategoryRepository.delete(own.id)).toMatchObject([
+    expect(CategoryRepository.delete(standard.id)).toEqual([]);
+    expect(CategoryRepository.delete(own.id)).toMatchObject([
       { id: own.id, deletedAt: expect.any(Date) },
     ]);
     expect(await CategoryRepository.findById(own.id)).toBeUndefined();

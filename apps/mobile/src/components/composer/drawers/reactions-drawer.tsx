@@ -141,16 +141,9 @@ export default function ReactionsDrawer({
     );
   };
 
-  const handleDeleteCategory = (categoryId: number, reactionIds: number[]) => {
+  const handleDeleteCategory = (categoryId: number) => {
     deleteCategory.mutate(categoryId, {
-      onSuccess: () => {
-        if (reactionIds.length > 0) {
-          onRemove(reactionIds);
-          setDeletingIds((ids) =>
-            ids.filter((id) => !reactionIds.includes(id)),
-          );
-        }
-      },
+      onSuccess: () => itemForm.setValue("categoryId", null),
     });
   };
 
@@ -473,12 +466,7 @@ export default function ReactionsDrawer({
                     </Text>
                     {category.userId !== null && (
                       <Pressable
-                        onPress={() =>
-                          handleDeleteCategory(
-                            category.id,
-                            category.reactions.map((r) => r.id),
-                          )
-                        }
+                        onPress={() => handleDeleteCategory(category.id)}
                         hitSlop={8}
                       >
                         <Trash2 size={14} color={colors.destructive} />
