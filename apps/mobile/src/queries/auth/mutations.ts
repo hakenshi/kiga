@@ -4,7 +4,12 @@ import { userInsertBaseSchema } from "@/lib/db/zod/schemas/auth.schema";
 import { noteKeys } from "@/queries/notes/keys";
 import { AuthRepository } from "@/repositories/auth-repository";
 import { useAuthStore } from "@/stores/auth-store";
+import { useEditNoteCacheStore } from "@/stores/edit-note-cache-store";
+import { useNewNoteCacheStore } from "@/stores/new-note-cache-store";
+import { useNewThemeCacheStore } from "@/stores/new-theme-cache-store";
 import { useRegisterStore } from "@/stores/register-store";
+import { useReplyNoteCacheStore } from "@/stores/reply-note-cache-store";
+import { useRepostNoteCacheStore } from "@/stores/repost-note-cache-store";
 import { useToastStore } from "@/stores/toast-store";
 
 export const authMutations = {
@@ -43,6 +48,18 @@ export const authMutations = {
         AuthRepository.changePassword(data),
       onSuccess: () => {
         useToastStore.getState().showInfo("Senha alterada.");
+      },
+    }),
+  deleteAccount: () =>
+    mutationOptions({
+      mutationFn: () => AuthRepository.deleteAccount(),
+      onSuccess: () => {
+        useNewNoteCacheStore.getState().clear();
+        useEditNoteCacheStore.getState().clear();
+        useReplyNoteCacheStore.getState().clear();
+        useRepostNoteCacheStore.getState().clear();
+        useNewThemeCacheStore.getState().clear();
+        useAuthStore.getState().logout();
       },
     }),
   updateProfile: () =>

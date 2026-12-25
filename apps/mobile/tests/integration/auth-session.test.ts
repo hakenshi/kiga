@@ -10,13 +10,15 @@ import {
 import { MutationObserver } from "@tanstack/react-query";
 import { eq } from "drizzle-orm";
 import * as Crypto from "expo-crypto";
-import { sessions, users } from "../../src/lib/db/schema";
+import { notes, sessions, users } from "../../src/lib/db/schema";
 import { createQueryClient, queryClient } from "../../src/lib/query-client";
 import { ForbiddenException } from "../../src/lib/exceptions/forbidden/index.exception";
 import { authMutations } from "../../src/queries/auth/mutations";
 import { AuthRepository } from "../../src/repositories/auth-repository";
 import { NoteRepository } from "../../src/repositories/note-repository";
 import { useAuthStore } from "../../src/stores/auth-store";
+import { useNewNoteCacheStore } from "../../src/stores/new-note-cache-store";
+import { useNewThemeCacheStore } from "../../src/stores/new-theme-cache-store";
 import { useRegisterStore } from "../../src/stores/register-store";
 import { useToastStore } from "../../src/stores/toast-store";
 import { resetDatabase, testDb } from "../helpers/database";
@@ -296,6 +298,31 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
     expect(testDb.select().from(sessions).all()).toEqual([]);
     expect(testDb.select().from(users).all()).toMatchObject([{ id: other.id }]);
     expect(() => AuthRepository.getSession()).toThrow(ForbiddenException);
+  });
+
+  test("excluir a conta encerra a sessão, limpa os rascunhos e preserva a outra conta", async () => {
+    const { owner, other } = seedUsers();
+    useAuthStore.getState().setUser({ user: owner, isAuthenticated: true });
+    NoteRepository.create({ noteType: "note", content: "Apagar" });
+    queryClient.setQueryData(["notes", owner.id], []);
+    useNewNoteCacheStore.getState().update({ content: "Rascunho" });
+    useNewThemeCacheStore.getState().setName("Rascunho");
+
+    await new MutationObserver(
+      queryClient,
+      authMutations.deleteAccount(),
+    ).mutate();
+
+    expect(testDb.select().from(users).all()).toEqual([other]);
+    expect(testDb.select().from(notes).all()).toEqual([]);
+    expect(testDb.select().from(sessions).all()).toEqual([]);
+    expect(useAuthStore.getState()).toMatchObject({
+      user: null,
+      isAuthenticated: false,
+    });
+    expect(queryClient.getQueryCache().getAll()).toEqual([]);
+    expect(useNewNoteCacheStore.getState().note.content).toBe("");
+    expect(useNewThemeCacheStore.getState().name).toBe("");
   });
 
   test("trocar a senha exige a atual e o próximo login só aceita a nova", async () => {

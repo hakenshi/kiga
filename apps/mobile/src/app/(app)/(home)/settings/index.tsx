@@ -3,7 +3,7 @@ import { Text } from "@/components/ui/text";
 import { Href, Link, useRouter } from "expo-router";
 import { LogOutIcon } from "lucide-react-native";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import SettingsHeader from "@/components/settings/header";
 import SettingsShell from "@/components/settings";
 import SettingsItem from "@/components/settings/list/item";
@@ -45,18 +45,18 @@ const settingsListItems: {
       title: "Senha",
       subtitle: "Altere a senha da sua conta",
     },
+    {
+      url: "/settings/storage",
+      title: "Armazenamento",
+      subtitle: "Exclua sua conta e seus dados deste aparelho",
+    },
   ],
-  /* TODO: reativar com o backup local e a exclusão de dados.
+  /* TODO: reativar com o backup local.
   backupSettings: [
     {
       url: "/settings/backup",
       title: "Backup",
       subtitle: "Faça backup dos seus dados",
-    },
-    {
-      title: "Armazenamento",
-      subtitle: "Dados armazenados pelo Kiga neste aparelho",
-      url: "/settings/storage"
     }
   ] */
 };
@@ -70,52 +70,54 @@ export default function SettingsPage() {
             Configurações
           </Text>
         </SettingsHeader>
-        <SettingsContent>
-          {settingsListItems.writingSettings.map((item, i) => (
-            <Link href={item.url} key={i}>
-              <SettingsItem
-                title={item.title}
-                subtitle={item.subtitle}
-                borderVisible={i !== 0}
-              />
-            </Link>
-          ))}
-          <Text
-            className="border-t border-border/85 pt-4"
-            weight="semibold"
-            size="lg"
-          >
-            Segurança
-          </Text>
-          {settingsListItems.securitySettings.map((item, i) => (
-            <Link href={item.url} key={i}>
-              <SettingsItem
-                title={item.title}
-                subtitle={item.subtitle}
-                borderVisible={i !== 0}
-              />
-            </Link>
-          ))}
-          {/* {settingsListItems.backupSettings.map((item, i) => (
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <SettingsContent>
+            {settingsListItems.writingSettings.map((item, i) => (
+              <Link href={item.url} key={i}>
+                <SettingsItem
+                  title={item.title}
+                  subtitle={item.subtitle}
+                  borderVisible={i !== 0}
+                />
+              </Link>
+            ))}
+            <Text
+              className="border-t border-border/85 pt-4"
+              weight="semibold"
+              size="lg"
+            >
+              Segurança
+            </Text>
+            {settingsListItems.securitySettings.map((item, i) => (
+              <Link href={item.url} key={i}>
+                <SettingsItem
+                  title={item.title}
+                  subtitle={item.subtitle}
+                  borderVisible={i !== 0}
+                />
+              </Link>
+            ))}
+            {/* {settingsListItems.backupSettings.map((item, i) => (
             <Link href={item.url} key={i}>
               <SettingsItem title={item.title} subtitle={item.subtitle} borderVisible={i !== 0} />
             </Link>
           ))} */}
-          <Text
-            className="border-t border-border/85 pt-4"
-            weight="semibold"
-            size="lg"
-          >
-            Sobre
-          </Text>
-          <Link href="/settings/faq">
-            <SettingsItem
-              title="Dúvidas Frequentes"
-              subtitle="Saiba como usar o Kiga"
-              borderVisible={false}
-            />
-          </Link>
-        </SettingsContent>
+            <Text
+              className="border-t border-border/85 pt-4"
+              weight="semibold"
+              size="lg"
+            >
+              Sobre
+            </Text>
+            <Link href="/settings/faq">
+              <SettingsItem
+                title="Dúvidas Frequentes"
+                subtitle="Saiba como usar o Kiga"
+                borderVisible={false}
+              />
+            </Link>
+          </SettingsContent>
+        </ScrollView>
       </SettingsShell>
       <View className="px-2 justify-center py-6">
         <Button
