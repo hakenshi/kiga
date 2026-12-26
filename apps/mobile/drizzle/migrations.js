@@ -46,6 +46,7 @@ import m0041 from './0041_numerous_night_thrasher.sql';
 import m0042 from './0042_young_iron_monger.sql';
 import m0043 from './0043_even_polaris.sql';
 import m0044 from './0044_perpetual_ink.sql';
+import m0045 from './0045_cloudy_johnny_storm.sql';
 
   export default {
     journal,
@@ -94,7 +95,8 @@ m0040,
 m0041,
 m0042,
 m0043,
-m0044
+m0044,
+m0045
     }
   }
   

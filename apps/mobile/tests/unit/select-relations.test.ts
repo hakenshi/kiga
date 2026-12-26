@@ -12,6 +12,7 @@ import {
   profileImageSelectSchema,
   sessionSelectSchema,
   userGenderSelectSchema,
+  userPronounSelectSchema,
   userWithRelationsSchema,
 } from "../../src/lib/db/zod/schemas/auth.schema";
 import { behaviorSelectSchema } from "../../src/lib/db/zod/schemas/behavior/index.schema";
@@ -58,6 +59,7 @@ test("cada select schema espelha as relações diretas do Drizzle", () => {
     themes: themesSelectSchema,
     thoughts: thoughtSelectSchema,
     userGenders: userGenderSelectSchema,
+    userPronouns: userPronounSelectSchema,
     users: userWithRelationsSchema,
   };
   const { tables } = extractTablesRelationalConfig(

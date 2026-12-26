@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/form-control";
 import { VStack } from "@/components/ui/vstack";
 import { registerIdentityStepSchema } from "@/lib/db/zod/schemas/auth.schema";
-import { toggleGender } from "@/lib/utils";
+import { toggleGender, togglePronoun } from "@/lib/utils";
 import { firstErrorResolver } from "@/lib/validate";
 import { authMutations } from "@/queries/auth/mutations";
 import { useRegisterStore } from "@/stores/register-store";
@@ -48,7 +48,7 @@ export default function IdentityPage() {
   const registerAccount = useMutation(authMutations.register());
 
   const gender = useRegisterStore((s) => s.register.gender) ?? [];
-  const pronoun = useRegisterStore((s) => s.register.pronoun);
+  const pronoun = useRegisterStore((s) => s.register.pronoun) ?? [];
   const updateRegister = useRegisterStore((s) => s.updateRegister);
 
   const {
@@ -133,18 +133,22 @@ export default function IdentityPage() {
           <Controller
             name="pronoun"
             control={control}
-            render={({ field }) => (
+            render={({ field: { value: selected, onChange } }) => (
               <View className="flex-row flex-wrap gap-2">
                 {PRONOUN_OPTIONS.map((option) => {
-                  const isSelected = field.value === option.value;
+                  const isSelected = selected.includes(option.value);
                   return (
                     <Button
                       key={option.value}
                       testID={`pronoun-${option.value}`}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: isSelected }}
                       variant={isSelected ? "default" : "outline"}
                       size="sm"
                       rounding="xl"
-                      onPress={() => field.onChange(option.value)}
+                      onPress={() =>
+                        onChange(togglePronoun(selected, option.value))
+                      }
                     >
                       <ButtonText>{option.label}</ButtonText>
                     </Button>

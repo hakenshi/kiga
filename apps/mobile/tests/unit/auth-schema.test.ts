@@ -101,7 +101,7 @@ describe("cadastro por etapas", () => {
     expect(registerSchema.safeParse({ gender: ["inválido"] }).success).toBe(
       false,
     );
-    expect(registerSchema.safeParse({ pronoun: "inválido" }).success).toBe(
+    expect(registerSchema.safeParse({ pronoun: ["inválido"] }).success).toBe(
       false,
     );
   });
@@ -143,9 +143,15 @@ describe("cadastro por etapas", () => {
 
     const noGender = registerIdentityStepSchema.safeParse({
       gender: [],
-      pronoun: "other",
+      pronoun: ["other"],
     });
     expect(noGender.error?.issues[0].message).toBe("Selecione um gênero");
+
+    const noPronoun = registerIdentityStepSchema.safeParse({
+      gender: ["other"],
+      pronoun: [],
+    });
+    expect(noPronoun.error?.issues[0].message).toBe("Selecione um pronome");
 
     const incompleteInsert = userInsertBaseSchema.safeParse({});
     expect(incompleteInsert.success).toBe(false);

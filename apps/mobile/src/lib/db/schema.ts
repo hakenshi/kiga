@@ -55,7 +55,6 @@ export const users = sqliteTable("users", {
   username: text().notNull().unique(),
   password: text().notNull(),
   birthDate: integer({ mode: "timestamp" }).notNull(),
-  pronoun: text({ enum: pronounEnum }),
   bannerColor: text({ enum: bannerColorEnum }).notNull().default("#18181B"),
   uiFontOverride: integer().references((): AnySQLiteColumn => fonts.id, {
     onDelete: "set null",
@@ -79,6 +78,13 @@ export const userGenders = sqliteTable("user_genders", {
   userId: integer().references(() => users.id, { onDelete: "cascade" }),
   name: text({ enum: genderEnum }).notNull(),
 });
+
+export const userPronouns = sqliteTable("user_pronouns", {
+  id: integer().primaryKey({ autoIncrement: true }),
+  userId: integer().references(() => users.id, { onDelete: "cascade" }),
+  name: text({ enum: pronounEnum }).notNull(),
+});
+
 export const themes = sqliteTable("themes", {
   id: integer().primaryKey({ autoIncrement: true }),
   userId: integer().references(() => users.id, { onDelete: "cascade" }),

@@ -16,7 +16,11 @@ import { ForbiddenException } from "../../src/lib/exceptions/forbidden/index.exc
 import { authMutations } from "../../src/queries/auth/mutations";
 import { AuthRepository } from "../../src/repositories/auth-repository";
 import { NoteRepository } from "../../src/repositories/note-repository";
-import { selectGenders, useAuthStore } from "../../src/stores/auth-store";
+import {
+  selectGenders,
+  selectPronouns,
+  useAuthStore,
+} from "../../src/stores/auth-store";
 import { useNewNoteCacheStore } from "../../src/stores/new-note-cache-store";
 import { useNewThemeCacheStore } from "../../src/stores/new-theme-cache-store";
 import { useRegisterStore } from "../../src/stores/register-store";
@@ -163,12 +167,12 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
       firstName: "Ana",
       secondName: "Souza",
       birthDate: new Date(1998, 4, 12),
-      pronoun: "she_her" as const,
     };
 
     const updated = AuthRepository.updateProfile({
       ...profile,
       gender: ["female", "non_binary"],
+      pronoun: ["she_her", "they_them"],
     });
     useAuthStore.getState().updateUser(updated);
 
@@ -176,6 +180,10 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
     expect(selectGenders(useAuthStore.getState())).toEqual([
       "female",
       "non_binary",
+    ]);
+    expect(selectPronouns(useAuthStore.getState())).toEqual([
+      "she_her",
+      "they_them",
     ]);
     expect(
       testDb.select().from(users).where(eq(users.id, owner.id)).get(),
@@ -390,7 +398,7 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
       password: "segredo123",
       confirmPassword: "segredo123",
       gender: ["female", "non_binary"],
-      pronoun: "she_her",
+      pronoun: ["she_her", "they_them"],
     });
 
     await new MutationObserver(client, authMutations.register()).mutate();
@@ -410,6 +418,10 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
     expect(selectGenders(useAuthStore.getState())).toEqual([
       "female",
       "non_binary",
+    ]);
+    expect(selectPronouns(useAuthStore.getState())).toEqual([
+      "she_her",
+      "they_them",
     ]);
     expect(useAuthStore.getState().user).not.toHaveProperty("password");
   });

@@ -42,13 +42,14 @@ import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { userUpdateSchema } from "@/lib/db/zod/schemas/auth.schema";
-import { formatDateMask, toggleGender } from "@/lib/utils";
+import { formatDateMask, toggleGender, togglePronoun } from "@/lib/utils";
 import { authMutations } from "@/queries/auth/mutations";
 import {
   selectAvatarUrl,
   selectBannerColor,
   selectBannerUrl,
   selectGenders,
+  selectPronouns,
   useAuthStore,
 } from "@/stores/auth-store";
 
@@ -97,7 +98,7 @@ export default function EditProfilePage() {
       username: user?.username ?? "",
       birthDate: user ? format(user.birthDate, "dd/MM/yyyy") : "",
       gender: selectGenders({ user }),
-      pronoun: user?.pronoun ?? "other",
+      pronoun: selectPronouns({ user }),
       bannerColor: initialBannerColor,
       avatarUrl: initialAvatarUrl,
       bannerUrl: initialBannerUrl,
@@ -454,19 +455,23 @@ export default function EditProfilePage() {
             <Controller
               name="pronoun"
               control={control}
-              render={({ field }) => (
+              render={({ field: { value: selected = [], onChange } }) => (
                 <FormControl isInvalid={Boolean(errors.pronoun)}>
                   <FormControlLabel>
                     <FormControlLabelText>Pronome</FormControlLabelText>
                   </FormControlLabel>
                   <View className="flex-row flex-wrap gap-2 pt-0.5">
                     {PROFILE_PRONOUN_OPTIONS.map((option) => {
-                      const isSelected = field.value === option.value;
+                      const isSelected = selected.includes(option.value);
                       return (
                         <Pressable
                           key={option.value}
                           testID={`edit-pronoun-${option.value}`}
-                          onPress={() => field.onChange(option.value)}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: isSelected }}
+                          onPress={() =>
+                            onChange(togglePronoun(selected, option.value))
+                          }
                           className={`px-3.5 py-2 rounded-full border items-center justify-center ${
                             isSelected
                               ? "bg-primary border-primary"

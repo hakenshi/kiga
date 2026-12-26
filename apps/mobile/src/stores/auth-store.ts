@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { BannerColor, Gender } from "@/lib/db/schema";
+import type { BannerColor, Gender, Pronoun } from "@/lib/db/schema";
 import { queryClient } from "@/lib/query-client";
 import { AuthRepository } from "@/repositories/auth-repository";
 
@@ -38,6 +38,10 @@ export function selectBannerColor(
 
 export function selectGenders(state: Pick<SessionState, "user">): Gender[] {
   return state.user?.genders?.map(({ name }) => name) ?? [];
+}
+
+export function selectPronouns(state: Pick<SessionState, "user">): Pronoun[] {
+  return state.user?.pronouns?.map(({ name }) => name) ?? [];
 }
 
 export type SessionState = {

@@ -6,9 +6,11 @@ import {
   profileImages,
   sessions,
   userGenders,
+  userPronouns,
   users,
   type Gender,
   type ProfileImageType,
+  type Pronoun,
 } from "@/lib/db/schema";
 import {
   userInsertBaseSchema,
@@ -38,7 +40,7 @@ export class AuthRepository extends BaseRepository {
         with: {
           user: {
             columns: { password: false },
-            with: { genders: true, profileImages: true },
+            with: { genders: true, profileImages: true, pronouns: true },
           },
         },
       })
@@ -110,6 +112,14 @@ export class AuthRepository extends BaseRepository {
       .all();
   }
 
+  private static insertPronouns(tx: Tx, userId: number, pronouns: Pronoun[]) {
+    return tx
+      .insert(userPronouns)
+      .values(pronouns.map((name) => ({ userId, name })))
+      .returning()
+      .all();
+  }
+
   public static register(data: UserInsertBase) {
     return db.transaction((tx) => {
       const [newUser] = this.insert(tx, data, userInsertBaseSchema, users);
@@ -121,6 +131,7 @@ export class AuthRepository extends BaseRepository {
       return {
         ...newUser,
         genders: this.insertGenders(tx, newUser.id, data.gender),
+        pronouns: this.insertPronouns(tx, newUser.id, data.pronoun),
       };
     });
   }
@@ -133,6 +144,7 @@ export class AuthRepository extends BaseRepository {
         genders: true,
         moods: true,
         profileImages: true,
+        pronouns: true,
         reactions: true,
         thoughts: true,
       },
@@ -147,6 +159,7 @@ export class AuthRepository extends BaseRepository {
         genders: true,
         moods: true,
         profileImages: true,
+        pronouns: true,
         reactions: true,
         thoughts: true,
       },
@@ -160,7 +173,8 @@ export class AuthRepository extends BaseRepository {
       throw safeData.error;
     }
 
-    const { avatarUrl, bannerUrl, gender, ...userFields } = safeData.data;
+    const { avatarUrl, bannerUrl, gender, pronoun, ...userFields } =
+      safeData.data;
 
     return db.transaction((tx) => {
       const updated =
@@ -182,6 +196,11 @@ export class AuthRepository extends BaseRepository {
       if (gender) {
         tx.delete(userGenders).where(eq(userGenders.userId, user.id)).run();
         this.insertGenders(tx, user.id, gender);
+      }
+
+      if (pronoun) {
+        tx.delete(userPronouns).where(eq(userPronouns.userId, user.id)).run();
+        this.insertPronouns(tx, user.id, pronoun);
       }
 
       const syncMedia = (
@@ -236,6 +255,12 @@ export class AuthRepository extends BaseRepository {
         .where(eq(userGenders.userId, user.id))
         .all();
 
+      const updatedPronouns = tx
+        .select()
+        .from(userPronouns)
+        .where(eq(userPronouns.userId, user.id))
+        .all();
+
       const updatedProfileImages = tx
         .select()
         .from(profileImages)
@@ -246,6 +271,7 @@ export class AuthRepository extends BaseRepository {
         ...user,
         ...userSelectBaseSchema.parse(updated),
         genders: updatedGenders,
+        pronouns: updatedPronouns,
         profileImages: updatedProfileImages,
       };
       return this.user;

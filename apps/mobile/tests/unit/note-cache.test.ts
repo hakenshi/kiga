@@ -39,7 +39,6 @@ const user: User = {
   firstName: "Cache",
   secondName: "Test",
   birthDate: new Date(2000, 0, 1),
-  pronoun: null,
   bannerColor: "#18181B",
   createdAt: new Date(2026, 0, 1),
 };

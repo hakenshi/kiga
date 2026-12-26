@@ -6,6 +6,7 @@ import {
   toggleSelectedId,
   toMaskedDate,
   toggleGender,
+  togglePronoun,
 } from "../../src/lib/utils";
 import { MOOD_BY_ID, resolveMoodConfig } from "../../src/lib/mood-utils";
 
@@ -114,4 +115,14 @@ test("“Prefiro não dizer” desmarca os gêneros e vice-versa", () => {
     "prefer_not_to_say",
   ]);
   expect(toggleGender(["prefer_not_to_say"], "male")).toEqual(["male"]);
+});
+
+test("pronomes podem ser combinados e desmarcados", () => {
+  expect(togglePronoun(["she_her"], "they_them")).toEqual([
+    "she_her",
+    "they_them",
+  ]);
+  expect(togglePronoun(["she_her", "they_them"], "she_her")).toEqual([
+    "they_them",
+  ]);
 });

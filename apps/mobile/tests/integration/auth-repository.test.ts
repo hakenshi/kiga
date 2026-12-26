@@ -5,6 +5,7 @@ import {
   notes,
   profileImages,
   userGenders,
+  userPronouns,
   users,
 } from "../../src/lib/db/schema";
 import { NotFoundException } from "../../src/lib/exceptions/not-found/index.exception";
@@ -23,9 +24,10 @@ afterEach(() => useAuthStore.getState().logout());
 describe("AuthRepository com SQLite", () => {
   test("registra e consulta a conta local por nome e ID com suas relações", async () => {
     const created = AuthRepository.register(userInsert);
-    const { gender, ...userFields } = userInsert;
+    const { gender, pronoun, ...userFields } = userInsert;
     expect(created).toMatchObject(userFields);
     expect(created.genders.map(({ name }) => name)).toEqual(gender);
+    expect(created.pronouns.map(({ name }) => name)).toEqual(pronoun);
     expect(created.id).toBeGreaterThan(0);
     expect(created.createdAt).toBeInstanceOf(Date);
     testDb
@@ -107,6 +109,39 @@ describe("AuthRepository com SQLite", () => {
     ]);
     expect(() => AuthRepository.updateProfile({ gender: [] })).toThrow(
       "Selecione um gênero",
+    );
+  });
+
+  test("guarda mais de um pronome e troca só os da própria conta", () => {
+    const other = AuthRepository.register({
+      ...userInsert,
+      username: "outra_conta",
+    });
+    const created = AuthRepository.register({
+      ...userInsert,
+      pronoun: ["she_her", "they_them"],
+    });
+    useAuthStore.getState().setUser({ user: created, isAuthenticated: true });
+    const pronounsOf = (userId: number) =>
+      testDb
+        .select()
+        .from(userPronouns)
+        .where(eq(userPronouns.userId, userId))
+        .all()
+        .map(({ name }) => name);
+
+    AuthRepository.updateProfile({ firstName: "Ana" });
+    expect(pronounsOf(created.id)).toEqual(["she_her", "they_them"]);
+
+    AuthRepository.updateProfile({ pronoun: ["he_him", "other"] });
+    expect(pronounsOf(created.id)).toEqual(["he_him", "other"]);
+    expect(pronounsOf(other.id)).toEqual(["other"]);
+    expect(AuthRepository.restoreSession()?.pronouns).toMatchObject([
+      { name: "he_him" },
+      { name: "other" },
+    ]);
+    expect(() => AuthRepository.updateProfile({ pronoun: [] })).toThrow(
+      "Selecione um pronome",
     );
   });
 

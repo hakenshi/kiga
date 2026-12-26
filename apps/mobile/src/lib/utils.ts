@@ -1,6 +1,6 @@
 import { format, isThisYear, isToday, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import type { Gender } from "@/lib/db/schema";
+import type { Gender, Pronoun } from "@/lib/db/schema";
 
 export function formatNoteDate(
   rawDate?: Date | string | number | null,
@@ -61,4 +61,12 @@ export function toggleGender(selected: Gender[], gender: Gender): Gender[] {
   if (selected.includes(gender)) return selected.filter((g) => g !== gender);
   if (gender === "prefer_not_to_say") return [gender];
   return [...selected.filter((g) => g !== "prefer_not_to_say"), gender];
+}
+
+export function togglePronoun(
+  selected: Pronoun[],
+  pronoun: Pronoun,
+): Pronoun[] {
+  if (selected.includes(pronoun)) return selected.filter((p) => p !== pronoun);
+  return [...selected, pronoun];
 }
