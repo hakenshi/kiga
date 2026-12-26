@@ -20,7 +20,7 @@ import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
 import { ThemeProvider, useThemeColors } from "@/components/theme-provider";
 import { ToastBanner } from "@/components/toast-banner";
 import { bundledFontFamilies, defaultFontName } from "@/lib/data/fonts";
-import { initDb } from "@/lib/db";
+import { initApp } from "@/lib/init-app";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { useThemeSwitcher } from "@/stores/theme-switcher-store";
 import { SQLiteProvider } from "expo-sqlite";
@@ -70,7 +70,7 @@ export default function RootLayout() {
       <Suspense fallback={null}>
         <SQLiteProvider
           databaseName="kiga.db"
-          onInit={initDb}
+          onInit={initApp}
           assetSource={{ assetId: require("../../assets/seed.db") }}
           useSuspense
         >

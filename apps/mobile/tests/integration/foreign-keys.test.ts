@@ -36,6 +36,13 @@ const realDbModule = "../../src/lib/db/index.ts?real";
 const { initDb }: typeof import("../../src/lib/db") = await import(
   realDbModule
 );
+mock.module("@/lib/db", () => ({
+  default: testDb,
+  db: testDb,
+  expo: sqlite,
+  initDb,
+}));
+const { initApp } = await import("../../src/lib/init-app");
 
 // Só a parte da API do expo-sqlite que o initDb e o Drizzle usam.
 function asExpoDatabase(database: Database) {
@@ -85,7 +92,7 @@ test("initDb migra um banco novo e termina com as foreign keys ligadas", async (
   database.close();
 });
 
-test("initDb apaga de vez as notas que já estavam excluídas", async () => {
+test("initApp apaga de vez as notas que já estavam excluídas", async () => {
   const { owner } = seedUsers();
   testDb
     .insert(notes)
@@ -95,7 +102,7 @@ test("initDb apaga de vez as notas que já estavam excluídas", async () => {
     ])
     .run();
 
-  await initDb(asExpoDatabase(sqlite));
+  await initApp(asExpoDatabase(sqlite));
 
   expect(testDb.select().from(notes).all()).toMatchObject([
     { content: "fica" },
