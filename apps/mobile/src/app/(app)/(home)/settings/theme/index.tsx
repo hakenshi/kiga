@@ -55,7 +55,7 @@ export default function ThemePage() {
   return (
     <SettingsShell>
       <SettingsHeader>
-        <Link asChild href="/(app)/(home)/settings">
+        <Link asChild href="/settings">
           <Pressable hitSlop={10}>
             <ArrowLeftIcon size={16} color={colors.mutedForeground} />
           </Pressable>

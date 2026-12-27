@@ -136,7 +136,7 @@ export default function NewThemePage() {
     <SettingsShell>
       <SettingsHeader justify="between">
         <HStack className="items-center" space="sm">
-          <Link asChild href="/(app)/(home)/settings/theme">
+          <Link asChild href="/settings/theme">
             <Pressable hitSlop={10}>
               <ArrowLeftIcon size={16} color={appColors.mutedForeground} />
             </Pressable>
@@ -252,7 +252,7 @@ export default function NewThemePage() {
                       key={i}
                       className="flex-1"
                       href={{
-                        pathname: "/(app)/(home)/settings/theme/color",
+                        pathname: "/settings/theme/color",
                         params: { field, title },
                       }}
                     >

@@ -242,7 +242,7 @@ export default function ListPage() {
   return (
     <SettingsShell>
       <SettingsHeader>
-        <Link href="/(app)/(home)/settings" asChild>
+        <Link href="/settings" asChild>
           <Pressable accessibilityLabel="Voltar às configurações" hitSlop={13}>
             <ArrowLeftIcon size={18} color={colors.foreground} />
           </Pressable>

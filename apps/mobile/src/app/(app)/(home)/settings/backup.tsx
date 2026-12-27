@@ -21,7 +21,7 @@ export default function BackupPage() {
   return (
     <SettingsShell>
       <SettingsHeader>
-        <Link href="/(app)/(home)/settings">
+        <Link href="/settings">
           <ArrowLeftIcon size={16} color={colors.mutedForeground} />
         </Link>
         <Text weight="bold" size="lg">

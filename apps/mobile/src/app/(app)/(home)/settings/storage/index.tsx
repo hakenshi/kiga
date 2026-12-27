@@ -37,7 +37,7 @@ export default function DataPage() {
   return (
     <SettingsShell>
       <SettingsHeader>
-        <Link asChild href="/(app)/(home)/settings">
+        <Link asChild href="/settings">
           <Pressable accessibilityLabel="Voltar às configurações" hitSlop={10}>
             <ArrowLeftIcon size={16} color={colors.mutedForeground} />
           </Pressable>
