@@ -46,7 +46,6 @@ import {
 import { useState } from "react";
 import { Text } from "@/components/ui/text";
 import { FlatList, Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 function formatDifference(start: Date, end: Date): string {
   const days = differenceInDays(end, start);
 
@@ -69,10 +68,8 @@ function formatDifference(start: Date, end: Date): string {
   return `+${minutes}m depois`;
 }
 export default function ViewNotePage() {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const colors = useThemeColors();
-
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
   const { note } = useViewedNote(noteId);
   const remove = useMutation(noteMutations.delete());
@@ -91,10 +88,7 @@ export default function ViewNotePage() {
 
   return (
     <VStack className="flex-1 bg-background">
-      <View
-        style={{ paddingTop: insets.top }}
-        className="bg-card border-b border-border/90"
-      >
+      <View className="bg-card border-b border-border/90">
         <HStack className="px-4 h-14 items-center justify-between">
           <HStack className="items-center gap-3">
             <Pressable
@@ -115,7 +109,6 @@ export default function ViewNotePage() {
         className="flex-1"
         data={note.thread}
         keyExtractor={({ reply }) => String(reply.id)}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 72 }}
         ListHeaderComponent={
           <>
             <NoteShell note={note}>
@@ -129,7 +122,6 @@ export default function ViewNotePage() {
                 {note.content.length > 0 && <Content />}
                 <ImageCarousel images={note.noteImages} />
                 <NoteTagsShell>
-                  <MoodTags size="xs" />
                   <ThoughtTags size="xs" />
                   <EmotionTags size="xs" />
                   <ReactionTags size="xs" />
@@ -261,10 +253,7 @@ export default function ViewNotePage() {
         </Drawer>
       )}
 
-      <View
-        style={{ paddingBottom: insets.bottom + 8 }}
-        className="absolute bottom-0 left-0 right-0 bg-card border-t border-border/90 px-4 pt-2.5"
-      >
+      <View className="absolute bottom-0 left-0 right-0 bg-card border-t border-border/90 px-4 pt-2.5">
         <Link href={`/home/reply-note/${note.id}`} push asChild>
           <Pressable className="bg-secondary rounded-full px-4 py-2.5 flex-row items-center justify-between active:opacity-75">
             <Text variant="muted">Continuar esta nota...</Text>

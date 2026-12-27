@@ -166,7 +166,6 @@ function ProfileNoteList({
             {item.content.length > 0 && <Content />}
             <ImageCarousel images={item.noteImages} />
             <NoteTagsShell>
-              <MoodTags />
               <ThoughtTags />
               <EmotionTags />
               <ReactionTags />
