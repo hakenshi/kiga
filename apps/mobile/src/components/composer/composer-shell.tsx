@@ -16,7 +16,7 @@ import {
   selectDraftWordCount,
   type NoteDraftState,
 } from "@/stores/note-draft";
-import type { PropsWithChildren, ReactNode } from "react";
+import { useEffect, type PropsWithChildren, type ReactNode } from "react";
 import { useStore, type StoreApi } from "zustand";
 
 type DraftStore = Pick<
@@ -59,6 +59,10 @@ export default function ComposerShell({
   const imageCount = useStore(draftStore, (state) =>
     selectDraftImageCount(draft ?? state),
   );
+
+  useEffect(() => {
+    draftStore.getState().revalidate();
+  }, [draftStore]);
 
   const pick = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
