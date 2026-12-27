@@ -123,7 +123,7 @@ export default function SettingsPage() {
         <Button
           onPress={() => {
             useAuthStore.getState().logout();
-            router.push("/");
+            router.replace("/");
           }}
           variant="destructive"
         >

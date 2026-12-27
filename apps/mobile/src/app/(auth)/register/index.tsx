@@ -59,7 +59,7 @@ export default function NamePage() {
 
   const handleBack = () => {
     reset();
-    router.push("/");
+    router.replace("/");
   };
 
   return (

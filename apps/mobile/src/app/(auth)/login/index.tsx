@@ -45,7 +45,7 @@ export default function LoginPage() {
 
   const submit = (data: LoginSchema) => {
     login.mutate(data, {
-      onSuccess: () => router.navigate("/home"),
+      onSuccess: () => router.replace("/home"),
     });
   };
 
