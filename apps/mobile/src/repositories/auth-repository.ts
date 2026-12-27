@@ -8,9 +8,6 @@ import {
   userGenders,
   userPronouns,
   users,
-  type Gender,
-  type ProfileImageType,
-  type Pronoun,
 } from "@/lib/db/schema";
 import {
   userInsertBaseSchema,

@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import type { BannerColor, Gender, Pronoun } from "@/lib/db/schema";
 import { queryClient } from "@/lib/query-client";
 import { AuthRepository } from "@/repositories/auth-repository";
 

@@ -3,7 +3,6 @@ import { readInitialData } from "@/lib/query-client";
 import { AuthRepository } from "@/repositories/auth-repository";
 import { ThemeRepository } from "@/repositories/theme-repository";
 import { themeKeys } from "./keys";
-import { ThemeVariant } from "@/lib/db/schema";
 
 export const themeQueries = {
   list: (userId: number | null, variant: ThemeVariant) => {

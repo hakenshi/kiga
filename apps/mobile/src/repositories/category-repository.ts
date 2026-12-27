@@ -3,7 +3,6 @@ import { DatabaseException } from "@/lib/exceptions/database/index.exception";
 import {
   behaviors,
   categories,
-  CategoryType,
   emotions,
   reactions,
 } from "@/lib/db/schema";

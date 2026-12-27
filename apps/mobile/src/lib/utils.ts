@@ -1,6 +1,5 @@
 import { format, isThisYear, isToday, isValid } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import type { Gender, Pronoun } from "@/lib/db/schema";
 
 export function formatNoteDate(
   rawDate?: Date | string | number | null,

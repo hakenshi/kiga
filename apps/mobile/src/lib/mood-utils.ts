@@ -6,7 +6,6 @@ import {
   Smile,
   type LucideIcon,
 } from "lucide-react-native";
-import type { ThemeVariant } from "@/lib/db/schema";
 
 export type MoodLevel = 0 | 1 | 2 | 3 | 4 | 5;
 

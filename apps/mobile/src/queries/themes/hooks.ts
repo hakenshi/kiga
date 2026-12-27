@@ -1,7 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { themeMutations } from "./mutations";
 import { themeQueries } from "./queries";
-import { ThemeVariant } from "@/lib/db/schema";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function useThemes(variant: ThemeVariant) {

@@ -8,38 +8,15 @@ import {
   type AnySQLiteColumn,
 } from "drizzle-orm/sqlite-core";
 
-export const genderEnum = [
-  "male",
-  "female",
-  "non_binary",
-  "other",
-  "prefer_not_to_say",
-] as const;
-export type Gender = (typeof genderEnum)[number];
-
-export const pronounEnum = ["he_him", "she_her", "they_them", "other"] as const;
-export type Pronoun = (typeof pronounEnum)[number];
-
-export const bannerColorEnum = [
-  "#18181B",
-  "#1E3A5F",
-  "#14532D",
-  "#4C1D95",
-  "#7C2D12",
-] as const;
-export type BannerColor = (typeof bannerColorEnum)[number];
-
-export const profileImageTypeEnum = ["avatar", "banner"] as const;
-export type ProfileImageType = (typeof profileImageTypeEnum)[number];
-
-export const noteTypeEnum = ["note", "reply", "repost"] as const;
-export type NoteType = (typeof noteTypeEnum)[number];
-
-export const categoryTypeEnum = ["emotion", "reaction", "behavior"] as const;
-export type CategoryType = (typeof categoryTypeEnum)[number];
-
-export const themeVariantEnum = ["light", "dark"] as const;
-export type ThemeVariant = (typeof themeVariantEnum)[number];
+import {
+  bannerColorEnum,
+  categoryTypeEnum,
+  genderEnum,
+  noteTypeEnum,
+  profileImageTypeEnum,
+  pronounEnum,
+  themeVariantEnum,
+} from "./enums";
 
 export const seeds = sqliteTable("seeds", {
   version: integer().primaryKey(),

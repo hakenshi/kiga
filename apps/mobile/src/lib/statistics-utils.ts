@@ -1,7 +1,6 @@
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Meh, type LucideIcon } from "lucide-react-native";
-import type { ThemeVariant } from "@/lib/db/schema";
 import {
   HEATMAP_LEGEND_LEVELS,
   HEATMAP_MOOD_COLORS,

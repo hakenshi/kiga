@@ -1,4 +1,3 @@
-import type { CategoryType } from "@/lib/db/schema";
 
 export const categoryKeys = {
   all: (userId: number) => ["categories", userId] as const,

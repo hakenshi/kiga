@@ -1,5 +1,4 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { CategoryType } from "@/lib/db/schema";
 import { readInitialData } from "@/lib/query-client";
 import { AuthRepository } from "@/repositories/auth-repository";
 import { CategoryRepository } from "@/repositories/category-repository";

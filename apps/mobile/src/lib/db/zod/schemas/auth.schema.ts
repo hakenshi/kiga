@@ -15,11 +15,10 @@ import {
 import {
   bannerColorEnum,
   genderEnum,
-  profileImages,
   profileImageTypeEnum,
   pronounEnum,
-  users,
-} from "../../schema";
+} from "../../enums";
+import { profileImages, users } from "../../schema";
 import { behaviorSelectSchema } from "./behavior/index.schema";
 import { categorySelectSchema } from "./category/index.schema";
 import { emotionSelectSchema } from "./emotion/index.schema";

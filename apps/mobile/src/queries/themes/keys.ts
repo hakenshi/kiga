@@ -1,4 +1,3 @@
-import type { ThemeVariant } from "@/lib/db/schema";
 
 export const themeKeys = {
   root: ["themes"] as const,
