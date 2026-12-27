@@ -2,19 +2,11 @@ import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { useNoteStats } from "@/queries/notes/hooks";
 import ProfileShell from "./index";
-import ProfileTabs, { type ProfileTab } from "./tabs";
 import ProfileUserShell from "./user";
 import ProfileUser from "./user/profile";
 
-interface ProfileHeaderProps {
-  activeTab: ProfileTab;
-  onTabChange: (tab: ProfileTab) => void;
-}
+export default function ProfileHeader() {
 
-export default function ProfileHeader({
-  activeTab,
-  onTabChange,
-}: ProfileHeaderProps) {
   const stats = useNoteStats();
 
   return (
@@ -57,8 +49,6 @@ export default function ProfileHeader({
           </Text>
         </HStack>
       </HStack>
-
-      <ProfileTabs value={activeTab} onChange={onTabChange} />
     </ProfileShell>
   );
 }
