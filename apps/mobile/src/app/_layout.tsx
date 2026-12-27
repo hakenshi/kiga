@@ -1,23 +1,24 @@
 import "../../global.css";
 
-import { SplashScreen, Stack } from "expo-router";
+import { SplashScreen } from "expo-router";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Suspense } from "react";
 import {
-    PlusJakartaSans_400Regular,
-    PlusJakartaSans_500Medium,
-    PlusJakartaSans_600SemiBold,
-    PlusJakartaSans_700Bold,
-    PlusJakartaSans_800ExtraBold,
+  PlusJakartaSans_400Regular,
+  PlusJakartaSans_500Medium,
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+  PlusJakartaSans_800ExtraBold,
 } from "@expo-google-fonts/plus-jakarta-sans";
 import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono/400Regular";
 import { Newsreader_400Regular } from "@expo-google-fonts/newsreader/400Regular";
 import { useFonts } from "expo-font";
 
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
-import { ThemeProvider, useThemeColors } from "@/components/theme/theme-provider";
+import { ThemeProvider } from "@/components/theme/theme-provider";
+import ThemedStack from "@/components/theme/themed-stack";
 import { ToastBanner } from "@/components/toast-banner";
 import { bundledFontFamilies, defaultFontName } from "@/lib/data/fonts";
 import { initApp } from "@/lib/init-app";
@@ -28,20 +29,6 @@ import { SQLiteProvider } from "expo-sqlite";
 export { default as ErrorBoundary } from "@/components/error-boundry";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-
-function ThemedStack() {
-  const colors = useThemeColors();
-
-  return (
-    <Stack
-      screenOptions={{
-        animation: "none",
-        headerShown: false,
-        contentStyle: { backgroundColor: colors.background },
-      }}
-    />
-  );
-}
 
 export default function RootLayout() {
   const themeMode = useThemeSwitcher((s) => s.mode);
@@ -84,7 +71,6 @@ export default function RootLayout() {
               </GluestackUIProvider>
             </ThemeProvider>
           </QueryClientProvider>
-
         </SQLiteProvider>
       </Suspense>
     </GestureHandlerRootView>

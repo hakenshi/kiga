@@ -1,6 +1,6 @@
+import ThemedStack from "@/components/theme/themed-stack";
 import { useAuthStore } from "@/stores/auth-store";
-import { Redirect, Stack } from "expo-router";
-
+import { Redirect } from "expo-router";
 export default function AppLayout() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const user = useAuthStore((s) => s.user);
@@ -9,5 +9,5 @@ export default function AppLayout() {
     return <Redirect href="/(auth)/login" />;
   }
 
-  return <Stack screenOptions={{ animation: "none", headerShown: false }} />;
+  return <ThemedStack />;
 }
