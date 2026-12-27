@@ -67,23 +67,23 @@ const COLOR_ROWS: readonly (readonly {
   field: ThemeColorField;
   title: string;
 }[])[] = [
-  [
-    { field: "background", title: "Fundo" },
-    { field: "card", title: "Superfície" },
-  ],
-  [
-    { field: "foreground", title: "Texto" },
-    { field: "mutedForeground", title: "Texto secundário" },
-  ],
-  [
-    { field: "primary", title: "Botões" },
-    { field: "primaryForeground", title: "Texto dos botões" },
-  ],
-  [
-    { field: "border", title: "Borda" },
-    { field: "secondary", title: "Secundário" },
-  ],
-];
+    [
+      { field: "background", title: "Fundo" },
+      { field: "card", title: "Superfície" },
+    ],
+    [
+      { field: "foreground", title: "Texto" },
+      { field: "mutedForeground", title: "Texto secundário" },
+    ],
+    [
+      { field: "primary", title: "Botões" },
+      { field: "primaryForeground", title: "Texto dos botões" },
+    ],
+    [
+      { field: "border", title: "Borda" },
+      { field: "secondary", title: "Secundário" },
+    ],
+  ];
 
 const DRAFT_VARIANTS: readonly ThemeVariant[] = ["light", "dark"];
 
