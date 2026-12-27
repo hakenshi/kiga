@@ -17,7 +17,6 @@ import {
   monochromeLight,
   type ThemeColors,
 } from "@/lib/data/themes";
-import type { ThemeVariant } from "@/lib/db/schema";
 import { useThemes } from "@/queries/themes/hooks";
 import {
   useThemeSwitcher,

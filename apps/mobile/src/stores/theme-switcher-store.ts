@@ -1,4 +1,3 @@
-import type { ThemeVariant } from "@/lib/db/schema";
 import Storage from "expo-sqlite/kv-store";
 import { create } from "zustand";
 import {

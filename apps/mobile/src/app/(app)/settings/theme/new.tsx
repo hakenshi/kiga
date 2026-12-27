@@ -26,7 +26,6 @@ import { Input, InputField } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { themeInsertSchema } from "@/lib/db/zod/schemas/theme/index.schema";
-import type { ThemeVariant } from "@/lib/db/schema";
 import { useCreateTheme, useUpdateTheme } from "@/queries/themes/hooks";
 import {
   useNewThemeCacheStore,

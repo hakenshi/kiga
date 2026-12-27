@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { sessions, themes, ThemeVariant, users } from "@/lib/db/schema";
+import { sessions, themes, users } from "@/lib/db/schema";
 import {
   themeBaseInsertSchema,
   themesUpdateSchema,
