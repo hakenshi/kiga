@@ -207,7 +207,6 @@ type TabsListProps = React.ComponentPropsWithRef<typeof View> & {
   snapToCenter?: boolean;
   onKeyDown?: React.KeyboardEventHandler<HTMLElement>;
 };
-
 function TabsList({
   ref,
   className,

@@ -4,6 +4,7 @@ import { Text } from "@/components/ui/text";
 import { Pressable } from "react-native";
 import { useNote } from "../note-context";
 import { Button, ButtonText } from "@/components/ui/button";
+
 export default function Content() {
   const [expand, setExpand] = useState(false);
   const maxChars = 400;
