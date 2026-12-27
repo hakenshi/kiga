@@ -6,7 +6,7 @@ import { Pressable } from "react-native";
 import SettingsShell from "@/components/settings";
 import SettingsContent from "@/components/settings/content";
 import SettingsHeader from "@/components/settings/header";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import {
   AlertDialog,
   AlertDialogBackdrop,

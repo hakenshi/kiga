@@ -8,7 +8,7 @@ import {
   Trash2,
   X,
 } from "lucide-react-native";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import NavButton from "@/components/common/nav-button";
 import {
@@ -242,11 +242,10 @@ export default function EmotionsDrawer({
           <HStack space="sm" className="mb-2">
             <Pressable
               onPress={() => toggleForm("item")}
-              className={`flex-1 h-10 rounded-xl flex-row items-center justify-center gap-1.5 border ${
-                activeForm === "item"
+              className={`flex-1 h-10 rounded-xl flex-row items-center justify-center gap-1.5 border ${activeForm === "item"
                   ? "bg-primary border-primary"
                   : "bg-card border-border/85"
-              }`}
+                }`}
             >
               <Plus
                 size={15}
@@ -272,11 +271,10 @@ export default function EmotionsDrawer({
 
             <Pressable
               onPress={() => toggleForm("category")}
-              className={`flex-1 h-10 rounded-xl flex-row items-center justify-center gap-1.5 border ${
-                activeForm === "category"
+              className={`flex-1 h-10 rounded-xl flex-row items-center justify-center gap-1.5 border ${activeForm === "category"
                   ? "bg-primary border-primary"
                   : "bg-card border-border/85"
-              }`}
+                }`}
             >
               <FolderPlus
                 size={15}
@@ -362,11 +360,10 @@ export default function EmotionsDrawer({
                             onPress={() =>
                               field.onChange(isSelected ? null : id)
                             }
-                            className={`flex-row items-center h-7 rounded-lg px-2.5 gap-1 border ${
-                              isSelected
+                            className={`flex-row items-center h-7 rounded-lg px-2.5 gap-1 border ${isSelected
                                 ? "bg-blue-50 border-blue-900"
                                 : "bg-card border-border/85"
-                            }`}
+                              }`}
                           >
                             {isSelected && <Check size={12} color="#1E4E8C" />}
                             <Text

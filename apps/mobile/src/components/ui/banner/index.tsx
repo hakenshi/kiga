@@ -4,7 +4,7 @@ import { StyleSheet, View, type ColorValue } from "react-native";
 import { Image, type ImageProps } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { tva, type VariantProps } from "@gluestack-ui/utils/nativewind-utils";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { resolveBannerGradient } from "@/lib/data/colors";
 
 type GradientColors = readonly [ColorValue, ColorValue, ...ColorValue[]];
@@ -16,7 +16,7 @@ interface BannerContextValue {
 
 const BannerContext = React.createContext<BannerContextValue>({
   imageLoaded: false,
-  setImageLoaded: () => {},
+  setImageLoaded: () => { },
 });
 
 const bannerStyle = tva({
@@ -104,8 +104,8 @@ BannerFallback.displayName = "BannerFallback";
 type BannerImageSource =
   | number
   | {
-      uri?: string | null;
-    };
+    uri?: string | null;
+  };
 
 type IBannerImageProps = Omit<ImageProps, "source"> &
   VariantProps<typeof bannerImageStyle> & {

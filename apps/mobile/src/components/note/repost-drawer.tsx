@@ -16,7 +16,7 @@ import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { Pencil, RefreshCcw } from "lucide-react-native";
 import { noteMutations } from "@/queries/notes/mutations";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { useNote } from "./note-context";
 
 function RevisitAction({

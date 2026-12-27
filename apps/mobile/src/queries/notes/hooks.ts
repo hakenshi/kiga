@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import {
   useResolvedThemeVariant,
   useThemeColors,
-} from "@/components/theme-provider";
+} from "@/components/theme/theme-provider";
 import { resolveMoodConfig } from "@/lib/mood-utils";
 import { buildStatisticsViewModel } from "@/lib/statistics-utils";
 import { formatNoteDate } from "@/lib/utils";

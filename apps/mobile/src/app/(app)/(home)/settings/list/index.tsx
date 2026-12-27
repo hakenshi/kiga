@@ -5,7 +5,7 @@ import ItemDrawer, {
 } from "@/components/settings/list/item-drawer";
 import SettingsHeader from "@/components/settings/header";
 import SettingsItem from "@/components/settings/list/item";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import {
   Tabs,
   TabsIndicator,

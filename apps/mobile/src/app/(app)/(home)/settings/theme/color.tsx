@@ -1,5 +1,5 @@
 import ThemeColorPicker from "@/components/settings/theme/color-picker";
-import { ThemeScope, useThemeColors } from "@/components/theme-provider";
+import { ThemeScope, useThemeColors } from "@/components/theme/theme-provider";
 import {
   Avatar,
   AvatarFallbackText,

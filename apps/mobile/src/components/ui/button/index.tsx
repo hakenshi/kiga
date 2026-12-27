@@ -1,5 +1,5 @@
 "use client";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { createButton } from "@gluestack-ui/core/button/creator";
 import { UIIcon } from "@gluestack-ui/core/icon/creator";
 import {
@@ -271,7 +271,7 @@ const ButtonIcon = React.forwardRef<
   const resolvedColor =
     color ??
     variantIconColors[
-      (parentVariant as keyof typeof variantIconColors) ?? "default"
+    (parentVariant as keyof typeof variantIconColors) ?? "default"
     ] ??
     colors.primaryForeground;
 

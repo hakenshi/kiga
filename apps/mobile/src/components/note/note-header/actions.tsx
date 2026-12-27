@@ -23,7 +23,7 @@ import {
 import { useState } from "react";
 import { Text } from "@/components/ui/text";
 import { Pressable } from "react-native";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { useNote } from "../note-context";
 import MoodTags from "../note-body/note-tags/mood-tags";
 export default function Actions() {

@@ -1,7 +1,7 @@
 import SettingsShell from "@/components/settings";
 import SettingsContent from "@/components/settings/content";
 import SettingsHeader from "@/components/settings/header";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import {
   FormControl,

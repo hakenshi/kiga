@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 
 interface Props {
   size?: "sm" | "md" | "lg" | "xl";

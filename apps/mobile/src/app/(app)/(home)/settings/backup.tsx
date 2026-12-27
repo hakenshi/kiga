@@ -8,7 +8,7 @@ export default function BackupPage() {
 import SettingsShell from "@/components/settings";
 import SettingsContent from "@/components/settings/content";
 import SettingsHeader from "@/components/settings/header";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import { DownloadIcon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";

@@ -26,7 +26,7 @@ import { Text } from "@/components/ui/text";
 import {
   useResolvedThemeVariant,
   useThemeColors,
-} from "@/components/theme-provider";
+} from "@/components/theme/theme-provider";
 import {
   useActivateTheme,
   useDeleteTheme,

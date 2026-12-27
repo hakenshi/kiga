@@ -1,4 +1,4 @@
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
@@ -44,12 +44,12 @@ const ASPECT_PRESETS: {
   label: string;
   ratio: number | null;
 }[] = [
-  { id: "free", label: "Livre", ratio: null },
-  { id: "original", label: "Original", ratio: null },
-  { id: "1:1", label: "1:1", ratio: 1 },
-  { id: "4:5", label: "4:5", ratio: 4 / 5 },
-  { id: "16:9", label: "16:9", ratio: 16 / 9 },
-];
+    { id: "free", label: "Livre", ratio: null },
+    { id: "original", label: "Original", ratio: null },
+    { id: "1:1", label: "1:1", ratio: 1 },
+    { id: "4:5", label: "4:5", ratio: 4 / 5 },
+    { id: "16:9", label: "16:9", ratio: 16 / 9 },
+  ];
 
 function computeAspectCropBox(w: number, h: number, ratio: number): CropBox {
   let boxW = w;
@@ -682,9 +682,8 @@ export default function ImageCropperModal({
                   <Pressable
                     key={item.id}
                     onPress={() => applyAspectPreset(item.id)}
-                    className={`flex-1 py-2 rounded-xl items-center justify-center flex-row gap-1 ${
-                      isSelected ? "bg-primary" : "bg-transparent"
-                    }`}
+                    className={`flex-1 py-2 rounded-xl items-center justify-center flex-row gap-1 ${isSelected ? "bg-primary" : "bg-transparent"
+                      }`}
                   >
                     {item.id === "free" ? (
                       <SlidersHorizontal

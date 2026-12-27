@@ -1,5 +1,5 @@
 "use client";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import {
   tva,
   useStyleContext,

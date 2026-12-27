@@ -3,7 +3,7 @@ import BehaviorsDrawer from "@/components/composer/drawers/behaviors-drawer";
 import EmotionsDrawer from "@/components/composer/drawers/emotions-drawer";
 import ReactionsDrawer from "@/components/composer/drawers/reactions-drawer";
 import ThoughtsDrawer from "@/components/composer/drawers/thoughts-drawer";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
 import { ImageIcon, Lock } from "lucide-react-native";

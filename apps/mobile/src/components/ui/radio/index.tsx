@@ -1,5 +1,5 @@
 "use client";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { UIIcon } from "@gluestack-ui/core/icon/creator";
 import { createRadio } from "@gluestack-ui/core/radio/creator";
 import type { VariantProps } from "@gluestack-ui/utils/nativewind-utils";
@@ -24,8 +24,8 @@ const UIRadio = createRadio({
   Root: (Platform.OS === "web"
     ? withStyleContext(View, SCOPE)
     : withStyleContext(Pressable, SCOPE)) as ReturnType<
-    typeof withStyleContext<typeof Pressable>
-  >,
+      typeof withStyleContext<typeof Pressable>
+    >,
   Group: View,
   Icon: StyledIcon,
   Indicator: View,

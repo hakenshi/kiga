@@ -14,7 +14,7 @@ import SettingsContent from "@/components/settings/content";
 import SettingsHeader from "@/components/settings/header";
 import ThemeSwitcher from "@/components/settings/theme-switcher";
 import ThemeColorSelector from "@/components/settings/theme/color-selector";
-import { ThemeScope, useThemeColors } from "@/components/theme-provider";
+import { ThemeScope, useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import {
   FormControl,

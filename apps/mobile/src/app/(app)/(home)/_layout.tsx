@@ -1,5 +1,5 @@
 import Logo from "@/components/common/logo";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import {
   Button,
   ButtonGroup,

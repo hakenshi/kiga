@@ -1,5 +1,5 @@
 import { RefreshCcw } from "lucide-react-native";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Text } from "@/components/ui/text";
 import { Pressable, PressableProps } from "react-native";
 

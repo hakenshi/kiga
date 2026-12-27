@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { Pressable } from "react-native";
 import { ImageCarousel } from "@/components/image-carousel";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { formatNoteDate } from "@/lib/utils";

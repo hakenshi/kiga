@@ -1,5 +1,5 @@
 import { HStack } from "@/components/ui/hstack";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { ChevronRightIcon } from "lucide-react-native";

@@ -1,4 +1,4 @@
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { selectAvatarUrl, useAuthStore } from "@/stores/auth-store";
 import { Avatar, AvatarImage, AvatarFallbackText } from "../ui/avatar";
 import { HStack } from "../ui/hstack";

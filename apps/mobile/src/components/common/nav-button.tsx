@@ -1,4 +1,4 @@
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Text } from "@/components/ui/text";
 import { usePathname } from "expo-router";
 import { LucideIcon } from "lucide-react-native";
@@ -30,9 +30,8 @@ export default function NavButton({
   return (
     <Pressable
       onPress={onPress}
-      className={`flex-1 items-center justify-center py-2 px-1 rounded-2xl active:opacity-70 ${
-        isActive ? "bg-secondary" : ""
-      } ${className ?? ""}`}
+      className={`flex-1 items-center justify-center py-2 px-1 rounded-2xl active:opacity-70 ${isActive ? "bg-secondary" : ""
+        } ${className ?? ""}`}
     >
       <View className="w-7 h-6 items-center justify-center relative">
         <Icon

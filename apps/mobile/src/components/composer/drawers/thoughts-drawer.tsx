@@ -1,6 +1,6 @@
 import { Brain, Check, Plus, Search, Trash2, X } from "lucide-react-native";
 import NavButton from "@/components/common/nav-button";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import {
   Drawer,

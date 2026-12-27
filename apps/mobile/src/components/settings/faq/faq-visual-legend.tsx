@@ -3,7 +3,7 @@ import { View } from "react-native";
 import {
   useResolvedThemeVariant,
   useThemeColors,
-} from "@/components/theme-provider";
+} from "@/components/theme/theme-provider";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";

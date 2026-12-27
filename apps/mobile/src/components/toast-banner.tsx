@@ -1,4 +1,4 @@
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { useToastStore } from "@/stores/toast-store";
 import { AlertCircle, Info, X } from "lucide-react-native";
 import { memo } from "react";

@@ -1,5 +1,5 @@
 import React from "react";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { createIcon } from "@gluestack-ui/core/icon/creator";
 import { Path } from "react-native-svg";
 import { tva } from "@gluestack-ui/utils/nativewind-utils";
@@ -15,7 +15,7 @@ export const UIIcon = createIcon({
   Root: PrimitiveIcon,
 }) as React.ForwardRefExoticComponent<
   React.ComponentPropsWithoutRef<typeof PrimitiveIcon> &
-    React.RefAttributes<React.ComponentRef<typeof Svg>>
+  React.RefAttributes<React.ComponentRef<typeof Svg>>
 >;
 
 const iconStyle = tva({
@@ -91,7 +91,7 @@ const createIconUI = ({ ...props }: ParameterTypes) => {
     ...props,
   }) as React.ForwardRefExoticComponent<
     React.ComponentPropsWithoutRef<typeof PrimitiveIcon> &
-      React.RefAttributes<React.ComponentRef<typeof Svg>>
+    React.RefAttributes<React.ComponentRef<typeof Svg>>
   >;
 
   return React.forwardRef<React.ComponentRef<typeof Svg>>(function UIIcon(

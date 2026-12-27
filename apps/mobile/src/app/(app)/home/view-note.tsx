@@ -19,7 +19,7 @@ import Fixed from "@/components/note/note-header/fixed";
 import Repost from "@/components/note/note-header/repost";
 import NoteShell from "@/components/note/note-shell";
 import { RepostDrawer } from "@/components/note/repost-drawer";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import {
   Drawer,
   DrawerBackdrop,

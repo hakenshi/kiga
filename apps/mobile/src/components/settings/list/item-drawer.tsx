@@ -1,4 +1,4 @@
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import {
   Drawer,

@@ -17,7 +17,7 @@ import { Newsreader_400Regular } from "@expo-google-fonts/newsreader/400Regular"
 import { useFonts } from "expo-font";
 
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
-import { ThemeProvider, useThemeColors } from "@/components/theme-provider";
+import { ThemeProvider, useThemeColors } from "@/components/theme/theme-provider";
 import { ToastBanner } from "@/components/toast-banner";
 import { bundledFontFamilies, defaultFontName } from "@/lib/data/fonts";
 import { initApp } from "@/lib/init-app";

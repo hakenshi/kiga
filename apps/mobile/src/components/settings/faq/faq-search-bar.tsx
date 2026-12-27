@@ -1,6 +1,6 @@
 import { SearchIcon, XIcon } from "lucide-react-native";
 import { Pressable, ScrollView } from "react-native";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { HStack } from "@/components/ui/hstack";
 import { Input, InputField, InputIcon } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
@@ -64,11 +64,10 @@ export default function FaqSearchBar() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
                   onPress={() => selectCategory(tab.id)}
-                  className={`rounded-full border px-3 py-1.5 active:opacity-80 ${
-                    isSelected
+                  className={`rounded-full border px-3 py-1.5 active:opacity-80 ${isSelected
                       ? "bg-primary border-primary"
                       : "bg-secondary border-border/85"
-                  }`}
+                    }`}
                 >
                   <Text
                     size="xs"

@@ -1,4 +1,4 @@
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { PlusIcon } from "lucide-react-native";
 import { Pressable, PressableProps } from "react-native";
 export default function FloatingActionButton({ ...rest }: PressableProps) {

@@ -1,4 +1,4 @@
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { X } from "lucide-react-native";
 import { View, Pressable } from "react-native";
 

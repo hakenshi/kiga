@@ -24,7 +24,7 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ImageCropperModal from "@/components/composer/drawers/image-cropper-modal";
 import ProfileBackground from "@/components/profile/background";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import {
   Avatar,
   AvatarFallbackText,
@@ -426,11 +426,10 @@ export default function EditProfilePage() {
                           onPress={() =>
                             onChange(toggleGender(selected, option.value))
                           }
-                          className={`px-3.5 py-2 rounded-full border items-center justify-center ${
-                            isSelected
+                          className={`px-3.5 py-2 rounded-full border items-center justify-center ${isSelected
                               ? "bg-primary border-primary"
                               : "bg-secondary border-border/85"
-                          }`}
+                            }`}
                         >
                           <Text
                             weight={isSelected ? "semibold" : "medium"}
@@ -472,11 +471,10 @@ export default function EditProfilePage() {
                           onPress={() =>
                             onChange(togglePronoun(selected, option.value))
                           }
-                          className={`px-3.5 py-2 rounded-full border items-center justify-center ${
-                            isSelected
+                          className={`px-3.5 py-2 rounded-full border items-center justify-center ${isSelected
                               ? "bg-primary border-primary"
                               : "bg-secondary border-border/85"
-                          }`}
+                            }`}
                         >
                           <Text
                             weight={isSelected ? "semibold" : "medium"}

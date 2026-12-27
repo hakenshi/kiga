@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { createInput } from "@gluestack-ui/core/input/creator";
 import { View, Pressable, TextInput } from "react-native";
 import { tva } from "@gluestack-ui/utils/nativewind-utils";

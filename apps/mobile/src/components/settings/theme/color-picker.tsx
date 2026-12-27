@@ -1,7 +1,7 @@
 import SettingsShell from "@/components/settings";
 import SettingsContent from "@/components/settings/content";
 import SettingsHeader from "@/components/settings/header";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
@@ -85,8 +85,8 @@ export default function ThemeColorPicker({
 
     const currentShadeIndex = activeFamily
       ? activeFamily.shades.findIndex(
-          (shade) => shade.toUpperCase() === selectedHex.toUpperCase(),
-        )
+        (shade) => shade.toUpperCase() === selectedHex.toUpperCase(),
+      )
       : -1;
 
     setSelectedFamilyIndex(index);
@@ -167,11 +167,10 @@ export default function ThemeColorPicker({
                     key={shade}
                     hitSlop={4}
                     onPress={() => setSelectedHex(shade)}
-                    className={`flex-1 aspect-square rounded-full items-center justify-center ${
-                      isSelectedShade
+                    className={`flex-1 aspect-square rounded-full items-center justify-center ${isSelectedShade
                         ? "border-2 border-foreground"
                         : "border border-border/85"
-                    }`}
+                      }`}
                     style={{ backgroundColor: shade }}
                   >
                     {isSelectedShade && (
@@ -207,11 +206,10 @@ export default function ThemeColorPicker({
                     >
                       <View
                         style={{ backgroundColor: family.preview }}
-                        className={`w-10 h-10 rounded-full items-center justify-center ${
-                          isSelected
+                        className={`w-10 h-10 rounded-full items-center justify-center ${isSelected
                             ? "border-2 border-foreground"
                             : "border border-border/85"
-                        }`}
+                          }`}
                       >
                         {isSelected && (
                           <CheckIcon

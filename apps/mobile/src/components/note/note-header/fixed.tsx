@@ -1,5 +1,5 @@
 import { HStack } from "@/components/ui/hstack";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Pin } from "lucide-react-native";
 import { Text } from "@/components/ui/text";
 

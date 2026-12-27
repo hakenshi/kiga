@@ -5,7 +5,7 @@ import SettingsShell from "@/components/settings";
 import FaqArticleItem from "@/components/settings/faq/faq-article-item";
 import FaqSearchBar from "@/components/settings/faq/faq-search-bar";
 import SettingsHeader from "@/components/settings/header";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";

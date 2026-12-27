@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { noteMutations } from "@/queries/notes/mutations";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { HeartIcon } from "lucide-react-native";
 import { Text } from "@/components/ui/text";
 import { Pressable, type PressableProps } from "react-native";

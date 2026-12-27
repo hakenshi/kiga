@@ -25,7 +25,7 @@ import Repost from "./note-header/repost";
 import NoteLinkShell from "./note-link-shell";
 import { RepostDrawer } from "./repost-drawer";
 import { ImageCarousel } from "@/components/image-carousel";
-import { useThemeColors } from "@/components/theme-provider";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
 import { Sparkles } from "lucide-react-native";
