@@ -3,9 +3,10 @@ import { useState } from "react";
 import { Text } from "@/components/ui/text";
 import { Pressable } from "react-native";
 import { useNote } from "../note-context";
+import { Button, ButtonText } from "@/components/ui/button";
 export default function Content() {
   const [expand, setExpand] = useState(false);
-  const maxChars = 280;
+  const maxChars = 400;
 
   const {
     note: { content },
@@ -23,19 +24,18 @@ export default function Content() {
     !expand && shouldTruncate ? getCleanPreview(content, maxChars) : content;
 
   return (
-    <VStack space="xs">
-      <Text variant="body" size="base" className="leading-5">
+    <VStack space="lg">
+      <Text className="text-base font-medium">
         {shouldTruncate && !expand ? `${displayText}...` : displayText}
       </Text>
       {shouldTruncate && (
-        <Pressable
+        <Button
           onPress={() => setExpand((e) => !e)}
-          className="self-start py-0.5"
+          size="sm"
+          className={"self-start"}
         >
-          <Text variant="primary" size="xs" className="underline">
-            {expand ? "Mostrar menos" : "Ver mais"}
-          </Text>
-        </Pressable>
+          <ButtonText>{expand ? "Mostrar menos" : "Ver mais"}</ButtonText>
+        </Button>
       )}
     </VStack>
   );
