@@ -26,7 +26,20 @@ import Animated, {
   FadeIn,
   FadeOut,
   Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
 } from "react-native-reanimated";
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+  type GestureType,
+} from "react-native-gesture-handler";
+import { scheduleOnRN } from "react-native-worklets";
+
+const DrawerGestureContext = React.createContext<GestureType | null>(null);
 
 const SCOPE = "MODAL";
 
@@ -286,11 +299,42 @@ const DrawerBackdrop = React.forwardRef<any, IDrawerBackdropProps>(
 );
 
 const DrawerContent = React.forwardRef<any, IDrawerContentProps>(
-  function DrawerContent({ className, style, ...props }, ref) {
+  function DrawerContent({ className, style, children, ...props }, ref) {
     const { size: parentSize, anchor: parentAnchor } = useStyleContext(SCOPE);
+    const { handleClose } = React.useContext(ModalContext);
     const { bottom } = useSafeAreaInsets();
+    const isBottom = parentAnchor === "bottom";
+    const translateY = useSharedValue(0);
+
+    const panGesture = React.useMemo(() => {
+      if (!isBottom) return null;
+      return Gesture.Pan()
+        .activeOffsetY(8)
+        .failOffsetX([-20, 20])
+        .onUpdate((e) => {
+          translateY.set(Math.max(0, e.translationY));
+        })
+        .onEnd((e) => {
+          if (e.translationY > 100 || e.velocityY > 700) {
+            translateY.set(
+              withTiming(600, { duration: 160 }, (finished) => {
+                if (finished) {
+                  scheduleOnRN(handleClose);
+                }
+              }),
+            );
+          } else {
+            translateY.set(withSpring(0, { damping: 24, stiffness: 320 }));
+          }
+        });
+    }, [isBottom, handleClose, translateY]);
+
+    const dragStyle = useAnimatedStyle(() => ({
+      transform: [{ translateY: translateY.get() }],
+    }));
+
     const bottomInsetStyle =
-      parentAnchor === "bottom" && parentSize !== "full"
+      isBottom && parentSize !== "full"
         ? { paddingBottom: Math.max(bottom, 16) + 8 }
         : undefined;
 
@@ -319,7 +363,7 @@ const DrawerContent = React.forwardRef<any, IDrawerContentProps>(
             ? SlideOutUp.duration(200)
             : SlideOutDown.duration(200);
 
-    return (
+    const content = (
       <UIDrawerContent
         ref={ref}
         entering={enteringAnimation}
@@ -334,14 +378,54 @@ const DrawerContent = React.forwardRef<any, IDrawerContentProps>(
           class: `${className || ""} ${customClass}`,
         })}
         pointerEvents="auto"
-      />
+      >
+        {isBottom && panGesture ? (
+          <GestureHandlerRootView
+            style={{
+              flexShrink: 1,
+              width: "100%",
+              flex: parentSize === "full" ? 1 : undefined,
+            }}
+          >
+            <GestureDetector gesture={panGesture}>
+              <View
+                style={{
+                  position: "absolute",
+                  top: -24,
+                  left: -24,
+                  right: -24,
+                  height: 36,
+                  zIndex: 20,
+                }}
+              />
+            </GestureDetector>
+            <DrawerGestureContext.Provider value={panGesture}>
+              {children}
+            </DrawerGestureContext.Provider>
+          </GestureHandlerRootView>
+        ) : (
+          children
+        )}
+      </UIDrawerContent>
+    );
+
+    if (!isBottom) return content;
+
+    return (
+      <Animated.View
+        pointerEvents="box-none"
+        style={[StyleSheet.absoluteFill, dragStyle]}
+      >
+        {content}
+      </Animated.View>
     );
   },
 );
 
 const DrawerHeader = React.forwardRef<any, IDrawerHeaderProps>(
   function DrawerHeader({ className, ...props }, ref) {
-    return (
+    const panGesture = React.useContext(DrawerGestureContext);
+    const header = (
       <UIDrawerHeader
         ref={ref}
         {...props}
@@ -350,6 +434,12 @@ const DrawerHeader = React.forwardRef<any, IDrawerHeaderProps>(
         })}
       />
     );
+
+    if (panGesture) {
+      return <GestureDetector gesture={panGesture}>{header}</GestureDetector>;
+    }
+
+    return header;
   },
 );
 
