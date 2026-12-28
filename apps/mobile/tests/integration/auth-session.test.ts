@@ -9,7 +9,7 @@ import {
 } from "bun:test";
 import { MutationObserver } from "@tanstack/react-query";
 import { eq } from "drizzle-orm";
-import * as Crypto from "expo-crypto";
+import { saltAndHash } from "../../src/lib/crypto";
 import { notes, sessions, users } from "../../src/lib/db/schema";
 import { createQueryClient, queryClient } from "../../src/lib/query-client";
 import { ForbiddenException } from "../../src/lib/exceptions/forbidden/index.exception";
@@ -341,12 +341,16 @@ describe("sessão persistida e usuário carregado no AuthRepository", () => {
 
   test("trocar a senha exige a atual e o próximo login só aceita a nova", async () => {
     const client = createQueryClient();
-    const digest = (value: string) =>
-      Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.MD5, value);
     const { owner, other } = seedUsers();
     testDb
       .update(users)
-      .set({ password: await digest("antiga") })
+      .set({ password: await saltAndHash("antiga") })
+      .where(eq(users.id, owner.id))
+      .run();
+    testDb
+      .update(users)
+      .set({ password: await saltAndHash("antiga") })
+      .where(eq(users.id, other.id))
       .run();
     useAuthStore.getState().setUser({ user: owner, isAuthenticated: true });
     const change = new MutationObserver(client, authMutations.changePassword());

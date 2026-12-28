@@ -19,7 +19,7 @@ import {
   changePasswordSchema,
   loginSchema,
 } from "@kiga/validation/mobile/schemas/auth.schema";
-import * as Crypto from "expo-crypto";
+import { saltAndHash, verifyPassword } from "@/lib/crypto";
 import { and, eq } from "drizzle-orm";
 import { BaseRepository, type Tx } from "./base-repository";
 
@@ -68,12 +68,11 @@ export class AuthRepository extends BaseRepository {
   public static async login(data: LoginSchema): Promise<User> {
     const credentials = loginSchema.parse(data);
     const user = await this.findByUsername(credentials.username);
-    const hash = await Crypto.digestStringAsync(
-      Crypto.CryptoDigestAlgorithm.MD5,
-      credentials.password,
-    );
+    const valid = user
+      ? await verifyPassword(credentials.password, user.password)
+      : false;
 
-    if (!user || hash !== user.password) {
+    if (!user || !valid) {
       throw new ForbiddenException("Nome de usuário ou senha incorretos");
     }
 
@@ -83,22 +82,25 @@ export class AuthRepository extends BaseRepository {
   public static async changePassword(data: ChangePasswordSchema) {
     const user = this.getSession();
     const { currentPassword, password } = changePasswordSchema.parse(data);
-    const [currentHash, nextHash] = await Promise.all(
-      [currentPassword, password].map((value) =>
-        Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.MD5, value),
-      ),
-    );
-
-    const [updated] = db
-      .update(users)
-      .set({ password: nextHash })
-      .where(and(eq(users.id, user.id), eq(users.password, currentHash)))
-      .returning({ id: users.id })
+    const [existing] = db
+      .select({ password: users.password })
+      .from(users)
+      .where(eq(users.id, user.id))
       .all();
 
-    if (!updated) {
+    if (
+      !existing ||
+      !(await verifyPassword(currentPassword, existing.password))
+    ) {
       throw new ForbiddenException("A senha atual está incorreta.");
     }
+
+    const nextHash = await saltAndHash(password);
+
+    db.update(users)
+      .set({ password: nextHash })
+      .where(eq(users.id, user.id))
+      .run();
   }
 
   private static insertGenders(tx: Tx, userId: number, genders: Gender[]) {

@@ -1,5 +1,5 @@
 import { mutationOptions } from "@tanstack/react-query";
-import * as Crypto from "expo-crypto";
+import { saltAndHash } from "@/lib/crypto";
 import { userInsertBaseSchema } from "@/lib/db/zod/schemas/auth.schema";
 import { noteKeys } from "@/queries/notes/keys";
 import { AuthRepository } from "@/repositories/auth-repository";
@@ -25,10 +25,7 @@ export const authMutations = {
       mutationFn: async () => {
         const { register } = useRegisterStore.getState();
         const parsed = userInsertBaseSchema.parse(register);
-        const password = await Crypto.digestStringAsync(
-          Crypto.CryptoDigestAlgorithm.MD5,
-          parsed.password,
-        );
+        const password = await saltAndHash(parsed.password);
 
         return AuthRepository.register({
           ...parsed,
