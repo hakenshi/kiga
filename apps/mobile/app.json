@@ -31,7 +31,12 @@
           "imageWidth": 90
         }
       ],
-      "expo-sqlite",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
       "expo-status-bar",
       "expo-image",
       "expo-image-picker",

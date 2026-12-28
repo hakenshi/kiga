@@ -5,14 +5,15 @@ import { fonts, themes, users } from "../../src/lib/db/schema";
 import { testDb } from "./database";
 import { userInsert } from "./fixtures";
 
-// Cópia em memória do banco que vai no app, migrada como o initDb faz.
-const bundled = drizzle(
-  Database.deserialize(
-    await Bun.file(`${import.meta.dir}/../../assets/seed.db`).bytes(),
-  ),
-);
-bundled.run("PRAGMA foreign_keys = OFF");
+// Cópia em memória migrada e populada pelo mesmo seed.sql do app.
+const seedSql = await Bun.file(
+  `${import.meta.dir}/../../src/lib/db/seed.sql`,
+).text();
+const sqliteSeed = new Database(":memory:");
+const bundled = drizzle(sqliteSeed);
+sqliteSeed.run("PRAGMA foreign_keys = OFF");
 migrate(bundled, { migrationsFolder: `${import.meta.dir}/../../drizzle` });
+sqliteSeed.exec(seedSql);
 
 export function seedAppearance() {
   testDb.insert(fonts).values(bundled.select().from(fonts).all()).run();

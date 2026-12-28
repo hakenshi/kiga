@@ -58,7 +58,6 @@ export default function RootLayout() {
         <SQLiteProvider
           databaseName="kiga.db"
           onInit={initApp}
-          assetSource={{ assetId: require("../../assets/seed.db") }}
           useSuspense
         >
           <QueryClientProvider client={queryClient}>
