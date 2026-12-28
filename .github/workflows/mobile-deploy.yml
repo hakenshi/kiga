@@ -1,0 +1,107 @@
+name: Mobile Deploy (Android Preview)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - "packages/**"
+      - "bun.lock"
+      - ".github/workflows/mobile-deploy.yml"
+  workflow_dispatch:
+    inputs:
+      force_native_build:
+        description: "Forcar nova build nativa (APK) mesmo sem mudanca no fingerprint"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: mobile-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Update OTA ou Build + Firebase
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Setup Expo and EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Check Android fingerprint against EAS builds
+        id: check
+        working-directory: apps/mobile
+        run: |
+          FP=$(eas fingerprint:generate --platform android --build-profile preview --json --non-interactive | jq -r '.hash')
+          echo "fingerprint=$FP" >> "$GITHUB_OUTPUT"
+          echo "Android fingerprint: $FP"
+
+          EXISTING_COUNT=$(eas build:list \
+            --platform android \
+            --channel preview \
+            --runtime-version "$FP" \
+            --status finished \
+            --limit 1 \
+            --json \
+            --non-interactive | jq 'length')
+
+          if [ "${{ inputs.force_native_build }}" = "true" ] || [ "$EXISTING_COUNT" -eq 0 ]; then
+            echo "needs_build=true" >> "$GITHUB_OUTPUT"
+            echo "No matching native build found -> will run EAS Build + Firebase upload."
+          else
+            echo "needs_build=false" >> "$GITHUB_OUTPUT"
+            echo "Matching native build found -> will publish EAS Update (OTA)."
+          fi
+
+      - name: Publish EAS Update (OTA)
+        if: steps.check.outputs.needs_build == 'false'
+        working-directory: apps/mobile
+        run: |
+          MSG=$(git log -1 --pretty=%s)
+          eas update --branch preview --non-interactive --message "$MSG"
+
+      - name: Build Android APK with EAS
+        if: steps.check.outputs.needs_build == 'true'
+        id: build
+        working-directory: apps/mobile
+        run: |
+          eas build \
+            --platform android \
+            --profile preview \
+            --non-interactive \
+            --wait \
+            --json > "$RUNNER_TEMP/eas-build.json"
+
+          APK_URL=$(jq -r '.[0].artifacts.buildUrl // .artifacts.buildUrl' "$RUNNER_TEMP/eas-build.json")
+          if [ -z "$APK_URL" ] || [ "$APK_URL" = "null" ]; then
+            echo "Failed to extract APK URL from EAS build output:"
+            cat "$RUNNER_TEMP/eas-build.json"
+            exit 1
+          fi
+
+          curl -fsSL "$APK_URL" -o "$RUNNER_TEMP/kiga-preview.apk"
+
+      - name: Upload APK to Firebase App Distribution
+        if: steps.check.outputs.needs_build == 'true'
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_CREDENTIAL_FILE_CONTENT }}
+          groups: testers
+          file: ${{ runner.temp }}/kiga-preview.apk
+          releaseNotes: "Fingerprint: ${{ steps.check.outputs.fingerprint }} | Commit: ${{ github.sha }}"
