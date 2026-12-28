@@ -1,11 +1,13 @@
 import { useThemeColors } from "@/components/theme/theme-provider";
-import { PlusIcon } from "lucide-react-native";
+import { useNoteStore } from "@/stores/note-store";
+import { PlusIcon, TrashIcon } from "lucide-react-native";
 import { Pressable, PressableProps } from "react-native";
 export default function FloatingActionButton({ ...rest }: PressableProps) {
   const colors = useThemeColors();
+  const isDeleting = false
   return (
     <Pressable
-      className="absolute right-5 bottom-6 w-14 h-14 bg-primary rounded-full items-center justify-center shadow-lg active:scale-95"
+      className={`absolute transition-colors right-5 bottom-6 w-14 h-14 ${isDeleting ? "bg-destructive" : "bg-primary"} rounded-full items-center justify-center shadow-lg active:scale-95`}
       style={{
         elevation: 9999,
         shadowColor: "#000",
@@ -15,7 +17,10 @@ export default function FloatingActionButton({ ...rest }: PressableProps) {
       }}
       {...rest}
     >
-      <PlusIcon size={24} color={colors.primaryForeground} strokeWidth={2.5} />
+      {isDeleting
+        ? <TrashIcon size={24} color={colors.primaryForeground} strokeWidth={2.5} />
+        : <PlusIcon size={24} color={colors.primaryForeground} strokeWidth={2.5} />
+      }
     </Pressable>
   );
 }

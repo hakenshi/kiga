@@ -11,7 +11,6 @@ import { BehaviorReportBlock } from "./note-body/behavior-report-block";
 import NoteTagsShell from "./note-body/note-tags";
 import BehaviorTags from "./note-body/note-tags/behavior-tags";
 import EmotionTags from "./note-body/note-tags/emotion-tags";
-import MoodTags from "./note-body/note-tags/mood-tags";
 import ReactionTags from "./note-body/note-tags/reaction-tags";
 import ThoughtTags from "./note-body/note-tags/thought-tags";
 import NoteFooterShell from "./note-footer";
