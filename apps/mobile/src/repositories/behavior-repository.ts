@@ -40,35 +40,15 @@ export class BehaviorRepository extends BaseRepository {
       : undefined;
     const categoryFilter =
       categoryId === undefined ? undefined : eq(categories.id, categoryId);
-    const userBehaviors = db.query.categories
+    const results = db.query.categories
       .findMany({
         where: and(
           eq(categories.type, "behavior"),
-          eq(categories.userId, user.id),
+          or(isNull(categories.userId), eq(categories.userId, user.id)),
           isNull(categories.deletedAt),
           categoryFilter,
         ),
-        with: {
-          behaviors: {
-            where: and(
-              isNull(behaviors.deletedAt),
-              eq(behaviors.userId, user.id),
-              contentFilter,
-            ),
-            orderBy: [asc(behaviors.orderIndex), asc(behaviors.id)],
-          },
-        },
-      })
-      .sync();
-
-    const defaults = db.query.categories
-      .findMany({
-        where: and(
-          eq(categories.type, "behavior"),
-          isNull(categories.userId),
-          isNull(categories.deletedAt),
-          categoryFilter,
-        ),
+        orderBy: [asc(categories.orderIndex), asc(categories.id)],
         with: {
           behaviors: {
             where: and(
@@ -82,7 +62,6 @@ export class BehaviorRepository extends BaseRepository {
       })
       .sync();
 
-    const results = [...userBehaviors, ...defaults];
     if (query === "") return results;
     return results.filter((category) => category.behaviors.length > 0);
   }
@@ -139,6 +118,23 @@ export class BehaviorRepository extends BaseRepository {
       }
 
       return updated;
+    });
+  }
+
+  public static reorder(ids: number[]) {
+    const user = AuthRepository.getSession();
+    return db.transaction((tx) => {
+      ids.forEach((id, index) => {
+        tx.update(behaviors)
+          .set({ orderIndex: index })
+          .where(
+            and(
+              eq(behaviors.id, id),
+              or(isNull(behaviors.userId), eq(behaviors.userId, user.id)),
+            ),
+          )
+          .run();
+      });
     });
   }
 

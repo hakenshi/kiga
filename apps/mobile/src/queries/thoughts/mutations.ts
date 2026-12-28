@@ -30,6 +30,14 @@ export const thoughtMutations = {
         client.invalidateQueries({ queryKey: thoughtKeys.all(userId) }),
     });
   },
+  reorder: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async (ids: number[]) => ThoughtRepository.reorder(ids),
+      onSuccess: (_res, _ids, _result, { client }) =>
+        client.invalidateQueries({ queryKey: thoughtKeys.all(userId) }),
+    });
+  },
   remove: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({

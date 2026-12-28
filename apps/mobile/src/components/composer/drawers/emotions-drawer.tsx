@@ -1,4 +1,5 @@
 import {
+  ArrowUpDown,
   Check,
   CornerDownLeft,
   Drama,
@@ -8,6 +9,7 @@ import {
   Trash2,
   X,
 } from "lucide-react-native";
+import { DraggableList } from "@/components/common/draggable-list";
 import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import NavButton from "@/components/common/nav-button";
@@ -87,6 +89,8 @@ export default function EmotionsDrawer({
   const [activeForm, setActiveForm] = useState<ActiveForm>("none");
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isReordering, setIsReordering] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const { data: emotions = [] } = useQuery({
     ...emotionQueries.list(searchQuery),
@@ -104,6 +108,7 @@ export default function EmotionsDrawer({
   const deleteCategory = useMutation(categoryMutations.remove());
   const createEmotion = useMutation(emotionMutations.create());
   const deleteEmotions = useMutation(emotionMutations.remove());
+  const reorderEmotions = useMutation(emotionMutations.reorder());
 
   const itemForm = useForm<Pick<EmotionInsert, "name" | "categoryId">>({
     resolver: zodResolver(emotionCreateFormSchema),
@@ -222,6 +227,27 @@ export default function EmotionsDrawer({
                 Selecione ou crie emoções para esta nota
               </Text>
             </VStack>
+            {!isSelectionMode && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Ordenar emoções"
+                onPress={() => {
+                  setSearchQuery("");
+                  setActiveForm("none");
+                  setIsReordering((prev) => !prev);
+                }}
+                className={`w-10 h-10 rounded-full items-center justify-center ${
+                  isReordering ? "bg-primary" : "bg-secondary"
+                }`}
+              >
+                <ArrowUpDown
+                  size={16}
+                  color={
+                    isReordering ? colors.primaryForeground : colors.foreground
+                  }
+                />
+              </Pressable>
+            )}
           </DrawerHeader>
 
           <Input className="h-11 rounded-xl bg-secondary border-transparent data-[focus=true]:bg-card data-[focus=true]:border-ring shadow-none px-3.5 mb-2.5">
@@ -432,6 +458,7 @@ export default function EmotionsDrawer({
 
           <DrawerBody
             className="flex-1 mt-2 mb-2"
+            scrollEnabled={!isDragging}
             showsVerticalScrollIndicator={false}
           >
             {searchQuery.trim().length > 0 &&
@@ -480,30 +507,48 @@ export default function EmotionsDrawer({
                       : "Segure para excluir"}
                   </Text>
                 </HStack>
-                <HStack className="flex-wrap gap-2">
-                  {uncategorizedCustom.map((item) => {
-                    const isSelected = selectedEmotions.includes(item.id);
-                    const isMarkedForDelete = deletingIds.includes(item.id);
-                    const itemClasses = getEmotionItemClasses(
-                      isSelected,
-                      isMarkedForDelete,
-                    );
+                {isReordering ? (
+                  <DraggableList
+                    items={uncategorizedCustom}
+                    rowHeight={44}
+                    gap={6}
+                    onDragStateChange={setIsDragging}
+                    onReorder={(ids) => reorderEmotions.mutate(ids)}
+                    renderItem={(item, _idx, dragHandle) => (
+                      <HStack className="flex-1 items-center rounded-xl px-2 border bg-card border-border/85 gap-1">
+                        {dragHandle}
+                        <Text numberOfLines={1} variant="body" className="flex-1">
+                          {item.name}
+                        </Text>
+                      </HStack>
+                    )}
+                  />
+                ) : (
+                  <HStack className="flex-wrap gap-2">
+                    {uncategorizedCustom.map((item) => {
+                      const isSelected = selectedEmotions.includes(item.id);
+                      const isMarkedForDelete = deletingIds.includes(item.id);
+                      const itemClasses = getEmotionItemClasses(
+                        isSelected,
+                        isMarkedForDelete,
+                      );
 
-                    return (
-                      <Pressable
-                        key={item.id}
-                        onPress={() => handleEmotionPress(item.id)}
-                        onLongPress={() => toggleDeleteId(item.id)}
-                        className={`flex-row items-center h-8.5 rounded-lg px-3 gap-1.5 border ${itemClasses.button}`}
-                      >
-                        {isSelected && !isMarkedForDelete && (
-                          <Check size={14} color="#1E4E8C" />
-                        )}
-                        <Text {...itemClasses.text}>{item.name}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </HStack>
+                      return (
+                        <Pressable
+                          key={item.id}
+                          onPress={() => handleEmotionPress(item.id)}
+                          onLongPress={() => toggleDeleteId(item.id)}
+                          className={`flex-row items-center h-8.5 rounded-lg px-3 gap-1.5 border ${itemClasses.button}`}
+                        >
+                          {isSelected && !isMarkedForDelete && (
+                            <Check size={14} color="#1E4E8C" />
+                          )}
+                          <Text {...itemClasses.text}>{item.name}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </HStack>
+                )}
               </VStack>
             )}
 
@@ -528,46 +573,68 @@ export default function EmotionsDrawer({
                       </HStack>
                     )}
                   </HStack>
-                  <HStack className="flex-wrap gap-2">
-                    {cat.emotions.map((item) => {
-                      const isSelected = selectedEmotions.includes(item.id);
-                      const isMarkedForDelete = deletingIds.includes(item.id);
-                      const isDisabled =
-                        isSelectionMode && item.userId === null;
-                      const itemClasses = getEmotionItemClasses(
-                        isSelected,
-                        isMarkedForDelete,
-                      );
+                  {isReordering ? (
+                    <DraggableList
+                      items={cat.emotions}
+                      rowHeight={44}
+                      gap={6}
+                      onDragStateChange={setIsDragging}
+                      onReorder={(ids) => reorderEmotions.mutate(ids)}
+                      renderItem={(item, _idx, dragHandle) => (
+                        <HStack className="flex-1 items-center rounded-xl px-2 border bg-card border-border/85 gap-1">
+                          {dragHandle}
+                          <Text
+                            numberOfLines={1}
+                            variant="body"
+                            className="flex-1"
+                          >
+                            {item.name}
+                          </Text>
+                        </HStack>
+                      )}
+                    />
+                  ) : (
+                    <HStack className="flex-wrap gap-2">
+                      {cat.emotions.map((item) => {
+                        const isSelected = selectedEmotions.includes(item.id);
+                        const isMarkedForDelete = deletingIds.includes(item.id);
+                        const isDisabled =
+                          isSelectionMode && item.userId === null;
+                        const itemClasses = getEmotionItemClasses(
+                          isSelected,
+                          isMarkedForDelete,
+                        );
 
-                      return (
-                        <Pressable
-                          key={item.id}
-                          disabled={isDisabled}
-                          onPress={() => handleEmotionPress(item.id)}
-                          onLongPress={
-                            item.userId !== null
-                              ? () => toggleDeleteId(item.id)
-                              : undefined
-                          }
-                          className={`flex-row items-center h-8.5 rounded-lg px-3 gap-1.5 border ${itemClasses.button} ${isDisabled ? "opacity-40" : ""}`}
+                        return (
+                          <Pressable
+                            key={item.id}
+                            disabled={isDisabled}
+                            onPress={() => handleEmotionPress(item.id)}
+                            onLongPress={
+                              item.userId !== null
+                                ? () => toggleDeleteId(item.id)
+                                : undefined
+                            }
+                            className={`flex-row items-center h-8.5 rounded-lg px-3 gap-1.5 border ${itemClasses.button} ${isDisabled ? "opacity-40" : ""}`}
+                          >
+                            {isSelected && !isMarkedForDelete && (
+                              <Check size={14} color="#1E4E8C" />
+                            )}
+                            <Text {...itemClasses.text}>{item.name}</Text>
+                          </Pressable>
+                        );
+                      })}
+                      {cat.emotions.length === 0 && (
+                        <Text
+                          variant="caption"
+                          weight="normal"
+                          className="italic"
                         >
-                          {isSelected && !isMarkedForDelete && (
-                            <Check size={14} color="#1E4E8C" />
-                          )}
-                          <Text {...itemClasses.text}>{item.name}</Text>
-                        </Pressable>
-                      );
-                    })}
-                    {cat.emotions.length === 0 && (
-                      <Text
-                        variant="caption"
-                        weight="normal"
-                        className="italic"
-                      >
-                        Nenhuma emoção nesta categoria ainda.
-                      </Text>
-                    )}
-                  </HStack>
+                          Nenhuma emoção nesta categoria ainda.
+                        </Text>
+                      )}
+                    </HStack>
+                  )}
                 </VStack>
               ))}
             </VStack>

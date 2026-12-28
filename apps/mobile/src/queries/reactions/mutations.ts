@@ -31,6 +31,14 @@ export const reactionMutations = {
         client.invalidateQueries({ queryKey: reactionKeys.all(userId) }),
     });
   },
+  reorder: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async (ids: number[]) => ReactionRepository.reorder(ids),
+      onSuccess: (_res, _ids, _result, { client }) =>
+        client.invalidateQueries({ queryKey: reactionKeys.all(userId) }),
+    });
+  },
   remove: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({

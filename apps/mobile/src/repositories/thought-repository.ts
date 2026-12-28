@@ -36,29 +36,16 @@ export class ThoughtRepository extends BaseRepository {
     query = query.trim();
     const user = AuthRepository.getSession();
     const nameFilter = query ? like(thoughts.name, `%${query}%`) : undefined;
-    const userThoughts = db.query.thoughts
+    return db.query.thoughts
       .findMany({
         where: and(
-          eq(thoughts.userId, user.id),
+          or(isNull(thoughts.userId), eq(thoughts.userId, user.id)),
           isNull(thoughts.deletedAt),
           nameFilter,
         ),
         orderBy: [asc(thoughts.orderIndex), asc(thoughts.id)],
       })
       .sync();
-
-    const defaults = db.query.thoughts
-      .findMany({
-        where: and(
-          isNull(thoughts.userId),
-          isNull(thoughts.deletedAt),
-          nameFilter,
-        ),
-        orderBy: [asc(thoughts.orderIndex), asc(thoughts.id)],
-      })
-      .sync();
-
-    return [...userThoughts, ...defaults];
   }
 
   public static async findById(id: number) {
@@ -94,6 +81,23 @@ export class ThoughtRepository extends BaseRepository {
       }
 
       return updated;
+    });
+  }
+
+  public static reorder(ids: number[]) {
+    const user = AuthRepository.getSession();
+    return db.transaction((tx) => {
+      ids.forEach((id, index) => {
+        tx.update(thoughts)
+          .set({ orderIndex: index })
+          .where(
+            and(
+              eq(thoughts.id, id),
+              or(isNull(thoughts.userId), eq(thoughts.userId, user.id)),
+            ),
+          )
+          .run();
+      });
     });
   }
 

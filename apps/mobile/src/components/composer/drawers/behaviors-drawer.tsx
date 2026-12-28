@@ -1,4 +1,5 @@
 import {
+  ArrowUpDown,
   Check,
   FolderPlus,
   Footprints,
@@ -7,6 +8,7 @@ import {
   Trash2,
   X,
 } from "lucide-react-native";
+import { DraggableList } from "@/components/common/draggable-list";
 import NavButton from "@/components/common/nav-button";
 import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
@@ -91,6 +93,8 @@ export default function BehaviorsDrawer({
   const [searchQuery, setSearchQuery] = useState("");
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
   const [activeForm, setActiveForm] = useState<ActiveForm>("none");
+  const [isReordering, setIsReordering] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const { data: behaviors = [] } = useQuery({
     ...behaviorQueries.list(searchQuery),
     enabled: open,
@@ -107,6 +111,7 @@ export default function BehaviorsDrawer({
   const createCategory = useMutation(categoryMutations.create());
   const deleteCategory = useMutation(categoryMutations.remove());
   const deleteBehaviors = useMutation(behaviorMutations.remove());
+  const reorderBehaviors = useMutation(behaviorMutations.reorder());
   const isSelectionMode = deletingIds.length > 0;
   const itemForm = useForm<BehaviorCreateForm>({
     resolver: zodResolver(behaviorCreateFormSchema),
@@ -210,6 +215,27 @@ export default function BehaviorsDrawer({
                 Registre suas ações e comportamentos
               </Text>
             </VStack>
+            {!isSelectionMode && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Ordenar comportamentos"
+                onPress={() => {
+                  setSearchQuery("");
+                  setActiveForm("none");
+                  setIsReordering((prev) => !prev);
+                }}
+                className={`w-10 h-10 rounded-full items-center justify-center ${
+                  isReordering ? "bg-primary" : "bg-secondary"
+                }`}
+              >
+                <ArrowUpDown
+                  size={16}
+                  color={
+                    isReordering ? colors.primaryForeground : colors.foreground
+                  }
+                />
+              </Pressable>
+            )}
           </DrawerHeader>
           <Input className="h-11 rounded-xl bg-secondary border-transparent data-[focus=true]:bg-card data-[focus=true]:border-ring shadow-none px-3.5 mb-2.5">
             <Search size={18} color={colors.mutedForeground} />
@@ -413,6 +439,7 @@ export default function BehaviorsDrawer({
           )}
           <DrawerBody
             className="flex-1 mt-2 mb-2"
+            scrollEnabled={!isDragging}
             showsVerticalScrollIndicator={false}
           >
             <VStack space="lg" className="pb-4">
@@ -447,35 +474,64 @@ export default function BehaviorsDrawer({
                         : "Segure para excluir"}
                     </Text>
                   </HStack>
-                  <HStack className="flex-wrap gap-2">
-                    {uncategorized.map((item) => {
-                      const isSelected = selectedBehaviors.includes(item.id);
-                      const isMarkedForDelete = deletingIds.includes(item.id);
-                      const itemClasses = getBehaviorItemClasses(
-                        isSelected,
-                        isMarkedForDelete,
-                      );
-                      const IconComponent = getBehaviorIcon(item.icon);
-                      return (
-                        <Pressable
-                          key={item.id}
-                          onPress={() => handleBehaviorPress(item.id)}
-                          onLongPress={() => toggleDeleteId(item.id)}
-                          className={`flex-row items-center h-8.5 rounded-lg px-3 gap-1.5 border ${itemClasses.button}`}
-                        >
-                          {isSelected && !isMarkedForDelete ? (
-                            <Check size={14} color="#1E4E8C" />
-                          ) : (
+                  {isReordering ? (
+                    <DraggableList
+                      items={uncategorized}
+                      rowHeight={44}
+                      gap={6}
+                      onDragStateChange={setIsDragging}
+                      onReorder={(ids) => reorderBehaviors.mutate(ids)}
+                      renderItem={(item, _idx, dragHandle) => {
+                        const IconComponent = getBehaviorIcon(item.icon);
+                        return (
+                          <HStack className="flex-1 items-center rounded-xl px-2 border bg-card border-border/85 gap-1.5">
+                            {dragHandle}
                             <IconComponent
                               size={14}
                               color={colors.mutedForeground}
                             />
-                          )}
-                          <Text {...itemClasses.text}>{item.name}</Text>
-                        </Pressable>
-                      );
-                    })}
-                  </HStack>
+                            <Text
+                              numberOfLines={1}
+                              variant="body"
+                              className="flex-1"
+                            >
+                              {item.name}
+                            </Text>
+                          </HStack>
+                        );
+                      }}
+                    />
+                  ) : (
+                    <HStack className="flex-wrap gap-2">
+                      {uncategorized.map((item) => {
+                        const isSelected = selectedBehaviors.includes(item.id);
+                        const isMarkedForDelete = deletingIds.includes(item.id);
+                        const itemClasses = getBehaviorItemClasses(
+                          isSelected,
+                          isMarkedForDelete,
+                        );
+                        const IconComponent = getBehaviorIcon(item.icon);
+                        return (
+                          <Pressable
+                            key={item.id}
+                            onPress={() => handleBehaviorPress(item.id)}
+                            onLongPress={() => toggleDeleteId(item.id)}
+                            className={`flex-row items-center h-8.5 rounded-lg px-3 gap-1.5 border ${itemClasses.button}`}
+                          >
+                            {isSelected && !isMarkedForDelete ? (
+                              <Check size={14} color="#1E4E8C" />
+                            ) : (
+                              <IconComponent
+                                size={14}
+                                color={colors.mutedForeground}
+                              />
+                            )}
+                            <Text {...itemClasses.text}>{item.name}</Text>
+                          </Pressable>
+                        );
+                      })}
+                    </HStack>
+                  )}
                 </VStack>
               )}
               {behaviors.map((category) => (
@@ -493,51 +549,80 @@ export default function BehaviorsDrawer({
                       </Pressable>
                     )}
                   </HStack>
-                  <HStack className="flex-wrap gap-2">
-                    {category.behaviors.map((item) => {
-                      const isSelected = selectedBehaviors.includes(item.id);
-                      const isMarkedForDelete = deletingIds.includes(item.id);
-                      const isDisabled =
-                        isSelectionMode && item.userId === null;
-                      const itemClasses = getBehaviorItemClasses(
-                        isSelected,
-                        isMarkedForDelete,
-                      );
-                      const IconComponent = getBehaviorIcon(item.icon);
-                      return (
-                        <Pressable
-                          key={item.id}
-                          disabled={isDisabled}
-                          onPress={() => handleBehaviorPress(item.id)}
-                          onLongPress={
-                            item.userId !== null
-                              ? () => toggleDeleteId(item.id)
-                              : undefined
-                          }
-                          className={`flex-row items-center h-8.5 rounded-lg px-3 gap-1.5 border ${itemClasses.button} ${isDisabled ? "opacity-40" : ""}`}
-                        >
-                          {isSelected && !isMarkedForDelete ? (
-                            <Check size={14} color="#1E4E8C" />
-                          ) : (
+                  {isReordering ? (
+                    <DraggableList
+                      items={category.behaviors}
+                      rowHeight={44}
+                      gap={6}
+                      onDragStateChange={setIsDragging}
+                      onReorder={(ids) => reorderBehaviors.mutate(ids)}
+                      renderItem={(item, _idx, dragHandle) => {
+                        const IconComponent = getBehaviorIcon(item.icon);
+                        return (
+                          <HStack className="flex-1 items-center rounded-xl px-2 border bg-card border-border/85 gap-1.5">
+                            {dragHandle}
                             <IconComponent
                               size={14}
                               color={colors.mutedForeground}
                             />
-                          )}
-                          <Text {...itemClasses.text}>{item.name}</Text>
-                        </Pressable>
-                      );
-                    })}
-                    {category.behaviors.length === 0 && (
-                      <Text
-                        variant="caption"
-                        weight="normal"
-                        className="italic"
-                      >
-                        Nenhum comportamento nesta categoria ainda.
-                      </Text>
-                    )}
-                  </HStack>
+                            <Text
+                              numberOfLines={1}
+                              variant="body"
+                              className="flex-1"
+                            >
+                              {item.name}
+                            </Text>
+                          </HStack>
+                        );
+                      }}
+                    />
+                  ) : (
+                    <HStack className="flex-wrap gap-2">
+                      {category.behaviors.map((item) => {
+                        const isSelected = selectedBehaviors.includes(item.id);
+                        const isMarkedForDelete = deletingIds.includes(item.id);
+                        const isDisabled =
+                          isSelectionMode && item.userId === null;
+                        const itemClasses = getBehaviorItemClasses(
+                          isSelected,
+                          isMarkedForDelete,
+                        );
+                        const IconComponent = getBehaviorIcon(item.icon);
+                        return (
+                          <Pressable
+                            key={item.id}
+                            disabled={isDisabled}
+                            onPress={() => handleBehaviorPress(item.id)}
+                            onLongPress={
+                              item.userId !== null
+                                ? () => toggleDeleteId(item.id)
+                                : undefined
+                            }
+                            className={`flex-row items-center h-8.5 rounded-lg px-3 gap-1.5 border ${itemClasses.button} ${isDisabled ? "opacity-40" : ""}`}
+                          >
+                            {isSelected && !isMarkedForDelete ? (
+                              <Check size={14} color="#1E4E8C" />
+                            ) : (
+                              <IconComponent
+                                size={14}
+                                color={colors.mutedForeground}
+                              />
+                            )}
+                            <Text {...itemClasses.text}>{item.name}</Text>
+                          </Pressable>
+                        );
+                      })}
+                      {category.behaviors.length === 0 && (
+                        <Text
+                          variant="caption"
+                          weight="normal"
+                          className="italic"
+                        >
+                          Nenhum comportamento nesta categoria ainda.
+                        </Text>
+                      )}
+                    </HStack>
+                  )}
                 </VStack>
               ))}
               {behaviors.length === 0 && uncategorized.length === 0 && (

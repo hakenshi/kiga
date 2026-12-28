@@ -40,6 +40,14 @@ export const categoryMutations = {
         invalidateCategories(client, userId),
     });
   },
+  reorder: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async (ids: number[]) => CategoryRepository.reorder(ids),
+      onSuccess: (_res, _ids, _result, { client }) =>
+        invalidateCategories(client, userId),
+    });
+  },
   remove: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({

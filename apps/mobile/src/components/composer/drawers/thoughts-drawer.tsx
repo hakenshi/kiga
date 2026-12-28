@@ -1,4 +1,5 @@
-import { Brain, Check, Plus, Search, Trash2, X } from "lucide-react-native";
+import { ArrowUpDown, Brain, Check, Plus, Search, Trash2, X } from "lucide-react-native";
+import { DraggableList } from "@/components/common/draggable-list";
 import NavButton from "@/components/common/nav-button";
 import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
@@ -72,12 +73,15 @@ export default function ThoughtsDrawer({
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
+  const [isReordering, setIsReordering] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const { data: thoughts = [] } = useQuery({
     ...thoughtQueries.list(searchQuery),
     enabled: open,
   });
   const createThought = useMutation(thoughtMutations.create());
   const deleteThoughts = useMutation(thoughtMutations.remove());
+  const reorderThoughts = useMutation(thoughtMutations.reorder());
   const isSelectionMode = deletingIds.length > 0;
   const { control, handleSubmit, reset } = useForm<Pick<ThoughtInsert, "name">>(
     {
@@ -110,6 +114,7 @@ export default function ThoughtsDrawer({
   const handleOpen = () => {
     setSearchQuery("");
     setDeletingIds([]);
+    setIsReordering(false);
     reset({ name: "" });
     setOpen(true);
   };
@@ -154,6 +159,26 @@ export default function ThoughtsDrawer({
                 O que passou pela sua mente neste momento?
               </Text>
             </VStack>
+            {!isSelectionMode && thoughts.length > 1 && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Ordenar pensamentos"
+                onPress={() => {
+                  setSearchQuery("");
+                  setIsReordering((prev) => !prev);
+                }}
+                className={`w-10 h-10 rounded-full items-center justify-center ${
+                  isReordering ? "bg-primary" : "bg-secondary"
+                }`}
+              >
+                <ArrowUpDown
+                  size={16}
+                  color={
+                    isReordering ? colors.primaryForeground : colors.foreground
+                  }
+                />
+              </Pressable>
+            )}
           </DrawerHeader>
           <VStack
             space="xs"
@@ -215,42 +240,63 @@ export default function ThoughtsDrawer({
           </Input>
           <DrawerBody
             className="flex-1 mt-2 mb-2"
+            scrollEnabled={!isDragging}
             showsVerticalScrollIndicator={false}
           >
-            <VStack space="xs" className="pb-4">
-              {thoughts.map((item) => {
-                const isSelected = selectedThoughts.includes(item.id);
-                const isMarkedForDelete = deletingIds.includes(item.id);
-                const isDisabled = isSelectionMode && item.userId === null;
-                const itemClasses = getThoughtItemClasses(
-                  isSelected,
-                  isMarkedForDelete,
-                );
-                return (
-                  <Pressable
-                    key={item.id}
-                    disabled={isDisabled}
-                    onPress={() => handleThoughtPress(item.id)}
-                    onLongPress={
-                      item.userId !== null
-                        ? () => toggleDeleteId(item.id)
-                        : undefined
-                    }
-                    className={`flex-row items-center rounded-xl px-3.5 py-3 gap-2.5 border ${itemClasses.button} ${isDisabled ? "opacity-40" : ""}`}
-                  >
-                    {isSelected && !isMarkedForDelete && (
-                      <Check size={16} color="#4B3B8F" />
-                    )}
-                    <Text {...itemClasses.text} className="flex-1">
-                      “{item.name}”
-                    </Text>
-                  </Pressable>
-                );
-              })}
-              {thoughts.length === 0 && (
-                <Text variant="secondary">Nenhum pensamento encontrado.</Text>
-              )}
-            </VStack>
+            {isReordering ? (
+              <VStack className="pb-4">
+                <DraggableList
+                  items={thoughts}
+                  rowHeight={48}
+                  gap={6}
+                  onDragStateChange={setIsDragging}
+                  onReorder={(ids) => reorderThoughts.mutate(ids)}
+                  renderItem={(item, _idx, dragHandle) => (
+                    <HStack className="flex-1 items-center rounded-xl px-2 border bg-card border-border/85 gap-1">
+                      {dragHandle}
+                      <Text numberOfLines={1} variant="body" className="flex-1">
+                        “{item.name}”
+                      </Text>
+                    </HStack>
+                  )}
+                />
+              </VStack>
+            ) : (
+              <VStack space="xs" className="pb-4">
+                {thoughts.map((item) => {
+                  const isSelected = selectedThoughts.includes(item.id);
+                  const isMarkedForDelete = deletingIds.includes(item.id);
+                  const isDisabled = isSelectionMode && item.userId === null;
+                  const itemClasses = getThoughtItemClasses(
+                    isSelected,
+                    isMarkedForDelete,
+                  );
+                  return (
+                    <Pressable
+                      key={item.id}
+                      disabled={isDisabled}
+                      onPress={() => handleThoughtPress(item.id)}
+                      onLongPress={
+                        item.userId !== null
+                          ? () => toggleDeleteId(item.id)
+                          : undefined
+                      }
+                      className={`flex-row items-center rounded-xl px-3.5 py-3 gap-2.5 border ${itemClasses.button} ${isDisabled ? "opacity-40" : ""}`}
+                    >
+                      {isSelected && !isMarkedForDelete && (
+                        <Check size={16} color="#4B3B8F" />
+                      )}
+                      <Text {...itemClasses.text} className="flex-1">
+                        “{item.name}”
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+                {thoughts.length === 0 && (
+                  <Text variant="secondary">Nenhum pensamento encontrado.</Text>
+                )}
+              </VStack>
+            )}
           </DrawerBody>
           <DrawerFooter className="pt-2">
             {isSelectionMode && (

@@ -5,7 +5,7 @@ import {
   emotionInsertSchema,
   emotionUpdateSchema,
 } from "@/lib/db/zod/schemas/emotion/index.schema";
-import { and, eq, inArray, isNull, like, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, like, or } from "drizzle-orm";
 import { BaseRepository } from "./base-repository";
 import { AuthRepository } from "./auth-repository";
 
@@ -38,34 +38,15 @@ export class EmotionRepository extends BaseRepository {
     const nameFilter = query ? like(emotions.name, `%${query}%`) : undefined;
     const categoryFilter =
       categoryId === undefined ? undefined : eq(categories.id, categoryId);
-    const userEmotions = db.query.categories
+    const results = db.query.categories
       .findMany({
         where: and(
           eq(categories.type, "emotion"),
-          eq(categories.userId, user.id),
+          or(isNull(categories.userId), eq(categories.userId, user.id)),
           isNull(categories.deletedAt),
           categoryFilter,
         ),
-        with: {
-          emotions: {
-            where: and(
-              isNull(emotions.deletedAt),
-              eq(emotions.userId, user.id),
-              nameFilter,
-            ),
-          },
-        },
-      })
-      .sync();
-
-    const defaults = db.query.categories
-      .findMany({
-        where: and(
-          eq(categories.type, "emotion"),
-          isNull(categories.userId),
-          isNull(categories.deletedAt),
-          categoryFilter,
-        ),
+        orderBy: [asc(categories.orderIndex), asc(categories.id)],
         with: {
           emotions: {
             where: and(
@@ -73,11 +54,11 @@ export class EmotionRepository extends BaseRepository {
               or(isNull(emotions.userId), eq(emotions.userId, user.id)),
               nameFilter,
             ),
+            orderBy: [asc(emotions.orderIndex), asc(emotions.id)],
           },
         },
       })
       .sync();
-    const results = [...userEmotions, ...defaults];
     if (query === "") return results;
     return results.filter((category) => category.emotions.length > 0);
   }
@@ -93,6 +74,7 @@ export class EmotionRepository extends BaseRepository {
           isNull(emotions.deletedAt),
           trimmed ? like(emotions.name, `%${trimmed}%`) : undefined,
         ),
+        orderBy: [asc(emotions.orderIndex), asc(emotions.id)],
       })
       .sync();
   }
@@ -133,6 +115,23 @@ export class EmotionRepository extends BaseRepository {
       }
 
       return updated;
+    });
+  }
+
+  public static reorder(ids: number[]) {
+    const user = AuthRepository.getSession();
+    return db.transaction((tx) => {
+      ids.forEach((id, index) => {
+        tx.update(emotions)
+          .set({ orderIndex: index })
+          .where(
+            and(
+              eq(emotions.id, id),
+              or(isNull(emotions.userId), eq(emotions.userId, user.id)),
+            ),
+          )
+          .run();
+      });
     });
   }
 

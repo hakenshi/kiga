@@ -41,10 +41,10 @@ export class CategoryRepository extends BaseRepository {
     query = query.trim();
     const user = AuthRepository.getSession();
     const nameFilter = query ? like(categories.name, `%${query}%`) : undefined;
-    const userCategories = db.query.categories
+    return db.query.categories
       .findMany({
         where: and(
-          eq(categories.userId, user.id),
+          or(isNull(categories.userId), eq(categories.userId, user.id)),
           type ? eq(categories.type, type) : undefined,
           isNull(categories.deletedAt),
           nameFilter,
@@ -52,20 +52,6 @@ export class CategoryRepository extends BaseRepository {
         orderBy: [asc(categories.orderIndex), asc(categories.id)],
       })
       .sync();
-
-    const defaults = db.query.categories
-      .findMany({
-        where: and(
-          isNull(categories.userId),
-          type ? eq(categories.type, type) : undefined,
-          isNull(categories.deletedAt),
-          nameFilter,
-        ),
-        orderBy: [asc(categories.orderIndex), asc(categories.id)],
-      })
-      .sync();
-
-    return [...userCategories, ...defaults];
   }
 
   public static async findById(id: number) {
@@ -101,6 +87,23 @@ export class CategoryRepository extends BaseRepository {
       }
 
       return updated;
+    });
+  }
+
+  public static reorder(ids: number[]) {
+    const user = AuthRepository.getSession();
+    return db.transaction((tx) => {
+      ids.forEach((id, index) => {
+        tx.update(categories)
+          .set({ orderIndex: index })
+          .where(
+            and(
+              eq(categories.id, id),
+              or(isNull(categories.userId), eq(categories.userId, user.id)),
+            ),
+          )
+          .run();
+      });
     });
   }
 

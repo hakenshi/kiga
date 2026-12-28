@@ -30,6 +30,14 @@ export const emotionMutations = {
         client.invalidateQueries({ queryKey: emotionKeys.all(userId) }),
     });
   },
+  reorder: () => {
+    const { id: userId } = AuthRepository.getSession();
+    return mutationOptions({
+      mutationFn: async (ids: number[]) => EmotionRepository.reorder(ids),
+      onSuccess: (_res, _ids, _result, { client }) =>
+        client.invalidateQueries({ queryKey: emotionKeys.all(userId) }),
+    });
+  },
   remove: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({

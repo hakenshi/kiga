@@ -1,11 +1,13 @@
+import { DraggableList } from "@/components/common/draggable-list";
 import SettingsShell from "@/components/settings";
+import SettingsHeader from "@/components/settings/header";
+import SettingsItem from "@/components/settings/list/item";
 import ItemDrawer, {
   type ListCategory,
   type ListItem,
 } from "@/components/settings/list/item-drawer";
-import SettingsHeader from "@/components/settings/header";
-import SettingsItem from "@/components/settings/list/item";
 import { useThemeColors } from "@/components/theme/theme-provider";
+import { HStack } from "@/components/ui/hstack";
 import {
   Tabs,
   TabsIndicator,
@@ -13,39 +15,50 @@ import {
   TabsTrigger,
   TabsTriggerText,
 } from "@/components/ui/tabs";
-import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { useBehaviors } from "@/queries/behaviors/hooks";
+import { behaviorMutations } from "@/queries/behaviors/mutations";
 import { behaviorQueries } from "@/queries/behaviors/queries";
+import { categoryMutations } from "@/queries/categories/mutations";
 import { useEmotions } from "@/queries/emotions/hooks";
+import { emotionMutations } from "@/queries/emotions/mutations";
 import { emotionQueries } from "@/queries/emotions/queries";
 import { useReactions } from "@/queries/reactions/hooks";
+import { reactionMutations } from "@/queries/reactions/mutations";
 import { reactionQueries } from "@/queries/reactions/queries";
 import { useThoughts } from "@/queries/thoughts/hooks";
-import { useQuery } from "@tanstack/react-query";
+import { thoughtMutations } from "@/queries/thoughts/mutations";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "expo-router";
-import { ArrowLeftIcon, PencilIcon } from "lucide-react-native";
+import { ArrowLeftIcon, ArrowUpDown, PencilIcon } from "lucide-react-native";
 import { useState } from "react";
-import { FlatList, Pressable } from "react-native";
+import { FlatList, Pressable, ScrollView } from "react-native";
 
 type TabState = "emotion" | "thought" | "reaction" | "behavior";
 
 type ListProps = { onSelect: (item: ListItem) => void };
 
 type GroupedListProps = ListProps & {
+  reorderingCategories: boolean;
   onSelectCategory: (category: ListCategory) => void;
 };
+
+const ROW_HEIGHT = 52;
 
 function ListGroup({
   title,
   items,
   onSelect,
   onEdit,
+  onReorder,
+  onDragStateChange,
 }: ListProps & {
   title: string;
   items: ListItem[];
   onEdit?: () => void;
+  onReorder: (ids: number[]) => void;
+  onDragStateChange: (dragging: boolean) => void;
 }) {
   const colors = useThemeColors();
 
@@ -66,27 +79,86 @@ function ListGroup({
           </Pressable>
         )}
       </HStack>
-      {items.map((item, index) => (
-        <Pressable
-          key={item.id}
-          accessibilityRole="button"
-          onPress={() => onSelect(item)}
-        >
-          <SettingsItem title={item.name ?? ""} borderVisible={index !== 0} />
-        </Pressable>
-      ))}
+      <DraggableList
+        items={items}
+        rowHeight={ROW_HEIGHT}
+        onReorder={onReorder}
+        onDragStateChange={onDragStateChange}
+        renderItem={(item, index, dragHandle) => (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onSelect(item)}
+            className="flex-1"
+          >
+            <SettingsItem
+              title={item.name ?? ""}
+              borderVisible={index !== 0}
+              leading={items.length > 1 ? dragHandle : undefined}
+            />
+          </Pressable>
+        )}
+      />
     </VStack>
   );
 }
 
-function EmotionsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
+function CategoryReorderList({
+  categories,
+  onReorder,
+}: {
+  categories: ListCategory[];
+  onReorder: (ids: number[]) => void;
+}) {
+  const [isDragging, setIsDragging] = useState(false);
+
+  return (
+    <ScrollView
+      className="flex-1 bg-background"
+      scrollEnabled={!isDragging}
+      showsVerticalScrollIndicator={false}
+    >
+      <DraggableList
+        items={categories}
+        rowHeight={ROW_HEIGHT}
+        onReorder={onReorder}
+        onDragStateChange={setIsDragging}
+        renderItem={(category, index, dragHandle) => (
+          <SettingsItem
+            title={category.name}
+            borderVisible={index !== 0}
+            leading={categories.length > 1 ? dragHandle : undefined}
+          />
+        )}
+      />
+    </ScrollView>
+  );
+}
+
+function EmotionsFlatList({
+  reorderingCategories,
+  onSelect,
+  onSelectCategory,
+}: GroupedListProps) {
   const emotions = useEmotions();
   const { data: uncategorized = [] } = useQuery(emotionQueries.uncategorized());
+  const reorderEmotions = useMutation(emotionMutations.reorder());
+  const reorderCategories = useMutation(categoryMutations.reorder());
+  const [isDragging, setIsDragging] = useState(false);
+
+  if (reorderingCategories) {
+    return (
+      <CategoryReorderList
+        categories={emotions}
+        onReorder={(ids) => reorderCategories.mutate(ids)}
+      />
+    );
+  }
 
   return (
     <FlatList
       className="flex-1"
       data={emotions}
+      scrollEnabled={!isDragging}
       keyExtractor={(category) => String(category.id)}
       showsVerticalScrollIndicator={false}
       ListHeaderComponent={
@@ -95,6 +167,8 @@ function EmotionsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
             title="Sem categoria"
             items={uncategorized}
             onSelect={onSelect}
+            onReorder={(ids) => reorderEmotions.mutate(ids)}
+            onDragStateChange={setIsDragging}
           />
         ) : null
       }
@@ -115,6 +189,8 @@ function EmotionsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
               ? () => onSelectCategory(category)
               : undefined
           }
+          onReorder={(ids) => reorderEmotions.mutate(ids)}
+          onDragStateChange={setIsDragging}
         />
       )}
     />
@@ -123,37 +199,73 @@ function EmotionsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
 
 function ThoughtsFlatList({ onSelect }: ListProps) {
   const thoughts = useThoughts();
+  const reorderThoughts = useMutation(thoughtMutations.reorder());
+  const [isDragging, setIsDragging] = useState(false);
+
+  if (thoughts.length === 0) {
+    return (
+      <Text variant="secondary" className="text-center py-10">
+        Sua lista está vazia.
+      </Text>
+    );
+  }
 
   return (
-    <FlatList
+    <ScrollView
       className="flex-1"
-      data={thoughts}
-      keyExtractor={(thought) => String(thought.id)}
+      scrollEnabled={!isDragging}
       showsVerticalScrollIndicator={false}
-      ListEmptyComponent={
-        <Text variant="secondary" className="text-center py-10">
-          Sua lista está vazia.
-        </Text>
-      }
-      renderItem={({ item, index }) => (
-        <Pressable accessibilityRole="button" onPress={() => onSelect(item)}>
-          <SettingsItem title={`“${item.name}”`} borderVisible={index !== 0} />
-        </Pressable>
-      )}
-    />
+    >
+      <DraggableList
+        items={thoughts}
+        rowHeight={ROW_HEIGHT}
+        onReorder={(ids) => reorderThoughts.mutate(ids)}
+        onDragStateChange={setIsDragging}
+        renderItem={(item, index, dragHandle) => (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onSelect(item)}
+            className="flex-1"
+          >
+            <SettingsItem
+              title={`“${item.name}”`}
+              borderVisible={index !== 0}
+              leading={thoughts.length > 1 ? dragHandle : undefined}
+            />
+          </Pressable>
+        )}
+      />
+    </ScrollView>
   );
 }
 
-function ReactionsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
+function ReactionsFlatList({
+  reorderingCategories,
+  onSelect,
+  onSelectCategory,
+}: GroupedListProps) {
   const reactions = useReactions();
   const { data: uncategorized = [] } = useQuery(
     reactionQueries.uncategorized(),
   );
+  const reorderReactions = useMutation(reactionMutations.reorder());
+  const reorderCategories = useMutation(categoryMutations.reorder());
+  const [isDragging, setIsDragging] = useState(false);
+
+  if (reorderingCategories) {
+    return (
+      <CategoryReorderList
+        categories={reactions}
+        onReorder={(ids) => reorderCategories.mutate(ids)}
+      />
+    );
+  }
 
   return (
     <FlatList
       className="flex-1 bg-background"
       data={reactions}
+      scrollEnabled={!isDragging}
       keyExtractor={(category) => String(category.id)}
       showsVerticalScrollIndicator={false}
       ListHeaderComponent={
@@ -162,6 +274,8 @@ function ReactionsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
             title="Sem categoria"
             items={uncategorized}
             onSelect={onSelect}
+            onReorder={(ids) => reorderReactions.mutate(ids)}
+            onDragStateChange={setIsDragging}
           />
         ) : null
       }
@@ -182,22 +296,41 @@ function ReactionsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
               ? () => onSelectCategory(category)
               : undefined
           }
+          onReorder={(ids) => reorderReactions.mutate(ids)}
+          onDragStateChange={setIsDragging}
         />
       )}
     />
   );
 }
 
-function BehaviorsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
+function BehaviorsFlatList({
+  reorderingCategories,
+  onSelect,
+  onSelectCategory,
+}: GroupedListProps) {
   const behaviors = useBehaviors();
   const { data: uncategorized = [] } = useQuery(
     behaviorQueries.uncategorized(),
   );
+  const reorderBehaviors = useMutation(behaviorMutations.reorder());
+  const reorderCategories = useMutation(categoryMutations.reorder());
+  const [isDragging, setIsDragging] = useState(false);
+
+  if (reorderingCategories) {
+    return (
+      <CategoryReorderList
+        categories={behaviors}
+        onReorder={(ids) => reorderCategories.mutate(ids)}
+      />
+    );
+  }
 
   return (
     <FlatList
       className="flex-1 bg-background"
       data={behaviors}
+      scrollEnabled={!isDragging}
       keyExtractor={(category) => String(category.id)}
       showsVerticalScrollIndicator={false}
       ListHeaderComponent={
@@ -206,6 +339,8 @@ function BehaviorsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
             title="Sem categoria"
             items={uncategorized}
             onSelect={onSelect}
+            onReorder={(ids) => reorderBehaviors.mutate(ids)}
+            onDragStateChange={setIsDragging}
           />
         ) : null
       }
@@ -226,6 +361,8 @@ function BehaviorsFlatList({ onSelect, onSelectCategory }: GroupedListProps) {
               ? () => onSelectCategory(category)
               : undefined
           }
+          onReorder={(ids) => reorderBehaviors.mutate(ids)}
+          onDragStateChange={setIsDragging}
         />
       )}
     />
@@ -238,6 +375,7 @@ export default function ListPage() {
   const [tab, setTab] = useState<TabState>("emotion");
   const [selected, setSelected] = useState<ListItem>();
   const [selectedCategory, setSelectedCategory] = useState<ListCategory>();
+  const [reorderingCategories, setReorderingCategories] = useState(false);
 
   return (
     <SettingsShell>
@@ -247,9 +385,39 @@ export default function ListPage() {
             <ArrowLeftIcon size={18} color={colors.foreground} />
           </Pressable>
         </Link>
-        <Text weight="bold" size="lg">
+        <Text weight="bold" size="lg" className="flex-1">
           Minhas listas
         </Text>
+        {tab !== "thought" && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ordenar categorias"
+            onPress={() => setReorderingCategories((prev) => !prev)}
+            className={`flex-row items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${
+              reorderingCategories ? "bg-primary" : "bg-secondary"
+            }`}
+          >
+            <ArrowUpDown
+              size={14}
+              color={
+                reorderingCategories
+                  ? colors.primaryForeground
+                  : colors.foreground
+              }
+            />
+            <Text
+              size="xs"
+              weight="semibold"
+              className={
+                reorderingCategories
+                  ? "text-primary-foreground"
+                  : "text-foreground"
+              }
+            >
+              {reorderingCategories ? "Pronto" : "Categorias"}
+            </Text>
+          </Pressable>
+        )}
       </SettingsHeader>
       <Tabs
         value={tab}
@@ -257,6 +425,7 @@ export default function ListPage() {
         onValueChange={(v) => {
           setSelected(undefined);
           setSelectedCategory(undefined);
+          setReorderingCategories(false);
           setTab(v as TabState);
         }}
       >
@@ -293,6 +462,7 @@ export default function ListPage() {
 
       {tab === "emotion" && (
         <EmotionsFlatList
+          reorderingCategories={reorderingCategories}
           onSelect={setSelected}
           onSelectCategory={setSelectedCategory}
         />
@@ -300,12 +470,14 @@ export default function ListPage() {
       {tab === "thought" && <ThoughtsFlatList onSelect={setSelected} />}
       {tab === "reaction" && (
         <ReactionsFlatList
+          reorderingCategories={reorderingCategories}
           onSelect={setSelected}
           onSelectCategory={setSelectedCategory}
         />
       )}
       {tab === "behavior" && (
         <BehaviorsFlatList
+          reorderingCategories={reorderingCategories}
           onSelect={setSelected}
           onSelectCategory={setSelectedCategory}
         />

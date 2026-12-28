@@ -38,35 +38,15 @@ export class ReactionRepository extends BaseRepository {
     const nameFilter = query ? like(reactions.name, `%${query}%`) : undefined;
     const categoryFilter =
       categoryId === undefined ? undefined : eq(categories.id, categoryId);
-    const userReactions = db.query.categories
+    const results = db.query.categories
       .findMany({
         where: and(
           eq(categories.type, "reaction"),
-          eq(categories.userId, user.id),
+          or(isNull(categories.userId), eq(categories.userId, user.id)),
           isNull(categories.deletedAt),
           categoryFilter,
         ),
-        with: {
-          reactions: {
-            where: and(
-              isNull(reactions.deletedAt),
-              eq(reactions.userId, user.id),
-              nameFilter,
-            ),
-            orderBy: [asc(reactions.orderIndex), asc(reactions.id)],
-          },
-        },
-      })
-      .sync();
-
-    const defaults = db.query.categories
-      .findMany({
-        where: and(
-          eq(categories.type, "reaction"),
-          isNull(categories.userId),
-          isNull(categories.deletedAt),
-          categoryFilter,
-        ),
+        orderBy: [asc(categories.orderIndex), asc(categories.id)],
         with: {
           reactions: {
             where: and(
@@ -79,7 +59,6 @@ export class ReactionRepository extends BaseRepository {
         },
       })
       .sync();
-    const results = [...userReactions, ...defaults];
     if (query === "") return results;
     return results.filter((category) => category.reactions.length > 0);
   }
@@ -136,6 +115,23 @@ export class ReactionRepository extends BaseRepository {
       }
 
       return updated;
+    });
+  }
+
+  public static reorder(ids: number[]) {
+    const user = AuthRepository.getSession();
+    return db.transaction((tx) => {
+      ids.forEach((id, index) => {
+        tx.update(reactions)
+          .set({ orderIndex: index })
+          .where(
+            and(
+              eq(reactions.id, id),
+              or(isNull(reactions.userId), eq(reactions.userId, user.id)),
+            ),
+          )
+          .run();
+      });
     });
   }
 
