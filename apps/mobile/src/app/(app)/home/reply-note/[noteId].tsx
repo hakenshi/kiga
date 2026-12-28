@@ -4,6 +4,8 @@ import Media from "@/components/composer/media";
 import { Avatar, AvatarFallbackText } from "@/components/ui/avatar";
 import { HStack } from "@/components/ui/hstack";
 import { VStack } from "@/components/ui/vstack";
+import { resolveMoodConfig } from "@/lib/mood-utils";
+import { formatNoteDate } from "@/lib/utils";
 import { useReplyNoteCacheStore } from "@/stores/reply-note-cache-store";
 import { useViewedNote } from "@/queries/notes/hooks";
 import ReplyNoteHeader from "@/components/composer/reply-note-header";
@@ -30,10 +32,21 @@ import { ScrollView, TextInput, View } from "react-native";
 // }
 //
 export default function ReplyNotePage() {
-  const { noteId } = useLocalSearchParams<{ noteId: string }>();
+  const { noteId, quoteId } = useLocalSearchParams<{
+    noteId: string;
+    quoteId?: string;
+  }>();
   const colors = useThemeColors();
   const user = useAuthStore((s) => s.user!);
   const { note, formattedDate, mood } = useViewedNote(noteId);
+  const quotedReply = quoteId
+    ? note?.thread.find(({ reply }) => String(reply.id) === quoteId)?.reply
+    : undefined;
+  const targetNote = quotedReply ?? note;
+  const targetDate = quotedReply
+    ? formatNoteDate(quotedReply.date)
+    : formattedDate;
+  const targetMood = quotedReply ? resolveMoodConfig(quotedReply) : mood;
   const draft = useReplyNoteCacheStore((s) => s.note);
   const update = useReplyNoteCacheStore((s) => s.update);
   const removeImage = useReplyNoteCacheStore((s) => s.removeImage);
@@ -50,7 +63,7 @@ export default function ReplyNotePage() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {note ? (
+        {targetNote ? (
           <VStack className="px-4 pt-4 pb-2">
             <HStack className="gap-3 items-stretch">
               <VStack className="items-center">
@@ -69,35 +82,35 @@ export default function ReplyNotePage() {
                       {user.firstName} {user.secondName}
                     </Text>
                     <Text variant="caption">·</Text>
-                    <Text variant="muted">{formattedDate}</Text>
+                    <Text variant="muted">{targetDate}</Text>
                   </HStack>
 
-                  {mood && (
+                  {targetMood && (
                     <HStack
                       className="items-center px-2 py-0.5 rounded-full border gap-1"
                       style={{
-                        backgroundColor: mood.bg,
-                        borderColor: mood.border,
+                        backgroundColor: targetMood.bg,
+                        borderColor: targetMood.border,
                       }}
                     >
-                      <mood.Icon size={11} color={mood.color} />
+                      <targetMood.Icon size={11} color={targetMood.color} />
                       <Text
                         size="xs"
                         weight="medium"
-                        style={{ color: mood.color }}
+                        style={{ color: targetMood.color }}
                       >
-                        {mood.label}
+                        {targetMood.label}
                       </Text>
                     </HStack>
                   )}
                 </HStack>
 
                 <Text numberOfLines={3} variant="body" className="leading-5">
-                  {note.content}
+                  {targetNote.content}
                 </Text>
 
                 <HStack className="gap-1.5 flex-wrap pt-0.5">
-                  {note.noteThoughts.map(({ thought }) => (
+                  {targetNote.noteThoughts.map(({ thought }) => (
                     <View
                       key={thought.id}
                       className="bg-violet-100 border border-violet-200 px-2 py-0.5 rounded-md"
@@ -113,7 +126,7 @@ export default function ReplyNotePage() {
                       </Text>
                     </View>
                   ))}
-                  {note.noteEmotions.map(({ emotion }) => (
+                  {targetNote.noteEmotions.map(({ emotion }) => (
                     <View
                       key={emotion.id}
                       className="bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md"
@@ -134,7 +147,9 @@ export default function ReplyNotePage() {
                 <HStack className="items-center gap-1.5 pt-0.5">
                   <CornerDownRight size={12} color={colors.mutedForeground} />
                   <Text variant="muted">
-                    Respondendo à sua nota de {formattedDate}
+                    {quotedReply
+                      ? `Respondendo à sua reflexão de ${targetDate}`
+                      : `Respondendo à sua nota de ${targetDate}`}
                   </Text>
                 </HStack>
               </VStack>
