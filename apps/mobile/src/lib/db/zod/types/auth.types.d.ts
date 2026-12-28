@@ -18,7 +18,7 @@ import type {
 import type { userSelectBaseSchema } from "../schemas/rows.schema";
 
 declare global {
-  interface Buffer extends Uint8Array {}
+  interface Buffer extends Uint8Array { }
 
   type UserBase = z.infer<typeof userSelectBaseSchema>;
   type UserInsertBase = z.infer<typeof userInsertBaseSchema>;
@@ -31,6 +31,7 @@ declare global {
   type User = UserWithRelations;
 
   type LoginSchema = z.infer<typeof loginSchema>;
+  type ResetPasswordSchema = z.infer<typeof resetPasswordSchema>
   type ChangePasswordSchema = z.infer<typeof changePasswordSchema>;
   type RegisterSchema = {
     input: z.input<typeof registerSchema>;

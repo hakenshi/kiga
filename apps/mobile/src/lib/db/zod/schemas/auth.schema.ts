@@ -1,5 +1,5 @@
 import { createInsertSchema } from "drizzle-zod";
-import { z } from "zod/v4";
+import { email, z } from "zod/v4";
 import {
   birthDateSchema,
   birthDateUpdateSchema,
@@ -50,9 +50,9 @@ export const sessionSelectSchema = sessionRowSelectSchema.extend({
   user: userSelectBaseSchema.optional(),
 });
 
-// ─── TABELAS BASE (INSERT SCHEMAS VIA DRIZZLE-ZOD) ─────────────────────────
 export const userInsertBaseSchema = createInsertSchema(users, {
   username,
+  email: email(),
   password,
   firstName,
   secondName,

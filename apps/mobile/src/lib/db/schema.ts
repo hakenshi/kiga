@@ -30,6 +30,7 @@ export const users = sqliteTable("users", {
   firstName: text().notNull(),
   secondName: text().notNull(),
   username: text().notNull().unique(),
+  email: text().notNull().unique(),
   password: text().notNull(),
   birthDate: integer({ mode: "timestamp" }).notNull(),
   bannerColor: text({ enum: bannerColorEnum }).notNull().default("#18181B"),

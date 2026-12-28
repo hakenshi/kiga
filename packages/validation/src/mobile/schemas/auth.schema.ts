@@ -1,5 +1,6 @@
 import { format, isFuture, isValid, parse } from "date-fns";
 import { z } from "zod";
+
 import {
   confirmPassword,
   password,
@@ -8,6 +9,12 @@ import {
 
 export const username = z
   .string({ error: "Informe o nome de usuário" })
+  .trim()
+  .min(1, "Informe o nome de usuário")
+  .min(3, "O nome de usuário deve ter no mínimo 3 caracteres");
+
+export const email = z
+  .email({ error: "Informe o seu email" })
   .trim()
   .min(1, "Informe o nome de usuário")
   .min(3, "O nome de usuário deve ter no mínimo 3 caracteres");
@@ -96,6 +103,8 @@ export const registerProfileStepSchema = z.object({
   username,
   birthDate: birthDateSchema,
 });
+
+export const resetPasswordSchema = z.object()
 
 export const registerSecurityStepSchema = z
   .object({ password, confirmPassword })
