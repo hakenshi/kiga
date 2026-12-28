@@ -5,6 +5,7 @@ import { useAuthStore } from "./auth-store";
 import {
   mergeNoteDraft,
   noteDraftStorage,
+  reorderDraftImages,
   type NoteDraftState,
 } from "./note-draft";
 
@@ -67,6 +68,10 @@ export const useReplyNoteCacheStore = create<NoteDraftState>()(
           noteImages: (note.noteImages ?? []).map((image) =>
             image === uri ? replacement : image,
           ),
+        })),
+      reorderImages: (from, to) =>
+        get().update((note) => ({
+          noteImages: reorderDraftImages(note.noteImages ?? [], from, to),
         })),
     }),
     {

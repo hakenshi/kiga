@@ -5,6 +5,7 @@ import { useAuthStore } from "./auth-store";
 import {
   noteDraftStorage,
   persistedDraftSchema,
+  reorderDraftImages,
   type NoteDraftState,
 } from "./note-draft";
 import { z } from "zod";
@@ -109,6 +110,10 @@ export const useEditNoteCacheStore = create<EditNoteDraftState>()(
             image === uri ? replacement : image,
           ),
         })),
+      reorderImages: (from, to) =>
+        get().update((note) => ({
+          noteImages: reorderDraftImages(note.noteImages ?? [], from, to),
+        })),
     }),
     {
       name: "editNoteDraft",
@@ -149,5 +154,6 @@ export function useEditNoteDraft(source: Note) {
     addImages: edit(draft.addImages),
     removeImage: edit(draft.removeImage),
     replaceImage: edit(draft.replaceImage),
+    reorderImages: edit(draft.reorderImages),
   };
 }

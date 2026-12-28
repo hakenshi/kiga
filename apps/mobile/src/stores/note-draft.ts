@@ -20,6 +20,7 @@ export interface NoteDraftState {
   addImages: (uris: string[]) => void;
   removeImage: (uri: string) => void;
   replaceImage: (uri: string, replacement: string) => void;
+  reorderImages: (from: number, to: number) => void;
 }
 
 export const persistedDraftSchema = z.object({
@@ -66,4 +67,24 @@ export function selectDraftImageCount(
 
 export function getDraftImages(uris: string[]): Pick<NoteImage, "imageUrl">[] {
   return uris.map((imageUrl) => ({ imageUrl }));
+}
+
+export function reorderDraftImages(
+  images: string[],
+  from: number,
+  to: number,
+): string[] {
+  if (
+    from === to ||
+    from < 0 ||
+    to < 0 ||
+    from >= images.length ||
+    to >= images.length
+  ) {
+    return images;
+  }
+  const next = [...images];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next;
 }

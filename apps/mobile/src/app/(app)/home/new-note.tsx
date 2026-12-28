@@ -8,6 +8,7 @@ export default function NewNotePage() {
   const update = useNewNoteCacheStore((s) => s.update);
   const removeImage = useNewNoteCacheStore((s) => s.removeImage);
   const replaceImage = useNewNoteCacheStore((s) => s.replaceImage);
+  const reorderImages = useNewNoteCacheStore((s) => s.reorderImages);
 
   return (
     <ComposerShell draftStore={useNewNoteCacheStore} header={<NewNoteHeader />}>
@@ -17,6 +18,7 @@ export default function NewNotePage() {
         images={note.noteImages ?? []}
         onRemoveImage={removeImage}
         onReplaceImage={replaceImage}
+        onReorderImages={reorderImages}
       />
     </ComposerShell>
   );

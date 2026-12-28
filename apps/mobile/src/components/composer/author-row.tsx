@@ -13,6 +13,7 @@ interface Props {
   images: string[];
   onRemoveImage: (uri: string) => void;
   onReplaceImage: (uri: string, replacement: string) => void;
+  onReorderImages?: (from: number, to: number) => void;
 }
 
 export default function ComposerTextArea({
@@ -22,6 +23,7 @@ export default function ComposerTextArea({
   images,
   onRemoveImage,
   onReplaceImage,
+  onReorderImages,
 }: Props) {
   const firstName = useAuthStore((s) => s.user?.firstName);
   const avatarUrl = useAuthStore(selectAvatarUrl);
@@ -57,6 +59,7 @@ export default function ComposerTextArea({
           images={images}
           onRemove={onRemoveImage}
           onReplace={onReplaceImage}
+          onReorder={onReorderImages}
         />
       </VStack>
     </HStack>

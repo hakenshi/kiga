@@ -19,6 +19,7 @@ export default function RepostNotePage() {
   const update = useRepostNoteCacheStore((s) => s.update);
   const removeImage = useRepostNoteCacheStore((s) => s.removeImage);
   const replaceImage = useRepostNoteCacheStore((s) => s.replaceImage);
+  const reorderImages = useRepostNoteCacheStore((s) => s.reorderImages);
 
   return (
     <ComposerShell
@@ -37,6 +38,7 @@ export default function RepostNotePage() {
           images={draft.noteImages ?? []}
           onRemoveImage={removeImage}
           onReplaceImage={replaceImage}
+          onReorderImages={reorderImages}
         />
 
         {note ? (

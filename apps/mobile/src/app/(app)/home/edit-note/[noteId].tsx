@@ -61,6 +61,7 @@ function EditNoteForm({ source }: { source: Note }) {
         images={draft.note.noteImages ?? []}
         onRemoveImage={draft.removeImage}
         onReplaceImage={draft.replaceImage}
+        onReorderImages={draft.reorderImages}
       />
     </ComposerShell>
   );

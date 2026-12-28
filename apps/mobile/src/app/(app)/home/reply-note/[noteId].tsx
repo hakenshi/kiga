@@ -38,6 +38,7 @@ export default function ReplyNotePage() {
   const update = useReplyNoteCacheStore((s) => s.update);
   const removeImage = useReplyNoteCacheStore((s) => s.removeImage);
   const replaceImage = useReplyNoteCacheStore((s) => s.replaceImage);
+  const reorderImages = useReplyNoteCacheStore((s) => s.reorderImages);
 
   return (
     <ComposerShell
@@ -174,6 +175,7 @@ export default function ReplyNotePage() {
                   images={draft.noteImages ?? []}
                   onRemove={removeImage}
                   onReplace={replaceImage}
+                  onReorder={reorderImages}
                 />
               </VStack>
             </HStack>
