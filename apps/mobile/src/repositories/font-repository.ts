@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import db from "@/lib/db";
 import { fonts } from "@/lib/db/schema";
 import {
   fontBaseInsertSchema,

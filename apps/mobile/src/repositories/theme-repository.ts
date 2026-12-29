@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import db from "@/lib/db";
 import { sessions, themes, users } from "@/lib/db/schema";
 import {
   themeBaseInsertSchema,
