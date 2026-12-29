@@ -14,7 +14,7 @@ import SettingsContent from "@/components/settings/content";
 import SettingsHeader from "@/components/settings/header";
 import ThemeSwitcher from "@/components/settings/theme-switcher";
 import ThemeColorSelector from "@/components/settings/theme/color-selector";
-import { ThemeScope, useThemeColors } from "@/components/theme/theme-provider";
+import { ThemeScope } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import {
   FormControl,
@@ -33,10 +33,9 @@ import {
 } from "@/stores/new-theme-cache-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useRouter } from "expo-router";
-import { ArrowLeftIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Pressable, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 
 const previewNote: Note = {
   id: -1,
@@ -92,7 +91,6 @@ export default function NewThemePage() {
 
   const activeVariant = useNewThemeCacheStore((s) => s.variant);
   const setVariant = useNewThemeCacheStore((s) => s.setVariant);
-  const appColors = useThemeColors();
   const createTheme = useCreateTheme();
   const updateTheme = useUpdateTheme();
 
@@ -135,11 +133,6 @@ export default function NewThemePage() {
     <SettingsShell>
       <SettingsHeader justify="between">
         <HStack className="items-center" space="sm">
-          <Link asChild href="/settings/theme">
-            <Pressable hitSlop={10}>
-              <ArrowLeftIcon size={16} color={appColors.mutedForeground} />
-            </Pressable>
-          </Link>
           <Text weight="bold" size="lg">
             {themeId === null ? "Novo Tema" : "Editar tema"}
           </Text>

@@ -1,7 +1,6 @@
 import SettingsShell from "@/components/settings";
 import SettingsContent from "@/components/settings/content";
 import SettingsHeader from "@/components/settings/header";
-import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import {
   FormControl,
@@ -16,11 +15,11 @@ import { firstErrorResolver } from "@/lib/validate";
 import { authMutations } from "@/queries/auth/mutations";
 import { changePasswordSchema } from "@kiga/validation/mobile/schemas/auth.schema";
 import { useMutation } from "@tanstack/react-query";
-import { Link, useRouter } from "expo-router";
-import { ArrowLeftIcon, Eye, EyeOff, Lock } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import { Eye, EyeOff, Lock } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Pressable, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 
 const PASSWORD_FIELDS = [
   { name: "currentPassword", label: "Senha atual" },
@@ -30,7 +29,6 @@ const PASSWORD_FIELDS = [
 
 export default function PasswordPage() {
   const router = useRouter();
-  const colors = useThemeColors();
   const [showPassword, setShowPassword] = useState(false);
   const changePassword = useMutation(authMutations.changePassword());
   const {
@@ -49,11 +47,6 @@ export default function PasswordPage() {
   return (
     <SettingsShell>
       <SettingsHeader>
-        <Link asChild href="/settings">
-          <Pressable accessibilityLabel="Voltar às configurações" hitSlop={10}>
-            <ArrowLeftIcon size={16} color={colors.mutedForeground} />
-          </Pressable>
-        </Link>
         <Text weight="bold" size="lg">
           Alterar senha
         </Text>

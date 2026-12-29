@@ -19,7 +19,6 @@ type SettingsListItem = {
 const settingsListItems: {
   writingSettings: SettingsListItem[];
   securitySettings: SettingsListItem[];
-  // backupSettings: SettingsListItem[]
 } = {
   writingSettings: [
     {
@@ -41,6 +40,11 @@ const settingsListItems: {
   ],
   securitySettings: [
     {
+      url: "/settings/privacy",
+      title: "Privacidade",
+      subtitle: "Opções de privacidade",
+    },
+    {
       url: "/settings/password",
       title: "Senha",
       subtitle: "Altere a senha da sua conta",
@@ -50,15 +54,12 @@ const settingsListItems: {
       title: "Armazenamento",
       subtitle: "Exclua sua conta e seus dados deste aparelho",
     },
-  ],
-  /* TODO: reativar com o backup local.
-  backupSettings: [
     {
       url: "/settings/backup",
       title: "Backup",
       subtitle: "Faça backup dos seus dados",
     }
-  ] */
+  ],
 };
 export default function SettingsPage() {
   const router = useRouter();
@@ -97,11 +98,6 @@ export default function SettingsPage() {
                 />
               </Link>
             ))}
-            {/* {settingsListItems.backupSettings.map((item, i) => (
-            <Link href={item.url} key={i}>
-              <SettingsItem title={item.title} subtitle={item.subtitle} borderVisible={i !== 0} />
-            </Link>
-          ))} */}
             <Text
               className="border-t border-border/85 pt-4"
               weight="semibold"

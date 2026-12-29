@@ -30,8 +30,7 @@ import { reactionQueries } from "@/queries/reactions/queries";
 import { useThoughts } from "@/queries/thoughts/hooks";
 import { thoughtMutations } from "@/queries/thoughts/mutations";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link } from "expo-router";
-import { ArrowLeftIcon, ArrowUpDown, PencilIcon } from "lucide-react-native";
+import { ArrowUpDown, PencilIcon } from "lucide-react-native";
 import { useState } from "react";
 import { FlatList, Pressable, ScrollView } from "react-native";
 
@@ -380,11 +379,6 @@ export default function ListPage() {
   return (
     <SettingsShell>
       <SettingsHeader>
-        <Link href="/settings" asChild>
-          <Pressable accessibilityLabel="Voltar às configurações" hitSlop={13}>
-            <ArrowLeftIcon size={18} color={colors.foreground} />
-          </Pressable>
-        </Link>
         <Text weight="bold" size="lg" className="flex-1">
           Minhas listas
         </Text>

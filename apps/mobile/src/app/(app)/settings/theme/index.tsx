@@ -33,8 +33,8 @@ import {
   useThemes,
 } from "@/queries/themes/hooks";
 import { useNewThemeCacheStore } from "@/stores/new-theme-cache-store";
-import { Link, useRouter } from "expo-router";
-import { ArrowLeftIcon, Circle, PencilIcon, Trash2 } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import { Circle, PencilIcon, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, ScrollView } from "react-native";
 
@@ -55,11 +55,6 @@ export default function ThemePage() {
   return (
     <SettingsShell>
       <SettingsHeader>
-        <Link asChild href="/settings">
-          <Pressable hitSlop={10}>
-            <ArrowLeftIcon size={16} color={colors.mutedForeground} />
-          </Pressable>
-        </Link>
         <Text weight="bold" size="lg">
           Tema
         </Text>

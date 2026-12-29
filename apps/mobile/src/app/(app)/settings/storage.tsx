@@ -1,12 +1,10 @@
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowLeftIcon, TrashIcon } from "lucide-react-native";
+import { TrashIcon } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable } from "react-native";
 import SettingsShell from "@/components/settings";
 import SettingsContent from "@/components/settings/content";
 import SettingsHeader from "@/components/settings/header";
-import { useThemeColors } from "@/components/theme/theme-provider";
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -22,7 +20,6 @@ import { authMutations } from "@/queries/auth/mutations";
 
 export default function DataPage() {
   const router = useRouter();
-  const colors = useThemeColors();
   const [confirming, setConfirming] = useState(false);
   const deleteAccount = useMutation(authMutations.deleteAccount());
 
@@ -37,11 +34,6 @@ export default function DataPage() {
   return (
     <SettingsShell>
       <SettingsHeader>
-        <Link asChild href="/settings">
-          <Pressable accessibilityLabel="Voltar às configurações" hitSlop={10}>
-            <ArrowLeftIcon size={16} color={colors.mutedForeground} />
-          </Pressable>
-        </Link>
         <Text weight="bold" size="lg">
           Armazenamento
         </Text>
