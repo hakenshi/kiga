@@ -50,6 +50,7 @@ export type SessionState = {
 
 export type SessionActions = {
   restoreSession: () => void;
+  reloadSession: () => void;
   setUser: ({ user, isAuthenticated }: SessionState) => void;
   updateUser: (data: Partial<User>) => void;
   logout: () => void;
@@ -64,6 +65,11 @@ export const useAuthStore = create<
   restoreSession: () => {
     if (get().isReady) return;
     const user = AuthRepository.restoreSession();
+    set({ user, isAuthenticated: user !== null, isReady: true });
+  },
+  reloadSession: () => {
+    const user = AuthRepository.restoreSession();
+    queryClient.clear();
     set({ user, isAuthenticated: user !== null, isReady: true });
   },
   setUser: ({ user, isAuthenticated }) => {

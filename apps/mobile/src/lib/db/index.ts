@@ -12,7 +12,8 @@ import seedSql from "./seed.sql";
 const DB_KEY_STORAGE_KEY = "kiga.db.encryptionKey";
 const fullSchema = { ...schema, ...relations };
 
-export let db: ExpoSQLiteDatabase<typeof fullSchema>;
+let db: ExpoSQLiteDatabase<typeof fullSchema>;
+let sqlite: SQLiteDatabase;
 
 const getOrCreateDbKey = async (): Promise<string> => {
   const existing = await SecureStore.getItemAsync(DB_KEY_STORAGE_KEY);
@@ -24,7 +25,9 @@ const getOrCreateDbKey = async (): Promise<string> => {
   return keyHex;
 };
 
+
 export const initDb = async (database: SQLiteDatabase) => {
+  sqlite = database;
   const keyHex = await getOrCreateDbKey();
   await database.execAsync(`PRAGMA key = "x'${keyHex}'";`);
   await database.execAsync("PRAGMA journal_mode = WAL;");
@@ -34,5 +37,59 @@ export const initDb = async (database: SQLiteDatabase) => {
   await database.execAsync(seedSql);
   await database.execAsync("PRAGMA foreign_keys = ON;");
 };
+
+
+export const exportDb = async (path: string, password: string) => {
+  await sqlite.runAsync(
+    "ATTACH DATABASE ? AS backup KEY ?",
+    [path, password]
+  )
+
+  try {
+    await sqlite.getFirstAsync(
+      "SELECT sqlcipher_export('backup')"
+    )
+  } finally {
+    await sqlite.execAsync("DETACH DATABASE backup")
+  }
+
+}
+
+export const restoreDb = async (path: string, password: string) => {
+  await sqlite.runAsync(
+    "ATTACH DATABASE ? AS backup KEY ?",
+    [path, password]
+  )
+
+  try {
+    // Valida descriptografia antes de remover qualquer tabela do banco atual.
+    await sqlite.getFirstAsync("SELECT count(*) FROM backup.sqlite_master")
+
+    await sqlite.execAsync("PRAGMA foreign_keys = OFF;")
+
+    const objects = await sqlite.getAllAsync<{ type: string; name: string }>(
+      "SELECT type, name FROM main.sqlite_master WHERE type IN ('view', 'trigger', 'table') AND name NOT LIKE 'sqlite_%'"
+    )
+
+    for (const { type, name } of objects) {
+      const escaped = name.replace(/"/g, '""')
+      await sqlite.execAsync(`DROP ${type.toUpperCase()} IF EXISTS main."${escaped}";`)
+    }
+
+    const seq = await sqlite.getFirstAsync<{ name: string }>(
+      "SELECT name FROM main.sqlite_master WHERE type = 'table' AND name = 'sqlite_sequence'"
+    )
+    if (seq) {
+      await sqlite.execAsync("DELETE FROM main.sqlite_sequence;")
+    }
+
+    await sqlite.getFirstAsync("SELECT sqlcipher_export('main', 'backup')")
+  } finally {
+    await sqlite.execAsync("DETACH DATABASE backup").catch(() => {})
+    await sqlite.execAsync("PRAGMA foreign_keys = ON;").catch(() => {})
+  }
+
+  await migrate(db, migrations)
+}
 
 export { db as default };
