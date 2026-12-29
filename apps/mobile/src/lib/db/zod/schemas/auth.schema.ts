@@ -1,11 +1,12 @@
 import { createInsertSchema } from "drizzle-zod";
-import { email, z } from "zod/v4";
+import { z } from "zod/v4";
 import {
   birthDateSchema,
   birthDateUpdateSchema,
   firstName,
   secondName,
   username,
+  email,
 } from "@kiga/validation/mobile/schemas/auth.schema";
 import {
   confirmPassword,
@@ -52,7 +53,7 @@ export const sessionSelectSchema = sessionRowSelectSchema.extend({
 
 export const userInsertBaseSchema = createInsertSchema(users, {
   username,
-  email: email(),
+  email,
   password,
   firstName,
   secondName,
@@ -99,7 +100,6 @@ export const profileImageInsertSchema = createInsertSchema(profileImages, {
   url: (s) => s.trim().min(1, "Informe o endereço da imagem"),
 });
 
-// ─── SCHEMAS DE AUTENTICAÇÃO E CADASTRO ────────────────────────────────────
 const registerBaseSchema = userInsertBaseSchema
   .extend({
     confirmPassword,

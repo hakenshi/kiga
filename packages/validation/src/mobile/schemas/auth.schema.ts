@@ -100,6 +100,7 @@ export const loginSchema = z.object({ username, password });
 export const registerProfileStepSchema = z.object({
   firstName,
   secondName,
+  email,
   username,
   birthDate: birthDateSchema,
 });

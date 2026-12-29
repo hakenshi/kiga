@@ -23,9 +23,10 @@ import { formatDateMask } from "@/lib/utils";
 import { firstErrorResolver } from "@/lib/validate";
 import { useRegisterStore } from "@/stores/register-store";
 import { useRouter } from "expo-router";
-import { AtSign, Calendar, User } from "lucide-react-native";
+import { AtSign, Calendar, User, UserIcon } from "lucide-react-native";
 import { Controller, useForm } from "react-hook-form";
 import { registerProfileStepSchema } from "@kiga/validation/mobile/schemas/auth.schema";
+import { Text } from "@/components/ui/text";
 
 export default function NamePage() {
   const router = useRouter();
@@ -139,6 +140,40 @@ export default function NamePage() {
         </HStack>
 
         <Controller
+          name="email"
+          control={control}
+          render={({ field }) => (
+            <FormControl isRequired isInvalid={Boolean(errors.username)}>
+              <FormControlLabel>
+                <FormControlLabelText>Email</FormControlLabelText>
+              </FormControlLabel>
+              <Input>
+                <InputSlot>
+                  <InputIcon as={AtSign} />
+                </InputSlot>
+                <InputField
+                  testID="register-username-input"
+                  autoCapitalize="none"
+                  onChangeText={field.onChange}
+                  value={field.value}
+                  onBlur={field.onBlur}
+                  placeholder="Insira seu nome de usuário"
+                />
+              </Input>
+
+              <Text size="xs" variant="secondary" className="self-end mt-2">
+                O email é usado para recuperação de senha.
+              </Text>
+              <FormControlError>
+                <FormControlErrorText>
+                  {errors.username?.message}
+                </FormControlErrorText>
+              </FormControlError>
+            </FormControl>
+          )}
+        />
+
+        <Controller
           name="username"
           control={control}
           render={({ field }) => (
@@ -148,7 +183,7 @@ export default function NamePage() {
               </FormControlLabel>
               <Input>
                 <InputSlot>
-                  <InputIcon as={AtSign} />
+                  <InputIcon as={UserIcon} />
                 </InputSlot>
                 <InputField
                   testID="register-username-input"
