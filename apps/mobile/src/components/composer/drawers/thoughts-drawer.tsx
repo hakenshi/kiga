@@ -5,7 +5,6 @@ import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonText } from "@/components/ui/button";
 import {
   Drawer,
-  DrawerBackdrop,
   DrawerBody,
   DrawerCloseButton,
   DrawerContent,
@@ -30,7 +29,28 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated, {
+  Easing,
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+  ReduceMotion,
+  ZoomIn,
+  ZoomOut,
+} from "react-native-reanimated";
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const ROW_LAYOUT = LinearTransition.duration(180)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
+const CHECK_ENTER = ZoomIn.duration(150)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
+const CHECK_EXIT = ZoomOut.duration(120)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
+const FOOTER_ENTER = FadeIn.duration(180).reduceMotion(ReduceMotion.System);
+const FOOTER_EXIT = FadeOut.duration(140).reduceMotion(ReduceMotion.System);
 
 function getThoughtItemClasses(
   isSelected: boolean,
@@ -68,7 +88,6 @@ export default function ThoughtsDrawer({
   selectedIds: selectedThoughts,
   onToggle: toggleThought,
 }: Props) {
-  const { top, bottom } = useSafeAreaInsets();
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -142,17 +161,10 @@ export default function ThoughtsDrawer({
         isOpen={open}
         onClose={() => setOpen(false)}
         size="full"
-        anchor="bottom"
       >
-        <DrawerBackdrop />
-        <DrawerContent
-          className="h-full rounded-none px-6 bg-background"
-          style={{ paddingTop: top + 12, paddingBottom: bottom + 16 }}
-        >
-          <DrawerHeader className="pb-4 flex-row items-center gap-3">
-            <DrawerCloseButton className="w-10 h-10 rounded-full bg-secondary items-center justify-center p-0 active:opacity-75">
-              <X size={18} color={colors.foreground} />
-            </DrawerCloseButton>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerCloseButton />
             <VStack space="xs" className="flex-1">
               <Text variant="heading">Pensamentos automáticos</Text>
               <Text variant="secondary" size="xs">
@@ -238,11 +250,7 @@ export default function ThoughtsDrawer({
               </Pressable>
             )}
           </Input>
-          <DrawerBody
-            className="flex-1 mt-2 mb-2"
-            scrollEnabled={!isDragging}
-            showsVerticalScrollIndicator={false}
-          >
+          <DrawerBody scrollEnabled={!isDragging}>
             {isReordering ? (
               <VStack className="pb-4">
                 <DraggableList
@@ -272,8 +280,9 @@ export default function ThoughtsDrawer({
                     isMarkedForDelete,
                   );
                   return (
-                    <Pressable
+                    <AnimatedPressable
                       key={item.id}
+                      layout={ROW_LAYOUT}
                       disabled={isDisabled}
                       onPress={() => handleThoughtPress(item.id)}
                       onLongPress={
@@ -284,12 +293,14 @@ export default function ThoughtsDrawer({
                       className={`flex-row items-center rounded-xl px-3.5 py-3 gap-2.5 border ${itemClasses.button} ${isDisabled ? "opacity-40" : ""}`}
                     >
                       {isSelected && !isMarkedForDelete && (
-                        <Check size={16} color="#4B3B8F" />
+                        <Animated.View entering={CHECK_ENTER} exiting={CHECK_EXIT}>
+                          <Check size={16} color="#4B3B8F" />
+                        </Animated.View>
                       )}
                       <Text {...itemClasses.text} className="flex-1">
                         “{item.name}”
                       </Text>
-                    </Pressable>
+                    </AnimatedPressable>
                   );
                 })}
                 {thoughts.length === 0 && (
@@ -298,40 +309,53 @@ export default function ThoughtsDrawer({
               </VStack>
             )}
           </DrawerBody>
-          <DrawerFooter className="pt-2">
-            {isSelectionMode && (
-              <HStack space="sm" className="w-full">
-                <Button
-                  variant="outline"
-                  rounding="2xl"
-                  className="flex-1 h-13"
-                  onPress={() => setDeletingIds([])}
-                >
-                  <ButtonText>Cancelar</ButtonText>
-                </Button>
-                <Button
-                  variant="destructive"
-                  rounding="2xl"
-                  className="flex-1 h-13"
-                  onPress={handleDeleteSelected}
-                >
-                  <Trash2 size={16} color={colors.destructiveForeground} />
-                  <ButtonText>Excluir ({deletingIds.length})</ButtonText>
-                </Button>
-              </HStack>
-            )}
-            {!isSelectionMode && (
-              <Button
-                rounding="2xl"
-                className="w-full h-13"
-                onPress={() => setOpen(false)}
+          <DrawerFooter className="min-h-15">
+            {isSelectionMode ? (
+              <Animated.View
+                key="delete-footer"
+                entering={FOOTER_ENTER}
+                exiting={FOOTER_EXIT}
+                className="w-full"
               >
-                <ButtonText className="text-base font-semibold">
-                  {selectedThoughts.length === 0 && "Concluir"}
-                  {selectedThoughts.length > 0 &&
-                    `Adicionar ${selectedThoughts.length} pensamento${selectedThoughts.length === 1 ? "" : "s"}`}
-                </ButtonText>
-              </Button>
+                <HStack space="sm" className="w-full">
+                  <Button
+                    variant="outline"
+                    rounding="2xl"
+                    className="flex-1 h-13"
+                    onPress={() => setDeletingIds([])}
+                  >
+                    <ButtonText>Cancelar</ButtonText>
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    rounding="2xl"
+                    className="flex-1 h-13"
+                    onPress={handleDeleteSelected}
+                  >
+                    <Trash2 size={16} color={colors.destructiveForeground} />
+                    <ButtonText>Excluir ({deletingIds.length})</ButtonText>
+                  </Button>
+                </HStack>
+              </Animated.View>
+            ) : (
+              <Animated.View
+                key="normal-footer"
+                entering={FOOTER_ENTER}
+                exiting={FOOTER_EXIT}
+                className="w-full"
+              >
+                <Button
+                  rounding="2xl"
+                  className="w-full h-13"
+                  onPress={() => setOpen(false)}
+                >
+                  <ButtonText className="text-base font-semibold">
+                    {selectedThoughts.length === 0 && "Concluir"}
+                    {selectedThoughts.length > 0 &&
+                      `Adicionar ${selectedThoughts.length} pensamento${selectedThoughts.length === 1 ? "" : "s"}`}
+                  </ButtonText>
+                </Button>
+              </Animated.View>
             )}
           </DrawerFooter>
         </DrawerContent>

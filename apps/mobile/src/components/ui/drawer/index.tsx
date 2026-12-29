@@ -1,8 +1,12 @@
 "use client";
+import { useThemeColors } from "@/components/theme/theme-provider";
+import { Text } from "@/components/ui/text";
+import { VStack } from "@/components/ui/vstack";
 import {
   createModal as createDrawer,
   ModalContext,
 } from "@gluestack-ui/core/modal/creator";
+import { X, type LucideIcon } from "lucide-react-native";
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -74,6 +78,7 @@ const drawerStyle = tva({
   base: "w-full h-full web:pointer-events-none relative",
   variants: {
     size: {
+      auto: "",
       sm: "",
       md: "",
       lg: "",
@@ -93,9 +98,10 @@ const drawerBackdropStyle = tva({
 });
 
 const drawerContentStyle = tva({
-  base: "bg-background p-6 absolute",
+  base: "bg-card p-6 absolute",
   parentVariants: {
     size: {
+      auto: "",
       sm: "",
       md: "",
       lg: "",
@@ -104,12 +110,32 @@ const drawerContentStyle = tva({
     anchor: {
       left: "h-full border-r border-border/80",
       right: "h-full border-l border-border/80",
-      top: "w-full border-b border-border/80 rounded-b-xl",
-      bottom: "w-full border-t border-border/80 rounded-t-xl",
+      top: "w-full border-b border-border/80 rounded-b-3xl",
+      bottom: "w-full pt-3 border-t border-border/80 rounded-t-3xl",
     },
   },
   parentCompoundVariants: [
     {
+      size: "auto",
+      anchor: "left",
+      class: "w-auto max-w-[85%]",
+    },
+    {
+      size: "auto",
+      anchor: "right",
+      class: "w-auto max-w-[85%]",
+    },
+    {
+      size: "auto",
+      anchor: "top",
+      class: "h-auto max-h-[90%]",
+    },
+    {
+      size: "auto",
+      anchor: "bottom",
+      class: "h-auto max-h-[90%]",
+    },
+    {
       size: "sm",
       anchor: "left",
       class: "sm:w-1/4 w-2/5",
@@ -172,41 +198,112 @@ const drawerContentStyle = tva({
     {
       size: "full",
       anchor: "left",
-      class: "w-full",
+      class: "w-full bg-background rounded-none border-r-0",
     },
     {
       size: "full",
       anchor: "right",
-      class: "w-full",
+      class: "w-full bg-background rounded-none border-l-0",
     },
     {
       size: "full",
       anchor: "top",
-      class: "h-full",
+      class: "h-full bg-background rounded-none border-b-0 pt-0 pb-0",
     },
     {
       size: "full",
       anchor: "bottom",
-      class: "h-full",
+      class: "h-full bg-background rounded-none border-t-0 pt-0 pb-0",
     },
   ],
 });
 
 const drawerCloseButtonStyle = tva({
-  base: "z-10 rounded-sm p-2 data-[focus-visible=true]:bg-accent web:cursor-pointer web:outline-0 data-[hover=true]:bg-accent/50",
+  base: "z-10 w-8 h-8 rounded-full bg-secondary items-center justify-center p-0 active:opacity-75",
+  parentVariants: {
+    size: {
+      auto: "",
+      sm: "",
+      md: "",
+      lg: "",
+      full: "w-10 h-10",
+    },
+  },
 });
 
 const drawerHeaderStyle = tva({
-  base: "justify-between items-center flex-row pb-4",
+  base: "flex-row items-center justify-between gap-3 pb-3 border-b border-border/85",
+  parentVariants: {
+    size: {
+      auto: "",
+      sm: "",
+      md: "",
+      lg: "",
+      full: "pb-4 border-b-0 justify-start",
+    },
+  },
 });
 
 const drawerBodyStyle = tva({
-  base: "mt-4 mb-6 shrink-0",
+  base: "mt-3 mb-0 shrink",
+  parentVariants: {
+    size: {
+      auto: "",
+      sm: "",
+      md: "",
+      lg: "",
+      full: "flex-1 mt-2 mb-2",
+    },
+  },
 });
 
 const drawerFooterStyle = tva({
-  base: "flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-4",
+  base: "w-full pt-2 gap-2",
 });
+
+const drawerItemStyle = tva({
+  base: "w-full flex-row items-center gap-3 px-3.5 py-3 rounded-2xl active:opacity-80",
+  variants: {
+    variant: {
+      default: "",
+      destructive: "bg-destructive/10 border-destructive/30",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+  },
+});
+
+const drawerItemIconStyle = tva({
+  base: "w-9 h-9 rounded-xl  items-center justify-center shrink-0",
+  variants: {
+    variant: {
+      default: "",
+      destructive: "",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+  },
+});
+
+function isPrimitiveChild(node: React.ReactNode): boolean {
+  if (typeof node === "string" || typeof node === "number") return true;
+  if (Array.isArray(node)) {
+    return (
+      node.length > 0 &&
+      node.every(
+        (child) =>
+          typeof child === "string" ||
+          typeof child === "number" ||
+          child === null ||
+          child === undefined ||
+          typeof child === "boolean",
+      )
+    );
+  }
+  return false;
+}
 
 type IDrawerProps = React.ComponentProps<typeof View> &
   VariantProps<typeof drawerStyle> & {
@@ -252,8 +349,17 @@ type IDrawerCloseButtonProps = React.ComponentProps<typeof Pressable> &
     children?: React.ReactNode;
   };
 
+type IDrawerItemProps = React.PropsWithChildren<
+  Omit<React.ComponentPropsWithoutRef<typeof Pressable>, "children"> &
+  VariantProps<typeof drawerItemStyle> & {
+    icon?: LucideIcon | React.ReactElement;
+    description?: string;
+    className?: string;
+  }
+>;
+
 const Drawer = React.forwardRef<any, IDrawerProps>(function Drawer(
-  { className, size = "md", anchor = "bottom", style, ...props },
+  { className, size = "auto", anchor = "bottom", style, children, ...props },
   ref,
 ) {
   return (
@@ -264,7 +370,10 @@ const Drawer = React.forwardRef<any, IDrawerProps>(function Drawer(
       style={[StyleSheet.absoluteFill, style]}
       className={drawerStyle({ size, anchor, class: className })}
       context={{ size, anchor }}
-    />
+    >
+      <DrawerBackdrop />
+      {children}
+    </UIDrawerRoot>
   );
 });
 
@@ -302,8 +411,9 @@ const DrawerContent = React.forwardRef<any, IDrawerContentProps>(
   function DrawerContent({ className, style, children, ...props }, ref) {
     const { size: parentSize, anchor: parentAnchor } = useStyleContext(SCOPE);
     const { handleClose } = React.useContext(ModalContext);
-    const { bottom } = useSafeAreaInsets();
+    const { top, bottom } = useSafeAreaInsets();
     const isBottom = parentAnchor === "bottom";
+    const isFull = parentSize === "full";
     const translateY = useSharedValue(0);
 
     const panGesture = React.useMemo(() => {
@@ -333,10 +443,11 @@ const DrawerContent = React.forwardRef<any, IDrawerContentProps>(
       transform: [{ translateY: translateY.get() }],
     }));
 
-    const bottomInsetStyle =
-      isBottom && parentSize !== "full"
-        ? { paddingBottom: Math.max(bottom, 16) + 8 }
-        : undefined;
+    const insetStyle = isBottom
+      ? isFull
+        ? { paddingTop: top + 12, paddingBottom: bottom + 16 }
+        : { paddingBottom: Math.max(bottom, 16) + 8 }
+      : undefined;
 
     // Calculate positioning classes
     const customClass =
@@ -369,7 +480,7 @@ const DrawerContent = React.forwardRef<any, IDrawerContentProps>(
         entering={enteringAnimation}
         exiting={exitingAnimation}
         {...props}
-        style={[bottomInsetStyle, style]}
+        style={[insetStyle, style]}
         className={drawerContentStyle({
           parentVariants: {
             size: parentSize,
@@ -384,21 +495,16 @@ const DrawerContent = React.forwardRef<any, IDrawerContentProps>(
             style={{
               flexShrink: 1,
               width: "100%",
-              flex: parentSize === "full" ? 1 : undefined,
+              flex: isFull ? 1 : undefined,
             }}
           >
-            <GestureDetector gesture={panGesture}>
-              <View
-                style={{
-                  position: "absolute",
-                  top: -24,
-                  left: -24,
-                  right: -24,
-                  height: 36,
-                  zIndex: 20,
-                }}
-              />
-            </GestureDetector>
+            {!isFull && (
+              <GestureDetector gesture={panGesture}>
+                <View className="w-full items-center pt-3 pb-3 -mt-3">
+                  <View className="w-10 h-1 rounded-full bg-border" />
+                </View>
+              </GestureDetector>
+            )}
             <DrawerGestureContext.Provider value={panGesture}>
               {children}
             </DrawerGestureContext.Provider>
@@ -424,12 +530,14 @@ const DrawerContent = React.forwardRef<any, IDrawerContentProps>(
 
 const DrawerHeader = React.forwardRef<any, IDrawerHeaderProps>(
   function DrawerHeader({ className, ...props }, ref) {
+    const { size: parentSize } = useStyleContext(SCOPE);
     const panGesture = React.useContext(DrawerGestureContext);
     const header = (
       <UIDrawerHeader
         ref={ref}
         {...props}
         className={drawerHeaderStyle({
+          parentVariants: { size: parentSize },
           class: className,
         })}
       />
@@ -444,14 +552,26 @@ const DrawerHeader = React.forwardRef<any, IDrawerHeaderProps>(
 );
 
 const DrawerBody = React.forwardRef<any, IDrawerBodyProps>(function DrawerBody(
-  { className, ...props },
+  {
+    className,
+    contentContainerStyle,
+    showsVerticalScrollIndicator = false,
+    ...props
+  },
   ref,
 ) {
+  const { size: parentSize } = useStyleContext(SCOPE);
+  const defaultContentStyle =
+    parentSize === "full" ? undefined : { gap: 8 };
+
   return (
     <UIDrawerBody
       ref={ref}
+      showsVerticalScrollIndicator={showsVerticalScrollIndicator}
+      contentContainerStyle={[defaultContentStyle, contentContainerStyle]}
       {...props}
       className={drawerBodyStyle({
+        parentVariants: { size: parentSize },
         class: className,
       })}
     />
@@ -473,18 +593,95 @@ const DrawerFooter = React.forwardRef<any, IDrawerFooterProps>(
 );
 
 const DrawerCloseButton = React.forwardRef<any, IDrawerCloseButtonProps>(
-  function DrawerCloseButton({ className, ...props }, ref) {
+  function DrawerCloseButton(
+    { className, children, accessibilityLabel = "Fechar", ...props },
+    ref,
+  ) {
+    const { size: parentSize } = useStyleContext(SCOPE);
+    const colors = useThemeColors();
+    const isFull = parentSize === "full";
+
     return (
       <UIDrawerCloseButton
         ref={ref}
+        accessibilityLabel={accessibilityLabel}
         {...props}
         className={drawerCloseButtonStyle({
+          parentVariants: { size: parentSize },
           class: className,
         })}
-      />
+      >
+        {children ?? (
+          <X
+            size={isFull ? 18 : 16}
+            color={isFull ? colors.foreground : colors.mutedForeground}
+          />
+        )}
+      </UIDrawerCloseButton>
     );
   },
 );
+
+const DrawerItem = React.forwardRef<
+  React.ComponentRef<typeof Pressable>,
+  IDrawerItemProps
+>(function DrawerItem(
+  {
+    icon,
+    description,
+    variant = "default",
+    disabled,
+    className,
+    children,
+    ...props
+  },
+  ref,
+) {
+  const colors = useThemeColors();
+  const isDestructive = variant === "destructive";
+  const iconColor = isDestructive
+    ? colors.destructive
+    : colors.secondaryForeground;
+
+  const renderIcon = () => {
+    if (!icon) return null;
+    if (React.isValidElement(icon)) return icon;
+    const IconComponent = icon as LucideIcon;
+    return <IconComponent size={17} color={iconColor} />;
+  };
+
+  return (
+    <Pressable
+      ref={ref}
+      disabled={disabled}
+      accessibilityRole="button"
+      {...props}
+      className={drawerItemStyle({
+        variant,
+        class: `${className ?? ""}`,
+      })}
+    >
+      {icon !== undefined && (
+        <View className={drawerItemIconStyle({ variant })}>{renderIcon()}</View>
+      )}
+      <VStack className="flex-1">
+        {isPrimitiveChild(children) ? (
+          <Text
+            variant={isDestructive ? "destructive" : "primary"}
+            weight="semibold"
+          >
+            {children}
+          </Text>
+        ) : (
+          children
+        )}
+        {description !== undefined && (
+          <Text variant="muted">{description}</Text>
+        )}
+      </VStack>
+    </Pressable>
+  );
+});
 
 Drawer.displayName = "Drawer";
 DrawerBackdrop.displayName = "DrawerBackdrop";
@@ -493,13 +690,14 @@ DrawerHeader.displayName = "DrawerHeader";
 DrawerBody.displayName = "DrawerBody";
 DrawerFooter.displayName = "DrawerFooter";
 DrawerCloseButton.displayName = "DrawerCloseButton";
+DrawerItem.displayName = "DrawerItem";
 
 export {
   Drawer,
-  DrawerBackdrop,
   DrawerBody,
   DrawerCloseButton,
   DrawerContent,
   DrawerFooter,
   DrawerHeader,
+  DrawerItem,
 };

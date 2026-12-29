@@ -1,8 +1,6 @@
-import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import {
   Drawer,
-  DrawerBackdrop,
   DrawerBody,
   DrawerCloseButton,
   DrawerContent,
@@ -25,7 +23,7 @@ import { reactionMutations } from "@/queries/reactions/mutations";
 import { thoughtMutations } from "@/queries/thoughts/mutations";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { FolderPlus, PlusIcon, Trash2, X } from "lucide-react-native";
+import { FolderPlus, PlusIcon, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Keyboard } from "react-native";
@@ -99,7 +97,6 @@ export default function ItemDrawer({
   const readOnly = selected?.userId === null;
   const isCategory = mode === "category";
   const form = forms[isCategory ? "category" : type];
-  const colors = useThemeColors();
   const { top } = useSafeAreaInsets();
   const { height } = useReanimatedKeyboardAnimation();
   const keyboardStyle = useAnimatedStyle(() => ({
@@ -188,21 +185,17 @@ export default function ItemDrawer({
         <ButtonIcon as={PlusIcon} />
         <ButtonText className="shrink">{forms[type].title}</ButtonText>
       </Button>
-      <Drawer isOpen={mode !== "closed"} onClose={close} anchor="bottom">
-        <DrawerBackdrop />
+      <Drawer isOpen={mode !== "closed"} onClose={close}>
         <Animated.View
           pointerEvents="box-none"
           style={[{ flex: 1, marginTop: top }, keyboardStyle]}
         >
-          <DrawerContent
-            style={{ height: "auto", maxHeight: "100%" }}
-            className="p-4"
-          >
+          <DrawerContent style={{ maxHeight: "100%" }}>
             <DrawerBody
-              className="my-0 shrink"
+              className="mt-0"
               keyboardShouldPersistTaps="handled"
             >
-              <DrawerHeader className="pb-2">
+              <DrawerHeader className="mb-1">
                 <Text weight="bold" size="lg" className="flex-1">
                   {readOnly
                     ? selected.name
@@ -212,9 +205,7 @@ export default function ItemDrawer({
                         ? "Editar categoria"
                         : form.title}
                 </Text>
-                <DrawerCloseButton accessibilityLabel="Fechar">
-                  <X size={20} color={colors.mutedForeground} />
-                </DrawerCloseButton>
+                <DrawerCloseButton />
               </DrawerHeader>
               {readOnly ? (
                 <Text variant="secondary">

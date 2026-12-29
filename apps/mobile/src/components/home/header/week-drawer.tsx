@@ -2,7 +2,6 @@ import { useThemeColors } from "@/components/theme/theme-provider";
 import { Button, ButtonIcon, ButtonText } from "@/components/ui/button";
 import {
   Drawer,
-  DrawerBackdrop,
   DrawerBody,
   DrawerCloseButton,
   DrawerContent,
@@ -13,7 +12,7 @@ import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { useAuthStore } from "@/stores/auth-store";
 import { useFeedFilterStore } from "@/stores/feed-filter-store";
-import { CalendarIcon, Check, ChevronDown, X } from "lucide-react-native";
+import { CalendarIcon, Check, ChevronDown } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -47,18 +46,9 @@ export default function WeekDrawer() {
         <ButtonIcon as={ChevronDown} />
       </Button>
 
-      <Drawer
-        isOpen={open}
-        onClose={() => setOpen(false)}
-        anchor="bottom"
-        size="md"
-      >
-        <DrawerBackdrop />
-        <DrawerContent className="bg-card rounded-t-3xl pb-6 h-auto">
-          <View className="w-full items-center pb-2">
-            <View className="w-10 h-1 rounded-full bg-border" />
-          </View>
-          <DrawerHeader className="border-b border-border/85 pb-3">
+      <Drawer isOpen={open} onClose={() => setOpen(false)}>
+        <DrawerContent>
+          <DrawerHeader>
             <VStack className="flex-1">
               <Text variant="heading" size="base">
                 Selecionar semana
@@ -67,11 +57,9 @@ export default function WeekDrawer() {
                 {monthLabel} de {yearLabel} • Apenas semanas até hoje
               </Text>
             </VStack>
-            <DrawerCloseButton className="w-8 h-8 rounded-full bg-secondary items-center justify-center p-0">
-              <X size={16} color={colors.mutedForeground} />
-            </DrawerCloseButton>
+            <DrawerCloseButton />
           </DrawerHeader>
-          <DrawerBody className="mt-3 mb-0">
+          <DrawerBody>
             <VStack space="sm">
               {weeks.map((mw) => (
                 <Pressable
