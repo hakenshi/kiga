@@ -24,7 +24,11 @@ export function seedUsers() {
   const owner = testDb.insert(users).values(userInsert).returning().get();
   const other = testDb
     .insert(users)
-    .values({ ...userInsert, username: "outra_conta" })
+    .values({
+      ...userInsert,
+      username: "outra_conta",
+      email: "outra_conta@kiga.app",
+    })
     .returning()
     .get();
   return { owner, other };

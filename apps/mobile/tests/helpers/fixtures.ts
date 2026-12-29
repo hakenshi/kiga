@@ -1,6 +1,7 @@
 export const user: User = {
   id: 7,
   username: "teste_local",
+  email: "teste_local@kiga.app",
   firstName: "Diário",
   secondName: "Local",
   birthDate: new Date(2000, 0, 1),
@@ -12,6 +13,7 @@ export const userInsert: UserInsertBase = {
   firstName: user.firstName,
   secondName: user.secondName,
   username: user.username,
+  email: user.email,
   birthDate: user.birthDate,
   gender: ["other"],
   pronoun: ["other"],

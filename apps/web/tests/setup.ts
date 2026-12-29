@@ -12,6 +12,12 @@ process.env.ABACATEPAY_WEBHOOK_SECRET = "segredo_de_teste";
 process.env.ABACATEPAY_PRODUCT_MONTHLY = "prod_mensal";
 process.env.ABACATEPAY_PRODUCT_QUARTERLY = "prod_trimestral";
 process.env.ABACATEPAY_PRODUCT_ANNUALLY = "prod_anual";
+process.env.S3_ENDPOINT = "http://127.0.0.1:9000";
+process.env.S3_REGION = "auto";
+process.env.S3_BUCKET = "kiga-backups-test";
+process.env.S3_ACCESS_KEY_ID = "test-access-key";
+process.env.S3_SECRET_ACCESS_KEY = "test-secret-key";
+process.env.BACKUP_ENCRYPTION_KEY = "0".repeat(64);
 
 mock.module("server-only", () => ({}));
 mock.module("next/headers", () => ({
