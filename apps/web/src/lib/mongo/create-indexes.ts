@@ -1,5 +1,10 @@
 import { Mongo } from "./index";
-import { billingCheckout, notesCollection } from "./collections/index";
+import {
+  backupsCollection,
+  billingCheckout,
+  notesCollection,
+  patientsCollection,
+} from "./collections/index";
 
 export async function createIndexes() {
   await notesCollection.createIndex(
@@ -21,6 +26,20 @@ export async function createIndexes() {
       partialFilterExpression: { status: { $in: ["creating", "open"] } },
     },
   ]);
+
+  await patientsCollection.createIndex(
+    { userName: 1 },
+    {
+      unique: true,
+      name: "unique_patient_username",
+      partialFilterExpression: { userName: { $type: "string" } },
+    },
+  );
+
+  await backupsCollection.createIndex(
+    { patientId: 1, createdAt: -1 },
+    { name: "backups_by_patient_created_at" },
+  );
 }
 
 if (import.meta.main) {

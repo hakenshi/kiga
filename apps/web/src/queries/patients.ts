@@ -37,3 +37,4 @@ export async function getPatient(id: string) {
       .map(({ type, url }) => ({ type, url })),
   };
 }
+

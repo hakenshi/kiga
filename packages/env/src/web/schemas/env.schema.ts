@@ -13,4 +13,12 @@ export const envSchema = z.object({
   ABACATEPAY_PRODUCT_MONTHLY: z.string().min(1),
   ABACATEPAY_PRODUCT_QUARTERLY: z.string().min(1),
   ABACATEPAY_PRODUCT_ANNUALLY: z.string().min(1),
+  S3_ENDPOINT: z.url(),
+  S3_REGION: z.string().min(1).default("auto"),
+  S3_BUCKET: z.string().min(1),
+  S3_ACCESS_KEY_ID: secret,
+  S3_SECRET_ACCESS_KEY: secret,
+  BACKUP_ENCRYPTION_KEY: z
+    .string()
+    .regex(/^[0-9a-fA-F]{64}$/, "Deve ser uma chave hex de 32 bytes"),
 });

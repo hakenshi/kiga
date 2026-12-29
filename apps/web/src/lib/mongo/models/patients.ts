@@ -9,9 +9,9 @@ export type Gender = (typeof genderEnum)[number];
 
 export interface PatitentsDocument {
   _id: ObjectId;
-  userId: ObjectId;
   firstName: string;
   secondName: string;
+  userName: string;
   birthDate: Date;
   gender: Gender;
   profileImages: {
