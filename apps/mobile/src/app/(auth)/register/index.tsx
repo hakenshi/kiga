@@ -60,7 +60,11 @@ export default function NamePage() {
 
   const handleBack = () => {
     reset();
-    router.replace("/");
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
   };
 
   return (

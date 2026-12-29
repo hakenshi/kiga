@@ -4,6 +4,11 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
+  Easing,
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -25,6 +30,11 @@ const THUMB_SIZE = 56;
 const THUMB_GAP = 8;
 const SLOT_WIDTH = THUMB_SIZE + THUMB_GAP;
 const SPRING = { damping: 22, stiffness: 300 };
+const MEDIA_LAYOUT = LinearTransition.duration(220)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
+const MEDIA_ENTER = FadeIn.duration(220).reduceMotion(ReduceMotion.System);
+const MEDIA_EXIT = FadeOut.duration(180).reduceMotion(ReduceMotion.System);
 
 interface DraggableThumbProps {
   uri: string;
@@ -146,46 +156,70 @@ export default function Media({
 }: Props) {
   const [editingUri, setEditingUri] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [animateEnter, setAnimateEnter] = useState(images.length === 0);
+  const [animateReorderEnter, setAnimateReorderEnter] = useState(
+    images.length <= 1,
+  );
   const activeIndex = useSharedValue(-1);
   const hoverIndex = useSharedValue(-1);
   const dragX = useSharedValue(0);
 
-  if (images.length === 0) return null;
+  if (images.length === 0 && !animateEnter) {
+    setAnimateEnter(true);
+  }
+  if (images.length <= 1 && !animateReorderEnter) {
+    setAnimateReorderEnter(true);
+  }
 
   return (
     <>
-      <ImageCarousel
-        images={getDraftImages(images)}
-        onRemove={onRemove}
-        onEdit={(uri) => setEditingUri(uri)}
-      />
+      {images.length > 0 && (
+        <Animated.View
+          key="media-block"
+          entering={animateEnter ? MEDIA_ENTER : undefined}
+          exiting={MEDIA_EXIT}
+          layout={MEDIA_LAYOUT}
+          className="gap-3"
+        >
+          <ImageCarousel
+            images={getDraftImages(images)}
+            onRemove={onRemove}
+            onEdit={(uri) => setEditingUri(uri)}
+          />
 
-      {images.length > 1 && onReorder && (
-        <View className="gap-1.5">
-          <Text variant="muted" size="xs">
-            Segure e arraste para reordenar as fotos
-          </Text>
-          <ScrollView
-            horizontal
-            scrollEnabled={!isDragging}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingVertical: 4 }}
-          >
-            {images.map((uri, index) => (
-              <DraggableThumb
-                key={`${uri}-${index}`}
-                uri={uri}
-                index={index}
-                total={images.length}
-                activeIndex={activeIndex}
-                hoverIndex={hoverIndex}
-                dragX={dragX}
-                onDragStateChange={setIsDragging}
-                onReorder={onReorder}
-              />
-            ))}
-          </ScrollView>
-        </View>
+          {images.length > 1 && onReorder && (
+            <Animated.View
+              entering={animateReorderEnter ? MEDIA_ENTER : undefined}
+              exiting={MEDIA_EXIT}
+              layout={MEDIA_LAYOUT}
+              className="gap-1.5"
+            >
+              <Text variant="muted" size="xs">
+                Segure e arraste para reordenar as fotos
+              </Text>
+              <ScrollView
+                horizontal
+                scrollEnabled={!isDragging}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ paddingVertical: 4 }}
+              >
+                {images.map((uri, index) => (
+                  <DraggableThumb
+                    key={`${uri}-${index}`}
+                    uri={uri}
+                    index={index}
+                    total={images.length}
+                    activeIndex={activeIndex}
+                    hoverIndex={hoverIndex}
+                    dragX={dragX}
+                    onDragStateChange={setIsDragging}
+                    onReorder={onReorder}
+                  />
+                ))}
+              </ScrollView>
+            </Animated.View>
+          )}
+        </Animated.View>
       )}
 
       <ImageCropperModal

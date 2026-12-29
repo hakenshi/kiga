@@ -1,8 +1,19 @@
 import { Badge, BadgeGroup, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { ChevronDown, ChevronUp, Drama } from "lucide-react-native";
 import { useState } from "react";
+import Animated, {
+  Easing,
+  FadeIn,
+  LinearTransition,
+  ReduceMotion,
+} from "react-native-reanimated";
 import { useNote } from "../../note-context";
 import type { Props } from "./default-props";
+
+const TAG_LAYOUT = LinearTransition.duration(200)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
+const TAG_FADE_IN = FadeIn.duration(180).reduceMotion(ReduceMotion.System);
 
 interface SummaryProps extends Props {
   count: number;
@@ -45,6 +56,7 @@ function Expanded({ size, emotions, onCollapse }: ExpandedProps) {
 
 export default function EmotionTags({ size = "sm" }: Props) {
   const [expandedTags, setExpandedTags] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
   const {
     note: { noteEmotions: emotions },
   } = useNote();
@@ -52,18 +64,37 @@ export default function EmotionTags({ size = "sm" }: Props) {
   if (emotions.length === 0) return null;
   if (!expandedTags) {
     return (
-      <Summary
-        size={size}
-        count={emotions.length}
-        onExpand={() => setExpandedTags(true)}
-      />
+      <Animated.View
+        key="summary"
+        layout={TAG_LAYOUT}
+        entering={hasInteracted ? TAG_FADE_IN : undefined}
+      >
+        <Summary
+          size={size}
+          count={emotions.length}
+          onExpand={() => {
+            setHasInteracted(true);
+            setExpandedTags(true);
+          }}
+        />
+      </Animated.View>
     );
   }
   return (
-    <Expanded
-      size={size}
-      emotions={emotions}
-      onCollapse={() => setExpandedTags(false)}
-    />
+    <Animated.View
+      key="expanded"
+      layout={TAG_LAYOUT}
+      entering={TAG_FADE_IN}
+      className="max-w-full"
+    >
+      <Expanded
+        size={size}
+        emotions={emotions}
+        onCollapse={() => {
+          setHasInteracted(true);
+          setExpandedTags(false);
+        }}
+      />
+    </Animated.View>
   );
 }

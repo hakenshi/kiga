@@ -8,12 +8,23 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable } from "react-native";
 import { Tabs } from "react-native-collapsible-tab-view";
+import Animated, {
+  Easing,
+  LinearTransition,
+  ReduceMotion,
+} from "react-native-reanimated";
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const IMAGE_LAYOUT = LinearTransition.duration(200)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
 
 function MasonryItem({ uri, onPress }: { uri: string; onPress: () => void }) {
   const [ratio, setRatio] = useState(1);
 
   return (
-    <Pressable
+    <AnimatedPressable
+      layout={IMAGE_LAYOUT}
       accessibilityRole="button"
       accessibilityLabel="Ampliar imagem"
       onPress={onPress}
@@ -23,7 +34,7 @@ function MasonryItem({ uri, onPress }: { uri: string; onPress: () => void }) {
         source={{ uri }}
         recyclingKey={uri}
         cachePolicy="memory-disk"
-        transition={0}
+        transition={200}
         contentFit="cover"
         style={{
           width: "100%",
@@ -35,7 +46,7 @@ function MasonryItem({ uri, onPress }: { uri: string; onPress: () => void }) {
           }
         }}
       />
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 

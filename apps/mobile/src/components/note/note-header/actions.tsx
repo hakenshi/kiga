@@ -1,13 +1,12 @@
 import {
   Drawer,
-  DrawerBackdrop,
+  DrawerBody,
+  DrawerCloseButton,
   DrawerContent,
   DrawerHeader,
-  DrawerCloseButton,
-  DrawerBody,
+  DrawerItem,
 } from "@/components/ui/drawer";
 import { HStack } from "@/components/ui/hstack";
-import { CloseIcon, Icon } from "@/components/ui/icon";
 import { useMutation } from "@tanstack/react-query";
 import { noteMutations } from "@/queries/notes/mutations";
 import { useRouter } from "expo-router";
@@ -20,9 +19,17 @@ import {
   PencilIcon,
   TrashIcon,
 } from "lucide-react-native";
-import { useState } from "react";
-import { Text } from "@/components/ui/text";
+import { useEffect, useRef, useState } from "react";
 import { Pressable } from "react-native";
+import Animated, {
+  Easing,
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import { useThemeColors } from "@/components/theme/theme-provider";
 import { useNote } from "../note-context";
 import MoodTags from "../note-body/note-tags/mood-tags";
@@ -34,6 +41,51 @@ export default function Actions() {
   const { id: noteId, liked, fixed } = note;
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const heartScale = useSharedValue(1);
+  const prevLikeRef = useRef({ noteId, liked });
+
+  useEffect(() => {
+    const prev = prevLikeRef.current;
+    prevLikeRef.current = { noteId, liked };
+    if (prev.noteId !== noteId || prev.liked === liked) return;
+
+    if (liked) {
+      heartScale.set(
+        withSequence(
+          withTiming(1.3, {
+            duration: 110,
+            easing: Easing.out(Easing.cubic),
+            reduceMotion: ReduceMotion.System,
+          }),
+          withSpring(1, {
+            damping: 12,
+            stiffness: 260,
+            mass: 0.7,
+            reduceMotion: ReduceMotion.System,
+          }),
+        ),
+      );
+    } else {
+      heartScale.set(
+        withSequence(
+          withTiming(0.84, {
+            duration: 90,
+            easing: Easing.out(Easing.cubic),
+            reduceMotion: ReduceMotion.System,
+          }),
+          withTiming(1, {
+            duration: 120,
+            easing: Easing.out(Easing.cubic),
+            reduceMotion: ReduceMotion.System,
+          }),
+        ),
+      );
+    }
+  }, [heartScale, liked, noteId]);
+
+  const heartStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: heartScale.get() }],
+  }));
   const navigate = () => {
     setOpen(false);
     if (preview) return;
@@ -53,21 +105,14 @@ export default function Actions() {
       </HStack>
 
       {open && (
-        <Drawer
-          anchor="bottom"
-          isOpen={open}
-          onClose={() => setOpen(false)}
-          size="md"
-        >
-          <DrawerBackdrop />
-          <DrawerContent className="rounded-t-3xl h-auto">
-            <DrawerHeader>
-              <DrawerCloseButton>
-                <Icon as={CloseIcon} className="stroke-foreground" />
-              </DrawerCloseButton>
+        <Drawer isOpen={open} onClose={() => setOpen(false)}>
+          <DrawerContent>
+            <DrawerHeader className="border-b-0 pb-0 justify-end">
+              <DrawerCloseButton />
             </DrawerHeader>
-            <DrawerBody className="gap-1 pb-2">
-              <Pressable
+            <DrawerBody>
+              <DrawerItem
+                icon={Eye}
                 onPress={() => {
                   setOpen(false);
                   if (preview) return;
@@ -76,23 +121,32 @@ export default function Actions() {
                     params: { noteId },
                   });
                 }}
-                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
-                <Eye size={20} color={colors.mutedForeground} />
-                <Text variant="primary">Visualizar nota</Text>
-              </Pressable>
-              <Pressable
+                Visualizar nota
+              </DrawerItem>
+              <DrawerItem
+                icon={ReplyIcon}
                 onPress={() => {
                   setOpen(false);
                   if (preview) return;
                   router.push(`/home/reply-note/${noteId}`);
                 }}
-                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
-                <ReplyIcon size={20} color={colors.mutedForeground} />
-                <Text variant="primary">Continuar</Text>
-              </Pressable>
-              <Pressable
+                Continuar
+              </DrawerItem>
+              <DrawerItem
+                icon={
+                  <Animated.View style={heartStyle}>
+                    <HeartIcon
+                      fill={liked ? colors.destructive : "none"}
+                      strokeWidth={liked ? 0 : 2}
+                      size={17}
+                      color={
+                        liked ? colors.destructive : colors.secondaryForeground
+                      }
+                    />
+                  </Animated.View>
+                }
                 onPress={() => {
                   if (preview) {
                     onPreviewUpdate({ liked: !liked });
@@ -100,19 +154,11 @@ export default function Actions() {
                   }
                   update.mutate({ noteId, data: { liked: !liked } });
                 }}
-                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
-                <HeartIcon
-                  fill={liked ? colors.destructive : "none"}
-                  strokeWidth={liked ? 0 : 2}
-                  size={20}
-                  color={liked ? colors.destructive : colors.mutedForeground}
-                />
-                <Text variant="primary">
-                  {liked ? "Remover dos guardados" : "Guardar"}
-                </Text>
-              </Pressable>
-              <Pressable
+                {liked ? "Remover dos guardados" : "Guardar"}
+              </DrawerItem>
+              <DrawerItem
+                icon={PinIcon}
                 onPress={() => {
                   if (preview) {
                     onPreviewUpdate({ fixed: !fixed });
@@ -120,31 +166,23 @@ export default function Actions() {
                   }
                   update.mutate({ noteId, data: { fixed: !fixed } });
                 }}
-                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
-                <PinIcon size={20} color={colors.mutedForeground} />
-                <Text variant="primary">{fixed ? "Desfixar" : "Fixar"}</Text>
-              </Pressable>
-              <Pressable
-                onPress={navigate}
-                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
-              >
-                <PencilIcon size={20} color={colors.mutedForeground} />
-                <Text variant="primary">Editar</Text>
-              </Pressable>
-              <Pressable
+                {fixed ? "Desfixar" : "Fixar"}
+              </DrawerItem>
+              <DrawerItem icon={PencilIcon} onPress={navigate}>
+                Editar
+              </DrawerItem>
+              <DrawerItem
+                icon={TrashIcon}
+                variant="destructive"
                 onPress={() => {
                   setOpen(false);
                   if (preview) return;
                   remove.mutate(noteId);
                 }}
-                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
-                <TrashIcon size={20} color={colors.destructive} />
-                <Text variant="destructive" weight="semibold">
-                  Excluir
-                </Text>
-              </Pressable>
+                Excluir
+              </DrawerItem>
             </DrawerBody>
           </DrawerContent>
         </Drawer>

@@ -22,14 +22,13 @@ import { RepostDrawer } from "@/components/note/repost-drawer";
 import { useThemeColors } from "@/components/theme/theme-provider";
 import {
   Drawer,
-  DrawerBackdrop,
   DrawerBody,
   DrawerCloseButton,
   DrawerContent,
   DrawerHeader,
+  DrawerItem,
 } from "@/components/ui/drawer";
 import { HStack } from "@/components/ui/hstack";
-import { CloseIcon, Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { useViewedNote } from "@/queries/notes/hooks";
@@ -46,16 +45,23 @@ import {
   TrashIcon,
 } from "lucide-react-native";
 import { useRef, useState } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import ReanimatedSwipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable";
 import Animated, {
+  Easing,
   Extrapolation,
   interpolate,
+  LinearTransition,
+  ReduceMotion,
   useAnimatedStyle,
   type SharedValue,
 } from "react-native-reanimated";
+
+const ITEM_LAYOUT_ANIMATION = LinearTransition.duration(220)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
 
 function formatDifference(start: Date, end: Date): string {
   const days = differenceInDays(end, start);
@@ -251,8 +257,9 @@ export default function ViewNotePage() {
         </HStack>
       </View>
 
-      <FlatList
+      <Animated.FlatList
         className="flex-1"
+        itemLayoutAnimation={ITEM_LAYOUT_ANIMATION}
         contentContainerStyle={{ paddingBottom: 72 }}
         data={note.thread}
         keyExtractor={({ reply }) => String(reply.id)}
@@ -308,43 +315,34 @@ export default function ViewNotePage() {
       />
 
       {selectedReplyId !== undefined && (
-        <Drawer
-          isOpen
-          anchor="bottom"
-          size="sm"
-          onClose={() => setSelectedReplyId(undefined)}
-        >
-          <DrawerBackdrop />
-          <DrawerContent className="rounded-t-3xl h-auto">
-            <DrawerHeader className="justify-between flex-row">
-              <Text weight="bold">Reflexão</Text>
-              <DrawerCloseButton>
-                <Icon as={CloseIcon} className="stroke-foreground" />
-              </DrawerCloseButton>
+        <Drawer isOpen onClose={() => setSelectedReplyId(undefined)}>
+          <DrawerContent>
+            <DrawerHeader>
+              <Text variant="heading" size="sm">
+                Reflexão
+              </Text>
+              <DrawerCloseButton />
             </DrawerHeader>
-            <DrawerBody className="gap-1 pb-2">
-              <Pressable
+            <DrawerBody>
+              <DrawerItem
+                icon={PencilIcon}
                 onPress={() => {
                   setSelectedReplyId(undefined);
                   router.push(`/home/edit-note/${selectedReplyId}`);
                 }}
-                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
-                <PencilIcon size={20} color={colors.mutedForeground} />
-                <Text variant="primary">Editar</Text>
-              </Pressable>
-              <Pressable
+                Editar
+              </DrawerItem>
+              <DrawerItem
+                icon={TrashIcon}
+                variant="destructive"
                 onPress={() => {
                   setSelectedReplyId(undefined);
                   remove.mutate(selectedReplyId);
                 }}
-                className="flex-row items-center gap-3 p-4 active:bg-secondary rounded-xl"
               >
-                <TrashIcon size={20} color={colors.destructive} />
-                <Text variant="destructive" weight="semibold">
-                  Excluir
-                </Text>
-              </Pressable>
+                Excluir
+              </DrawerItem>
             </DrawerBody>
           </DrawerContent>
         </Drawer>

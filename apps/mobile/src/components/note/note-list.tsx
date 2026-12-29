@@ -3,7 +3,12 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useFeedFilterStore } from "@/stores/feed-filter-store";
 import { useEffect } from "react";
 import { Text } from "@/components/ui/text";
-import { FlatList, View } from "react-native";
+import { View } from "react-native";
+import Animated, {
+  Easing,
+  LinearTransition,
+  ReduceMotion,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import NoteBodyShell from "./note-body";
 import Content from "./note-body/content";
@@ -55,6 +60,10 @@ function EmptyList({
     </VStack>
   );
 }
+const ITEM_LAYOUT_ANIMATION = LinearTransition.duration(220)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
+
 export default function NoteList() {
   const user = useAuthStore((state) => state.user!);
   const query = useFeedFilterStore((state) => state.query);
@@ -72,7 +81,8 @@ export default function NoteList() {
   const router = useRouter();
 
   return (
-    <FlatList
+    <Animated.FlatList
+      itemLayoutAnimation={ITEM_LAYOUT_ANIMATION}
       ListEmptyComponent={
         <EmptyList
           isSearching={search.isSearching}

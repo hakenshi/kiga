@@ -1,6 +1,11 @@
 import { useProfile } from "@/queries/notes/hooks";
 import { Link } from "expo-router";
 import { Tabs } from "react-native-collapsible-tab-view";
+import Animated, {
+  Easing,
+  LinearTransition,
+  ReduceMotion,
+} from "react-native-reanimated";
 import { ImageCarousel } from "../image-carousel";
 import NoteBodyShell from "../note/note-body";
 import { BehaviorReportBlock } from "../note/note-body/behavior-report-block";
@@ -23,6 +28,10 @@ import { RepostDrawer } from "../note/repost-drawer";
 import { HStack } from "../ui/hstack";
 import EmptyTab from "./empty-tab";
 
+const ITEM_LAYOUT_ANIMATION = LinearTransition.duration(220)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
+
 interface Props {
   data: Note[];
   emptyMessage: string;
@@ -40,6 +49,8 @@ export default function ProfileNoteList({
     <Tabs.FlatList
       className="flex-1 bg-background"
       data={data}
+      showsVerticalScrollIndicator={false}
+      showsHorizontalScrollIndicator={false}
       keyExtractor={(item) => String(item.id)}
       removeClippedSubviews={false}
       onEndReached={loadMore}
@@ -47,36 +58,38 @@ export default function ProfileNoteList({
         <EmptyTab title={emptyMessage} hint={emptyHint} />
       )}
       renderItem={({ item }) => (
-        <NoteLinkShell note={item}>
-          {item.fixed && <Fixed />}
-          {item.noteType === "repost" && <Repost />}
-          <NoteHeader>
-            <Author />
-            <Actions />
-          </NoteHeader>
-          <NoteBodyShell>
-            {item.content.length > 0 && <Content />}
-            <ImageCarousel images={item.noteImages} />
-            <NoteTagsShell>
-              <ThoughtTags />
-              <EmotionTags />
-              <ReactionTags />
-              <BehaviorTags />
-            </NoteTagsShell>
-            {item.behaviorReport.length > 0 && (
-              <BehaviorReportBlock text={item.behaviorReport} />
-            )}
-          </NoteBodyShell>
-          <NoteFooterShell>
-            <HStack space="sm">
-              <Link asChild href={`/home/reply-note/${item.id}`}>
-                <ContinueButton />
-              </Link>
-              <RepostDrawer />
-              <KeepButton />
-            </HStack>
-          </NoteFooterShell>
-        </NoteLinkShell>
+        <Animated.View layout={ITEM_LAYOUT_ANIMATION}>
+          <NoteLinkShell note={item}>
+            {item.fixed && <Fixed />}
+            {item.noteType === "repost" && <Repost />}
+            <NoteHeader>
+              <Author />
+              <Actions />
+            </NoteHeader>
+            <NoteBodyShell>
+              {item.content.length > 0 && <Content />}
+              <ImageCarousel images={item.noteImages} />
+              <NoteTagsShell>
+                <ThoughtTags />
+                <EmotionTags />
+                <ReactionTags />
+                <BehaviorTags />
+              </NoteTagsShell>
+              {item.behaviorReport.length > 0 && (
+                <BehaviorReportBlock text={item.behaviorReport} />
+              )}
+            </NoteBodyShell>
+            <NoteFooterShell>
+              <HStack space="sm">
+                <Link asChild href={`/home/reply-note/${item.id}`}>
+                  <ContinueButton />
+                </Link>
+                <RepostDrawer />
+                <KeepButton />
+              </HStack>
+            </NoteFooterShell>
+          </NoteLinkShell>
+        </Animated.View>
       )}
     />
   );

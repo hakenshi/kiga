@@ -31,6 +31,7 @@ export { default as ErrorBoundary } from "@/components/error-boundry";
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
+
   const themeMode = useThemeSwitcher((s) => s.mode);
 
   const [fontsLoaded, fontError] = useFonts({

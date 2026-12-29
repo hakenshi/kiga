@@ -1,5 +1,11 @@
 import { Activity, Brain, Drama } from "lucide-react-native";
 import { View } from "react-native";
+import Animated, {
+  Easing,
+  FadeIn,
+  LinearTransition,
+  ReduceMotion,
+} from "react-native-reanimated";
 import { Badge, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { HStack } from "@/components/ui/hstack";
 import { Progress, ProgressFilledTrack } from "@/components/ui/progress";
@@ -23,6 +29,11 @@ function resolvePatternIcon(item: RecurringPatternViewModel) {
       return getBehaviorIcon(item.icon);
   }
 }
+
+const ITEM_LAYOUT = LinearTransition.duration(220)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
+const ITEM_ENTER = FadeIn.duration(200).reduceMotion(ReduceMotion.System);
 
 interface CognitivePatternsProps {
   patterns: PatternsViewModel;
@@ -54,49 +65,55 @@ export default function CognitivePatterns({
       ) : (
         <VStack space="md">
           {patterns.items.map((item) => (
-            <VStack key={item.key} space="xs">
-              <HStack className="items-center justify-between gap-2">
-                <View className="flex-1 flex-row items-center">
-                  <Badge
-                    variant={item.kind}
-                    size="sm"
-                    rounding="lg"
-                    className="max-w-full"
-                    style={{
-                      backgroundColor: item.badgeBg,
-                      borderColor: item.badgeBorder,
-                    }}
-                  >
-                    <BadgeIcon
-                      as={resolvePatternIcon(item)}
-                      color={item.badgeTextColor}
-                    />
-                    <BadgeText
-                      numberOfLines={1}
-                      style={{ color: item.badgeTextColor }}
+            <Animated.View
+              key={item.key}
+              layout={ITEM_LAYOUT}
+              entering={ITEM_ENTER}
+            >
+              <VStack space="xs">
+                <HStack className="items-center justify-between gap-2">
+                  <View className="flex-1 flex-row items-center">
+                    <Badge
+                      variant={item.kind}
+                      size="sm"
+                      rounding="lg"
+                      className="max-w-full"
+                      style={{
+                        backgroundColor: item.badgeBg,
+                        borderColor: item.badgeBorder,
+                      }}
                     >
-                      {item.badgeText}
-                    </BadgeText>
-                  </Badge>
-                </View>
+                      <BadgeIcon
+                        as={resolvePatternIcon(item)}
+                        color={item.badgeTextColor}
+                      />
+                      <BadgeText
+                        numberOfLines={1}
+                        style={{ color: item.badgeTextColor }}
+                      >
+                        {item.badgeText}
+                      </BadgeText>
+                    </Badge>
+                  </View>
 
-                <HStack className="items-center shrink-0" space="xs">
-                  <Text variant="primary" size="xs" weight="bold">
-                    {item.countLabel}
-                  </Text>
-                  <Text variant="muted" size="xs" weight="medium">
-                    {item.percentageLabel}
-                  </Text>
+                  <HStack className="items-center shrink-0" space="xs">
+                    <Text variant="primary" size="xs" weight="bold">
+                      {item.countLabel}
+                    </Text>
+                    <Text variant="muted" size="xs" weight="medium">
+                      {item.percentageLabel}
+                    </Text>
+                  </HStack>
                 </HStack>
-              </HStack>
 
-              <Progress value={item.progress} className="h-1.5 bg-secondary">
-                <ProgressFilledTrack
-                  className="rounded-full"
-                  style={{ backgroundColor: item.barColor }}
-                />
-              </Progress>
-            </VStack>
+                <Progress value={item.progress} className="h-1.5 bg-secondary">
+                  <ProgressFilledTrack
+                    className="rounded-full"
+                    style={{ backgroundColor: item.barColor }}
+                  />
+                </Progress>
+              </VStack>
+            </Animated.View>
           ))}
         </VStack>
       )}

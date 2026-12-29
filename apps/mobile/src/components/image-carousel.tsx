@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { Crop, X } from "lucide-react-native";
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { useThemeColors } from "@/components/theme/theme-provider";
 import { Text } from "@/components/ui/text";
 import {
   FlatList,
@@ -9,7 +10,50 @@ import {
   Pressable,
   View,
 } from "react-native";
+import Animated, {
+  Easing,
+  interpolate,
+  interpolateColor,
+  LinearTransition,
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { ImageViewerModal } from "./image-viewer-modal";
+
+const IMAGE_LAYOUT = LinearTransition.duration(200)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
+
+function PaginationDot({ isActive }: { isActive: boolean }) {
+  const colors = useThemeColors();
+  const progress = useSharedValue(isActive ? 1 : 0);
+  const prevActiveRef = useRef(isActive);
+
+  useEffect(() => {
+    if (prevActiveRef.current === isActive) return;
+    prevActiveRef.current = isActive;
+    progress.set(
+      withTiming(isActive ? 1 : 0, {
+        duration: 180,
+        easing: Easing.out(Easing.cubic),
+        reduceMotion: ReduceMotion.System,
+      }),
+    );
+  }, [isActive, progress]);
+
+  const dotStyle = useAnimatedStyle(() => ({
+    width: interpolate(progress.get(), [0, 1], [6, 16]),
+    backgroundColor: interpolateColor(
+      progress.get(),
+      [0, 1],
+      [colors.border, colors.primary],
+    ),
+  }));
+
+  return <Animated.View style={dotStyle} className="h-1.5 rounded-full" />;
+}
 
 interface ImageCarouselProps {
   images: Pick<NoteImage, "imageUrl">[];
@@ -62,7 +106,8 @@ export const ImageCarousel = memo(function ImageCarousel({
     <>
       {/* Imagem única */}
       {total === 1 ? (
-        <View
+        <Animated.View
+          layout={IMAGE_LAYOUT}
           onLayout={(e) => {
             const w = Math.floor(e.nativeEvent.layout.width);
             if (w > 0 && w !== containerWidth) setContainerWidth(w);
@@ -78,7 +123,7 @@ export const ImageCarousel = memo(function ImageCarousel({
               source={{ uri: images[0].imageUrl }}
               recyclingKey={images[0].imageUrl}
               cachePolicy="memory-disk"
-              transition={0}
+              transition={200}
               style={{ width: "100%", height: "100%" }}
               contentFit="cover"
               onLoad={(e) => {
@@ -120,7 +165,7 @@ export const ImageCarousel = memo(function ImageCarousel({
               </Text>
             </Pressable>
           )}
-        </View>
+        </Animated.View>
       ) : (
         /* Múltiplas imagens (Carrossel com clique para tela cheia) */
         <View className={`w-full gap-2 ${className}`}>
@@ -168,7 +213,7 @@ export const ImageCarousel = memo(function ImageCarousel({
                         source={{ uri }}
                         recyclingKey={uri}
                         cachePolicy="memory-disk"
-                        transition={0}
+                        transition={200}
                         style={{ width: "100%", height: "100%" }}
                         contentFit="cover"
                       />
@@ -227,17 +272,9 @@ export const ImageCarousel = memo(function ImageCarousel({
 
           {/* Dots de paginação centralizados */}
           <View className="flex-row items-center justify-center gap-1.5 py-1">
-            {images.map((_, i) => {
-              const isActive = i === activeIndex;
-              return (
-                <View
-                  key={`dot-${i}`}
-                  className={`rounded-full ${
-                    isActive ? "w-4 h-1.5 bg-primary" : "w-1.5 h-1.5 bg-border"
-                  }`}
-                />
-              );
-            })}
+            {images.map((_, i) => (
+              <PaginationDot key={`dot-${i}`} isActive={i === activeIndex} />
+            ))}
           </View>
         </View>
       )}

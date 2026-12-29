@@ -18,8 +18,10 @@ import {
   GestureHandlerRootView,
 } from "react-native-gesture-handler";
 import Animated, {
+  Easing,
   Extrapolation,
   interpolate,
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -55,6 +57,35 @@ const SPRING_CONFIG = { damping: 22, stiffness: 260 };
 function clamp(value: number, min: number, max: number) {
   "worklet";
   return Math.min(Math.max(value, min), max);
+}
+
+function ViewerDot({ isActive }: { isActive: boolean }) {
+  const progress = useSharedValue(isActive ? 1 : 0);
+  const prevActiveRef = useRef(isActive);
+
+  useEffect(() => {
+    if (prevActiveRef.current === isActive) return;
+    prevActiveRef.current = isActive;
+    progress.set(
+      withTiming(isActive ? 1 : 0, {
+        duration: 180,
+        easing: Easing.out(Easing.cubic),
+        reduceMotion: ReduceMotion.System,
+      }),
+    );
+  }, [isActive, progress]);
+
+  const dotStyle = useAnimatedStyle(() => ({
+    width: interpolate(progress.get(), [0, 1], [6, 16]),
+    opacity: interpolate(progress.get(), [0, 1], [0.4, 1]),
+  }));
+
+  return (
+    <Animated.View
+      style={[{ backgroundColor: "#FFFFFF" }, dotStyle]}
+      className="h-1.5 rounded-full"
+    />
+  );
 }
 
 function ZoomableImage({
@@ -394,13 +425,9 @@ export function ImageViewerModal({
               className="absolute bottom-0 left-0 right-0 z-20 flex-row justify-center items-center gap-1.5 py-3 bg-gradient-to-t from-black/80 to-transparent"
             >
               {images.map((_, idx) => (
-                <View
+                <ViewerDot
                   key={`viewer-dot-${idx}`}
-                  className={`rounded-full ${
-                    idx === currentIndex
-                      ? "w-4 h-1.5 bg-white"
-                      : "w-1.5 h-1.5 bg-white/40"
-                  }`}
+                  isActive={idx === currentIndex}
                 />
               ))}
             </Animated.View>

@@ -91,7 +91,7 @@ export default function ResetPassword() {
             </ButtonText>
           </Button>
           <ButtonGroup className="justify-center items-center">
-            <Link href="/login" asChild>
+            <Link href="/login" dismissTo asChild>
               <Button variant="link" className="shadow-none">
                 <ButtonText>Fazer Login</ButtonText>
               </Button>

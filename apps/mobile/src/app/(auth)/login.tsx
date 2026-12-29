@@ -152,7 +152,7 @@ export default function LoginPage() {
           </AuthButtonNext>
 
           <ButtonGroup className="justify-center items-center">
-            <Link href="/" asChild>
+            <Link href="/" dismissTo asChild>
               <Button variant="link" className="shadow-none">
                 <ButtonText>Início</ButtonText>
               </Button>

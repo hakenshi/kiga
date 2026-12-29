@@ -2,8 +2,19 @@ import { Badge, BadgeGroup, BadgeIcon, BadgeText } from "@/components/ui/badge";
 import { getBehaviorIcon } from "@/lib/behavior-icons";
 import { ChevronDown, ChevronUp, Footprints } from "lucide-react-native";
 import { useState } from "react";
+import Animated, {
+  Easing,
+  FadeIn,
+  LinearTransition,
+  ReduceMotion,
+} from "react-native-reanimated";
 import { useNote } from "../../note-context";
 import type { Props } from "./default-props";
+
+const TAG_LAYOUT = LinearTransition.duration(200)
+  .easing(Easing.out(Easing.cubic))
+  .reduceMotion(ReduceMotion.System);
+const TAG_FADE_IN = FadeIn.duration(180).reduceMotion(ReduceMotion.System);
 
 interface SummaryProps extends Props {
   count: number;
@@ -46,6 +57,7 @@ function Expanded({ size, behaviors, onCollapse }: ExpandedProps) {
 
 export default function BehaviorTags({ size = "sm" }: Props) {
   const [expandedTags, setExpandedTags] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const {
     note: { noteBehaviors: behaviors },
@@ -54,18 +66,37 @@ export default function BehaviorTags({ size = "sm" }: Props) {
   if (behaviors.length === 0) return null;
   if (!expandedTags) {
     return (
-      <Summary
-        size={size}
-        count={behaviors.length}
-        onExpand={() => setExpandedTags(true)}
-      />
+      <Animated.View
+        key="summary"
+        layout={TAG_LAYOUT}
+        entering={hasInteracted ? TAG_FADE_IN : undefined}
+      >
+        <Summary
+          size={size}
+          count={behaviors.length}
+          onExpand={() => {
+            setHasInteracted(true);
+            setExpandedTags(true);
+          }}
+        />
+      </Animated.View>
     );
   }
   return (
-    <Expanded
-      size={size}
-      behaviors={behaviors}
-      onCollapse={() => setExpandedTags(false)}
-    />
+    <Animated.View
+      key="expanded"
+      layout={TAG_LAYOUT}
+      entering={TAG_FADE_IN}
+      className="max-w-full"
+    >
+      <Expanded
+        size={size}
+        behaviors={behaviors}
+        onCollapse={() => {
+          setHasInteracted(true);
+          setExpandedTags(false);
+        }}
+      />
+    </Animated.View>
   );
 }
