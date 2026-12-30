@@ -631,9 +631,9 @@ describe("exclusão lógica com desfazer", () => {
       detail.subscribe(() => {}),
     );
 
-    await new MutationObserver(client, noteMutations.delete()).mutate(
+    await new MutationObserver(client, noteMutations.delete()).mutate([
       target.id,
-    );
+    ]);
 
     expect(
       testDb.select().from(notes).where(eq(notes.id, target.id)).get()
@@ -680,9 +680,9 @@ describe("exclusão lógica com desfazer", () => {
     const kept = createNote("Preservar");
     const remove = new MutationObserver(client, noteMutations.delete());
 
-    await remove.mutate(root.id);
-    await remove.mutate(undone.id);
-    NoteRepository.restore(undone.id);
+    await remove.mutate([root.id]);
+    await remove.mutate([undone.id]);
+    NoteRepository.restore([undone.id]);
     useAuthStore.getState().logout();
     expire.forEach((callback) => callback());
     await Promise.resolve();
@@ -703,7 +703,7 @@ describe("exclusão lógica com desfazer", () => {
     });
 
     await expect(
-      new MutationObserver(client, noteMutations.delete()).mutate(note.id),
+      new MutationObserver(client, noteMutations.delete()).mutate([note.id]),
     ).rejects.toThrow("Falha SQLite");
     expect(NoteRepository.findOne(note.id)).toEqual(note);
     expect(useToastStore.getState().currentToast?.type).toBe("error");
@@ -711,7 +711,7 @@ describe("exclusão lógica com desfazer", () => {
 
   test("uma ação de desfazer de outra conta não restaura a nota", async () => {
     const note = createNote();
-    await new MutationObserver(client, noteMutations.delete()).mutate(note.id);
+    await new MutationObserver(client, noteMutations.delete()).mutate([note.id]);
     const { promise, resolve } = Promise.withResolvers<unknown>();
     subscriptions.push(
       client.getMutationCache().subscribe((event) => {

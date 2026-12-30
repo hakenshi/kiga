@@ -178,7 +178,7 @@ export default function Actions() {
                 onPress={() => {
                   setOpen(false);
                   if (preview) return;
-                  remove.mutate(noteId);
+                  remove.mutate([noteId]);
                 }}
               >
                 Excluir

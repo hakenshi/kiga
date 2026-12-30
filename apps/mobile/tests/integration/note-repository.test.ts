@@ -469,7 +469,7 @@ describe("NoteRepository com SQLite", () => {
         { note: { id: original.id, content: original.content } },
       ]);
     }
-    NoteRepository.delete(original.id);
+    NoteRepository.delete([original.id]);
     expect(NoteRepository.findOne(created.id)).toMatchObject({
       content: "Minha reflexão",
       repostSource: [],
@@ -544,18 +544,18 @@ describe("NoteRepository com SQLite", () => {
       })
       .returning()
       .all();
-    expect(NoteRepository.delete(foreign.id)).toEqual([]);
-    expect(NoteRepository.restore(foreign.id)).toEqual([]);
-    expect(NoteRepository.delete(root.id)).toMatchObject([
+    expect(NoteRepository.delete([foreign.id])).toEqual([]);
+    expect(NoteRepository.restore([foreign.id])).toEqual([]);
+    expect(NoteRepository.delete([root.id])).toMatchObject([
       { id: root.id, deletedAt: expect.any(Date) },
     ]);
     expect(NoteRepository.findOne(root.id)).toBeUndefined();
-    expect(NoteRepository.delete(root.id)).toEqual([]);
-    expect(NoteRepository.restore(root.id)).toMatchObject([
+    expect(NoteRepository.delete([root.id])).toEqual([]);
+    expect(NoteRepository.restore([root.id])).toMatchObject([
       { id: root.id, deletedAt: null },
     ]);
     expect(NoteRepository.findOne(root.id)).toEqual(thread);
-    expect(NoteRepository.restore(root.id)).toEqual([]);
+    expect(NoteRepository.restore([root.id])).toEqual([]);
     expect(testDb.select().from(notes).all()).toHaveLength(3);
     expect(sqlite.query("PRAGMA foreign_key_check").all()).toEqual([]);
   });

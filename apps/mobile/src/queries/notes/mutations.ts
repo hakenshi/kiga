@@ -152,22 +152,27 @@ export const noteMutations = {
   delete: () => {
     const { id: userId } = AuthRepository.getSession();
     return mutationOptions({
-      mutationFn: async (noteId: number) => {
+      mutationFn: async (noteIds: number[]) => {
         if (AuthRepository.getSession().id !== userId) {
           throw new ForbiddenException("A sessão não está mais disponível.");
         }
-        return NoteRepository.delete(noteId);
+        return NoteRepository.delete(noteIds);
       },
-      onSuccess: ([deleted], noteId, _result, { client }) => {
-        if (!deleted) return;
+      onSuccess: (deleted, _noteIds, _result, { client }) => {
+        if (deleted.length === 0) return;
+        const deletedIds = deleted.map(({ id }) => id);
+        const message =
+          deleted.length === 1
+            ? "Nota excluída."
+            : `${deleted.length} notas excluídas.`;
         useToastStore.getState().showAction(
-          "Nota excluída.",
+          message,
           "Desfazer",
           () => {
             void client
               .getMutationCache()
               .build(client, noteMutations.restore(userId))
-              .execute(noteId)
+              .execute(deletedIds)
               .catch(() => {}); // O MutationCache já apresenta o erro.
           },
           UNDO_DURATION_MS,
@@ -176,7 +181,7 @@ export const noteMutations = {
           void client
             .getMutationCache()
             .build(client, noteMutations.purge(userId))
-            .execute(noteId)
+            .execute(deletedIds)
             .catch(() => {}); // O MutationCache já apresenta o erro.
         }, UNDO_DURATION_MS);
         return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
@@ -186,22 +191,23 @@ export const noteMutations = {
   // Não depende da sessão: o prazo pode vencer depois de sair da conta.
   purge: (userId: number) =>
     mutationOptions({
-      mutationFn: async (noteId: number) => NoteRepository.purgeDeleted(noteId),
-      onSuccess: (purged, _noteId, _result, { client }) => {
+      mutationFn: async (noteIds: number[]) =>
+        NoteRepository.purgeDeleted(noteIds),
+      onSuccess: (purged, _noteIds, _result, { client }) => {
         if (purged.length > 0)
           return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
       },
     }),
   restore: (userId = AuthRepository.getSession().id) => {
     return mutationOptions({
-      mutationFn: async (noteId: number) => {
+      mutationFn: async (noteIds: number[]) => {
         if (AuthRepository.getSession().id !== userId) {
           throw new ForbiddenException("A sessão não está mais disponível.");
         }
-        return NoteRepository.restore(noteId);
+        return NoteRepository.restore(noteIds);
       },
-      onSuccess: ([restored], _noteId, _result, { client }) => {
-        if (restored)
+      onSuccess: (restored, _noteIds, _result, { client }) => {
+        if (restored.length > 0)
           return client.invalidateQueries({ queryKey: noteKeys.all(userId) });
       },
     });
