@@ -50,6 +50,7 @@ interface PhoneSettings {
 }
 
 export interface PhoneProps extends AnimationProps {
+  assetsUrl: string;
   screen?: PhoneScreen;
   /** Notas que alternam em sequência mantendo a mesma velocidade por caractere. */
   notes?: PhoneNote[];
@@ -206,6 +207,7 @@ function setup({ model, canvas, timeline, camera, render }: ModelScene) {
 }
 
 export default function Phone({
+  assetsUrl,
   duration,
   screen,
   notes: givenNotes,
@@ -232,7 +234,7 @@ export default function Phone({
   return (
     <ModelCanvas
       label="Editor do Kiga"
-      src="http://localhost:9000/kiga/assets/celular.glb"
+      src={`${assetsUrl}/celular.glb`}
       view={[0.118, 0.174]}
       setup={setup}
       duration={duration ?? totalDuration}

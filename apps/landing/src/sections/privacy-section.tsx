@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Code2 } from "lucide-react";
 import { useRef } from "react";
+import { assetsUrl } from "@/env";
 import { useLandingTheme } from "@/sections/landing-theme";
 import Padlock from "@kiga/ui/threejs/padlock";
 import {
@@ -270,6 +271,7 @@ export default function PrivacySection() {
             >
               <div ref={padlockFloatRef} className="will-change-transform">
                 <Padlock
+                  assetsUrl={assetsUrl}
                   size="lg"
                   className="w-64 md:w-96"
                   angle={180}

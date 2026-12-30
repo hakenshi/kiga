@@ -16,7 +16,9 @@ interface GlassCordsSettings {
   thickness?: number;
 }
 
-export interface GlassCordsProps extends AnimationProps, GlassCordsSettings {}
+export interface GlassCordsProps extends AnimationProps, GlassCordsSettings {
+  assetsUrl: string;
+}
 
 function setup({ model, timeline }: ModelScene) {
   const cords = model.getObjectByName("Cords") as Mesh;
@@ -59,6 +61,7 @@ function setup({ model, timeline }: ModelScene) {
 }
 
 export default function GlassCords({
+  assetsUrl,
   duration = 12,
   color,
   opacity,
@@ -70,7 +73,7 @@ export default function GlassCords({
   return (
     <ModelCanvas
       label="Cordas de vidro"
-      src="http://localhost:9000/kiga/assets/cordas.glb"
+      src={`${assetsUrl}/cordas.glb`}
       view={[0.342, 0.1197]}
       setup={setup}
       duration={duration}

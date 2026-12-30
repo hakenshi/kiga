@@ -17,7 +17,9 @@ interface PadlockSettings {
 }
 
 export interface PadlockProps
-  extends Omit<AnimationProps, "color">, PadlockSettings {}
+  extends Omit<AnimationProps, "color">, PadlockSettings {
+  assetsUrl: string;
+}
 
 function setup({ model, timeline }: ModelScene) {
   const shackle = model.getObjectByName("Shackle")!;
@@ -43,6 +45,7 @@ function setup({ model, timeline }: ModelScene) {
 }
 
 export default function Padlock({
+  assetsUrl,
   duration = 5,
   color,
   angle,
@@ -59,7 +62,7 @@ export default function Padlock({
       <ModelCanvas
         className="relative"
         label="Cadeado de vidro"
-        src="http://localhost:9000/kiga/assets/cadeado.glb"
+        src={`${assetsUrl}/cadeado.glb`}
         view={[0.226, 0.154]}
         setup={setup}
         duration={duration}

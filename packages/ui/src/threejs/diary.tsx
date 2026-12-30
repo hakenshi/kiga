@@ -40,7 +40,9 @@ interface DiarySettings {
 }
 
 export interface DiaryProps
-  extends Omit<AnimationProps, "color">, DiarySettings {}
+  extends Omit<AnimationProps, "color">, DiarySettings {
+  assetsUrl: string;
+}
 
 function setup({ model, clips, timeline, camera }: ModelScene) {
   const book = model.children[0];
@@ -117,6 +119,7 @@ function setup({ model, clips, timeline, camera }: ModelScene) {
 }
 
 export default function Diary({
+  assetsUrl,
   duration = 8,
   color,
   tilt,
@@ -125,7 +128,7 @@ export default function Diary({
   return (
     <ModelCanvas
       label="Diário de vidro aberto"
-      src="http://localhost:9000/kiga/assets/diario-animado.glb"
+      src={`${assetsUrl}/diario-animado.glb`}
       view={[0.4, 0.26]}
       setup={setup}
       duration={duration}

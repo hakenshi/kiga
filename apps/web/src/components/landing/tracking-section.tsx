@@ -1,6 +1,7 @@
 import Image from "next/image";
 import DashboardPreview from "@/components/landing/dashboard-preview";
 import RevealSection from "@/components/landing/reveal-section";
+import { assetsUrl } from "@/lib/env";
 
 export default function TrackingSection() {
   return (
@@ -10,7 +11,7 @@ export default function TrackingSection() {
       className="relative isolate px-5 pt-20 pb-24 sm:px-0 lg:pt-40 lg:pb-47"
     >
       <Image
-        src="http://localhost:9000/kiga/assets/pro-fundo-abertura.webp"
+        src={`${assetsUrl}/pro-fundo-abertura.webp`}
         alt=""
         unoptimized
         preload

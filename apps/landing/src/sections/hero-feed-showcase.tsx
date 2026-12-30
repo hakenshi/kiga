@@ -3,7 +3,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Lock, MoveUpRight, SmartphoneIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { env } from "@/env";
+import { assetsUrl, env } from "@/env";
 import HeroBackground from "@kiga/ui/components/hero-background";
 import { useLandingTheme } from "@/sections/landing-theme";
 import Phone, { type PhoneNote } from "@kiga/ui/threejs/phone";
@@ -203,6 +203,7 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
           className="relative z-10 min-w-0 pt-12 lg:pt-16 will-change-transform"
         >
           <Phone
+            assetsUrl={assetsUrl}
             size="3xl"
             className="mx-auto w-full max-w-lg lg:mx-0 lg:w-192 lg:max-w-none"
             screen={screen}
@@ -232,6 +233,7 @@ export default function HeroFeedShowcase({ notes }: HeroFeedShowcaseProps) {
             className="relative z-10 order-last self-start justify-self-center lg:order-none lg:pt-16 will-change-transform"
           >
             <PhoneFeed
+              assetsUrl={assetsUrl}
               size="xl"
               className="h-[min(956px,calc(100svh-6rem))] w-auto max-w-full"
               screen={{ ...colors, time: notes[savedNotes[0]]?.time }}

@@ -1,12 +1,13 @@
 import { BatteryFull } from "lucide-react";
 import Image from "next/image";
 import type { PropsWithChildren } from "react";
+import { assetsUrl } from "@/lib/env";
 
 export default function Phone({ children }: PropsWithChildren) {
   return (
     <div className="relative h-120 w-58 shrink-0">
       <Image
-        src="http://localhost:9000/kiga/assets/pro-celular.webp"
+        src={`${assetsUrl}/pro-celular.webp`}
         alt=""
         unoptimized
         width={960}

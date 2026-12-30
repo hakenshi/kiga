@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import RevealSection from "@/components/landing/reveal-section";
+import { assetsUrl } from "@/lib/env";
 import { buttonVariants } from "@kiga/ui/components/button";
 
 export default function ClosingSection() {
@@ -12,7 +13,7 @@ export default function ClosingSection() {
       {/* Foto de Maximilian Bungart, no Unsplash */}
       <div className="absolute inset-x-0 top-40 bottom-0 -z-10 lg:top-24">
         <Image
-          src="http://localhost:9000/kiga/assets/pro-sala.webp"
+          src={`${assetsUrl}/pro-sala.webp`}
           alt=""
           unoptimized
           fill

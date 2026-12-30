@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Check, SlidersHorizontal } from "lucide-react";
 import { useRef, useState } from "react";
+import { assetsUrl } from "@/env";
 import { useLandingTheme } from "@/sections/landing-theme";
 import PhoneFan from "@kiga/ui/threejs/phone-fan";
 import { Button } from "@kiga/ui/components/button";
@@ -163,6 +164,7 @@ export default function ThemesSection() {
           className="-mx-[14%] self-end will-change-transform"
         >
           <PhoneFan
+            assetsUrl={assetsUrl}
             autoplay={fanOpen ? undefined : false}
             left={{ ...theme.leftScreen, text: NOTE_TEXT, mood: 2 }}
             center={{ ...theme.screen, text: NOTE_TEXT, mood: 2 }}

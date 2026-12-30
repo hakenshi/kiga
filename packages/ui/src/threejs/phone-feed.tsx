@@ -19,6 +19,7 @@ interface PhoneFeedSettings {
 }
 
 export interface PhoneFeedProps extends AnimationProps {
+  assetsUrl: string;
   posts: FeedPost[];
   /** Anima a entrada do card do topo (post recém-salvo). */
   animateTop?: boolean;
@@ -60,6 +61,7 @@ function setup({ model, canvas, timeline, camera, render }: ModelScene) {
 }
 
 export default function PhoneFeed({
+  assetsUrl,
   duration = 0.7,
   repeat = 0,
   posts,
@@ -73,7 +75,7 @@ export default function PhoneFeed({
   return (
     <ModelCanvas
       label="Feed do Kiga"
-      src="http://localhost:9000/kiga/assets/celular.glb"
+      src={`${assetsUrl}/celular.glb`}
       view={[0.09, 0.168]}
       setup={setup}
       duration={duration}

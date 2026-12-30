@@ -19,6 +19,7 @@ interface ResolvedPhoneFanSettings {
 }
 
 export interface PhoneFanProps extends AnimationProps {
+  assetsUrl: string;
   left?: PhoneScreen;
   center?: PhoneScreen;
   right?: PhoneScreen;
@@ -79,6 +80,7 @@ function setup({ model, canvas, timeline, camera, render }: ModelScene) {
 }
 
 export default function PhoneFan({
+  assetsUrl,
   duration = 1.2,
   repeat = 0,
   left,
@@ -96,7 +98,7 @@ export default function PhoneFan({
   return (
     <ModelCanvas
       label="Três celulares com os temas do Kiga"
-      src="http://localhost:9000/kiga/assets/celular.glb"
+      src={`${assetsUrl}/celular.glb`}
       view={[0.151, 0.128]}
       setup={setup}
       duration={duration}

@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 import { ArrowUpRight, Download } from "lucide-react";
 import logo from "@kiga/ui/assets/kiga-logo.svg";
 import { useRef } from "react";
+import { assetsUrl } from "@/env";
 import { useLandingTheme } from "@/sections/landing-theme";
 import Diary from "@kiga/ui/threejs/diary";
 import { Button, buttonVariants } from "@kiga/ui/components/button";
@@ -72,7 +73,11 @@ export default function LandingFooter() {
         ref={diaryRef}
         className="flex min-h-0 flex-1 justify-center pb-6 will-change-transform"
       >
-        <Diary className="h-full w-auto max-w-full" color={colors.primary} />
+        <Diary
+          assetsUrl={assetsUrl}
+          className="h-full w-auto max-w-full"
+          color={colors.primary}
+        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-y-6 border-t border-border py-7 text-sm lg:grid lg:grid-cols-[1fr_auto_1fr]">

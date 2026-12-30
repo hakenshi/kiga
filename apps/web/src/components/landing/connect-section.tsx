@@ -5,6 +5,7 @@ import { MOODS } from "@/components/landing/moods";
 import Phone from "@/components/landing/phone";
 import QrCode from "@/components/landing/qr-code";
 import RevealSection from "@/components/landing/reveal-section";
+import { assetsUrl } from "@/lib/env";
 import { cn } from "@kiga/ui/lib/utils";
 
 /** Uma linha por dia da semana e uma coluna por semana. */
@@ -72,7 +73,7 @@ export default function ConnectSection() {
       className="relative isolate overflow-hidden px-5 py-20 sm:px-0 lg:py-40"
     >
       <Image
-        src="http://localhost:9000/kiga/assets/pro-fundo-conexao.webp"
+        src={`${assetsUrl}/pro-fundo-conexao.webp`}
         alt=""
         unoptimized
         fill
@@ -118,7 +119,7 @@ export default function ConnectSection() {
           >
             <Phone>
               <Image
-                src="http://localhost:9000/kiga/assets/pro-camera-cinza.webp"
+                src={`${assetsUrl}/pro-camera-cinza.webp`}
                 alt=""
                 unoptimized
                 fill
