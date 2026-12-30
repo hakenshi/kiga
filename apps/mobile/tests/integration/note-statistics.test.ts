@@ -282,7 +282,7 @@ describe("NoteRepository.statistics", () => {
       moodId: moodIds.muitoMal,
       noteThoughts: [catalogIds.thought],
     });
-    NoteRepository.delete(deleted.id);
+    NoteRepository.delete([deleted.id]);
 
     useAuthStore.getState().setUser({ user: other, isAuthenticated: true });
     NoteRepository.create({

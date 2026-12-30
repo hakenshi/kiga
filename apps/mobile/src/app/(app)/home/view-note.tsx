@@ -5,10 +5,8 @@ import Content from "@/components/note/note-body/content";
 import NoteTagsShell from "@/components/note/note-body/note-tags";
 import BehaviorTags from "@/components/note/note-body/note-tags/behavior-tags";
 import EmotionTags from "@/components/note/note-body/note-tags/emotion-tags";
-import MoodTags from "@/components/note/note-body/note-tags/mood-tags";
 import ReactionTags from "@/components/note/note-body/note-tags/reaction-tags";
 import ThoughtTags from "@/components/note/note-body/note-tags/thought-tags";
-import NoteContextProvider from "@/components/note/note-context";
 import NoteFooterShell from "@/components/note/note-footer";
 import ContinueButton from "@/components/note/note-footer/continue-button";
 import KeepButton from "@/components/note/note-footer/keep-button";
@@ -19,6 +17,7 @@ import Fixed from "@/components/note/note-header/fixed";
 import Repost from "@/components/note/note-header/repost";
 import NoteShell from "@/components/note/note-shell";
 import { RepostDrawer } from "@/components/note/repost-drawer";
+import ThreadReplyItem from "@/components/note/thread/thread-reply-item";
 import { useThemeColors } from "@/components/theme/theme-provider";
 import {
   Drawer,
@@ -34,190 +33,24 @@ import { VStack } from "@/components/ui/vstack";
 import { useViewedNote } from "@/queries/notes/hooks";
 import { noteMutations } from "@/queries/notes/mutations";
 import { useMutation } from "@tanstack/react-query";
-import { differenceInDays, format, intervalToDuration } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import {
   ArrowLeft,
   CornerDownRight,
   PencilIcon,
-  ReplyIcon,
   TrashIcon,
 } from "lucide-react-native";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Pressable, View } from "react-native";
-import ReanimatedSwipeable, {
-  type SwipeableMethods,
-} from "react-native-gesture-handler/ReanimatedSwipeable";
 import Animated, {
   Easing,
-  Extrapolation,
-  interpolate,
   LinearTransition,
   ReduceMotion,
-  useAnimatedStyle,
-  type SharedValue,
 } from "react-native-reanimated";
 
 const ITEM_LAYOUT_ANIMATION = LinearTransition.duration(220)
   .easing(Easing.out(Easing.cubic))
   .reduceMotion(ReduceMotion.System);
-
-function formatDifference(start: Date, end: Date): string {
-  const days = differenceInDays(end, start);
-
-  if (days > 1) {
-    return `${days} dia${days === 1 ? "" : "s"} depois`;
-  }
-  const { hours = 0, minutes = 0 } = intervalToDuration({
-    start,
-    end,
-  });
-
-  if (hours > 0 && minutes > 0) {
-    return `+${hours}h ${minutes}m depois`;
-  }
-
-  if (hours > 0) {
-    return `+${hours}h depois`;
-  }
-
-  return `+${minutes}m depois`;
-}
-
-function ThreadReplyAction({ progress }: { progress: SharedValue<number> }) {
-  const colors = useThemeColors();
-  const animatedStyle = useAnimatedStyle(() => {
-    const scale = interpolate(
-      progress.get(),
-      [0, 0.75, 1, 1.25],
-      [0.4, 0.85, 1.1, 1.15],
-      Extrapolation.CLAMP,
-    );
-    const opacity = interpolate(
-      progress.get(),
-      [0, 0.35, 0.9],
-      [0, 0.5, 1],
-      Extrapolation.CLAMP,
-    );
-    const translateX = interpolate(
-      progress.get(),
-      [0, 1],
-      [12, 0],
-      Extrapolation.CLAMP,
-    );
-
-    return {
-      opacity,
-      transform: [{ translateX }, { scale }],
-    };
-  });
-
-  return (
-    <View className="items-end justify-center px-4 w-1/4">
-      <Animated.View style={animatedStyle}>
-        <ReplyIcon color={colors.foreground} />
-      </Animated.View>
-    </View>
-  );
-}
-
-interface ThreadReplyItemProps {
-  rootDate: Date;
-  reply: Note["thread"][number]["reply"];
-  index: number;
-  isLast: boolean;
-  onLongPress: (replyId: number) => void;
-  onReplySwipe: (replyId: number) => void;
-}
-
-function ThreadReplyItem({
-  rootDate,
-  reply,
-  index,
-  isLast,
-  onLongPress,
-  onReplySwipe,
-}: ThreadReplyItemProps) {
-  const swipeRef = useRef<SwipeableMethods>(null);
-  const difference = formatDifference(rootDate, reply.date);
-
-  const handleSwipeOpen = () => {
-    swipeRef.current?.close();
-    onReplySwipe(reply.id);
-  };
-
-  return (
-    <ReanimatedSwipeable
-      ref={swipeRef}
-      friction={1}
-      rightThreshold={40}
-      overshootFriction={8}
-      animationOptions={{
-        mass: 0.8,
-        damping: 20,
-        stiffness: 300,
-        overshootClamping: true,
-      }}
-      onSwipeableWillOpen={handleSwipeOpen}
-      renderRightActions={(progress) => (
-        <ThreadReplyAction progress={progress} />
-      )}
-    >
-      <Pressable onLongPress={() => onLongPress(reply.id)}>
-        <HStack space="md" className={`px-3 ${index === 0 ? "pt-4" : ""}`}>
-          <VStack className="items-center">
-            <View className="bg-primary size-7 items-center justify-center rounded-full">
-              <Text variant="primary" className="text-primary-foreground">
-                {index + 1}
-              </Text>
-            </View>
-            {!isLast && <View className="w-0.5 flex-1 bg-border my-1.5" />}
-          </VStack>
-          <NoteContextProvider note={reply}>
-            <VStack
-              className="flex-1 mb-4 border-border/85 bg-card border rounded-xl p-2"
-              space="md"
-            >
-              <NoteHeader>
-                <VStack className="flex-1 justify-center">
-                  <HStack className="items-center gap-1.5 justify-between flex-wrap">
-                    <View className="flex-row gap-2">
-                      <Text variant="primary" className="capitalize">
-                        {format(reply.date, "E - HH:mm", {
-                          locale: ptBR,
-                        })}
-                      </Text>
-                      <Text variant="muted" size="sm" weight="semibold">
-                        {difference}
-                      </Text>
-                    </View>
-                    <MoodTags />
-                  </HStack>
-                </VStack>
-              </NoteHeader>
-              <NoteBodyShell>
-                {reply.content.length > 0 && <Content />}
-                {reply.noteImages.length > 0 && (
-                  <ImageCarousel images={reply.noteImages} />
-                )}
-                <NoteTagsShell>
-                  <ThoughtTags />
-                  <EmotionTags />
-                  <ReactionTags />
-                  <BehaviorTags />
-                </NoteTagsShell>
-                {reply.behaviorReport.length > 0 && (
-                  <BehaviorReportBlock text={reply.behaviorReport} />
-                )}
-              </NoteBodyShell>
-            </VStack>
-          </NoteContextProvider>
-        </HStack>
-      </Pressable>
-    </ReanimatedSwipeable>
-  );
-}
 
 export default function ViewNotePage() {
   const router = useRouter();
@@ -225,6 +58,7 @@ export default function ViewNotePage() {
   const { noteId } = useLocalSearchParams<{ noteId: string }>();
   const { note } = useViewedNote(noteId);
   const remove = useMutation(noteMutations.delete());
+
   const [selectedReplyId, setSelectedReplyId] = useState<number>();
 
   if (!note) {
@@ -323,7 +157,7 @@ export default function ViewNotePage() {
               </Text>
               <DrawerCloseButton />
             </DrawerHeader>
-            <DrawerBody>
+            <DrawerBody className="gap-1">
               <DrawerItem
                 icon={PencilIcon}
                 onPress={() => {
@@ -338,7 +172,7 @@ export default function ViewNotePage() {
                 variant="destructive"
                 onPress={() => {
                   setSelectedReplyId(undefined);
-                  remove.mutate(selectedReplyId);
+                  remove.mutate([selectedReplyId]);
                 }}
               >
                 Excluir

@@ -515,7 +515,8 @@ export class NoteRepository extends BaseRepository {
     });
   }
 
-  public static delete(noteId: number) {
+  public static delete(noteIds: number[]) {
+    if (noteIds.length === 0) return [];
     const user = AuthRepository.getSession();
 
     return db
@@ -523,7 +524,7 @@ export class NoteRepository extends BaseRepository {
       .set({ deletedAt: new Date() })
       .where(
         and(
-          eq(notes.id, noteId),
+          inArray(notes.id, noteIds),
           eq(notes.userId, user.id),
           isNull(notes.deletedAt),
         ),
@@ -532,7 +533,8 @@ export class NoteRepository extends BaseRepository {
       .all();
   }
 
-  public static restore(noteId: number) {
+  public static restore(noteIds: number[]) {
+    if (noteIds.length === 0) return [];
     const user = AuthRepository.getSession();
 
     return db
@@ -540,7 +542,7 @@ export class NoteRepository extends BaseRepository {
       .set({ deletedAt: null })
       .where(
         and(
-          eq(notes.id, noteId),
+          inArray(notes.id, noteIds),
           eq(notes.userId, user.id),
           isNotNull(notes.deletedAt),
         ),
@@ -550,7 +552,9 @@ export class NoteRepository extends BaseRepository {
   }
 
   // Apaga de vez as notas já excluídas, junto com as reflexões delas.
-  public static purgeDeleted(noteId?: number) {
+  public static purgeDeleted(noteIds?: number[]) {
+    if (noteIds && noteIds.length === 0) return [];
+
     return db.transaction((tx) => {
       const purged = tx
         .select({ id: notes.id })
@@ -558,11 +562,13 @@ export class NoteRepository extends BaseRepository {
         .where(
           and(
             isNotNull(notes.deletedAt),
-            noteId === undefined ? undefined : eq(notes.id, noteId),
+            noteIds === undefined ? undefined : inArray(notes.id, noteIds),
           ),
         )
         .all()
         .map(({ id }) => id);
+
+      if (purged.length === 0) return [];
 
       const replies = tx
         .select({ id: noteReplies.replyId })

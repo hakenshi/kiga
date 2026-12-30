@@ -502,7 +502,7 @@ describe("vínculos e estado da thread", () => {
     const [, { reply: second }] = NoteRepository.reply(root.id, {
       content: "Preservar",
     }).thread;
-    NoteRepository.delete(first.id);
+    NoteRepository.delete([first.id]);
     expect(
       NoteRepository.findOne(root.id)?.thread.map(({ reply }) => reply.id),
     ).toEqual([second.id]);
@@ -510,7 +510,7 @@ describe("vínculos e estado da thread", () => {
     expect(testDb.select().from(noteImages).all()).toMatchObject([
       { noteId: first.id },
     ]);
-    NoteRepository.restore(first.id);
+    NoteRepository.restore([first.id]);
     expect(
       NoteRepository.findOne(root.id)?.thread.map(({ reply }) => reply.id),
     ).toEqual([first.id, second.id]);
@@ -526,8 +526,8 @@ describe("vínculos e estado da thread", () => {
     const [, { reply: second }] = NoteRepository.reply(root.id, {
       content: "Segunda",
     }).thread;
-    NoteRepository.delete(second.id);
-    NoteRepository.delete(root.id);
+    NoteRepository.delete([second.id]);
+    NoteRepository.delete([root.id]);
 
     expect(NoteRepository.findAll()).toEqual([unrelated]);
     expect(NoteRepository.findOne(first.id)).toBeUndefined();
@@ -535,7 +535,7 @@ describe("vínculos e estado da thread", () => {
     expect(testDb.select().from(noteImages).all()).toMatchObject([
       { noteId: first.id },
     ]);
-    NoteRepository.restore(root.id);
+    NoteRepository.restore([root.id]);
     expect(
       NoteRepository.findOne(root.id)?.thread.map(({ reply }) => reply.id),
     ).toEqual([first.id]);
@@ -553,8 +553,8 @@ describe("vínculos e estado da thread", () => {
       NoteRepository.reply(other.id, { content: "Excluída" });
       return NoteRepository.reply(other.id, { content: "Fica" }).thread;
     })();
-    NoteRepository.delete(root.id);
-    NoteRepository.delete(removed.id);
+    NoteRepository.delete([root.id]);
+    NoteRepository.delete([removed.id]);
 
     expect(NoteRepository.purgeDeleted()).toHaveLength(3);
     expect(testDb.select().from(notes).all()).toMatchObject([
