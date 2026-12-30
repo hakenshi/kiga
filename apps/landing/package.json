@@ -11,6 +11,7 @@
     "preview": "vp preview"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1199.0",
     "@gsap/react": "^2.1.2",
     "@kiga/env": "workspace:*",
     "@kiga/ui": "workspace:*",
